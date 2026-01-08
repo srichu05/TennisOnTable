@@ -9,31 +9,27 @@ import {
   Plus, 
   Clock, 
   ArrowRight,
-  TrendingUp
+  TrendingUp,
+  Play
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { mockTournaments, mockParticipants, mockMatches } from "@/data/mockData";
 
-// Mock data for demonstration
-const stats = [
-  { title: "Active Tournaments", value: "3", icon: Trophy, change: "+2 this month" },
-  { title: "Ongoing Matches", value: "5", icon: Swords, change: "2 live now" },
-  { title: "Total Participants", value: "48", icon: Users, change: "+12 this week" },
-];
+// Calculate real stats from mock data
+const activeTournaments = mockTournaments.filter(t => t.status === 'active').length;
+const ongoingMatches = mockMatches.filter(m => m.status === 'in_progress').length;
+const totalParticipants = mockParticipants.length;
 
 const recentActivity = [
-  { id: 1, type: "match", message: "John vs Mike - Match completed", time: "5 min ago" },
-  { id: 2, type: "tournament", message: "Summer Championship started", time: "1 hour ago" },
-  { id: 3, type: "participant", message: "3 new participants registered", time: "2 hours ago" },
-  { id: 4, type: "match", message: "Quarter-finals scheduled", time: "3 hours ago" },
-];
-
-const upcomingMatches = [
-  { id: 1, player1: "Alex Chen", player2: "Maria Garcia", time: "10:30 AM", court: "Court 1" },
-  { id: 2, player1: "Team Alpha", player2: "Team Beta", time: "11:00 AM", court: "Court 2" },
-  { id: 3, player1: "James Wilson", player2: "Sara Johnson", time: "11:30 AM", court: "Court 1" },
+  { id: 1, type: "match", message: "Alex Chen vs Maria Rodriguez - Match in progress", time: "5 min ago", isLive: true },
+  { id: 2, type: "match", message: "James Wilson defeated Emma Thompson 3-0", time: "1 hour ago", isLive: false },
+  { id: 3, type: "tournament", message: "Spring Championship 2024 started", time: "2 hours ago", isLive: false },
+  { id: 4, type: "participant", message: "David Kim registered for Spring Championship", time: "3 hours ago", isLive: false },
 ];
 
 export default function Dashboard() {
+  const scheduledMatches = mockMatches.filter(m => m.status === 'scheduled' || m.status === 'in_progress');
+
   return (
     <MainLayout>
       <div className="space-y-6 animate-fade-in">
@@ -62,24 +58,69 @@ export default function Dashboard() {
         </div>
 
         {/* Stats Cards */}
-        <div className="grid gap-4 md:grid-cols-3">
-          {stats.map((stat) => (
-            <Card key={stat.title} className="transition-smooth hover:shadow-md">
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">
-                  {stat.title}
-                </CardTitle>
-                <stat.icon className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-3xl font-bold font-mono">{stat.value}</div>
-                <p className="text-xs text-muted-foreground flex items-center gap-1 mt-1">
-                  <TrendingUp className="h-3 w-3 text-accent" />
-                  {stat.change}
-                </p>
-              </CardContent>
-            </Card>
-          ))}
+        <div className="grid gap-4 md:grid-cols-4">
+          <Card className="transition-smooth hover:shadow-md">
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium text-muted-foreground">
+                Active Tournaments
+              </CardTitle>
+              <Trophy className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold font-mono">{activeTournaments}</div>
+              <p className="text-xs text-muted-foreground flex items-center gap-1 mt-1">
+                <TrendingUp className="h-3 w-3 text-winner" />
+                +2 this month
+              </p>
+            </CardContent>
+          </Card>
+          
+          <Card className="transition-smooth hover:shadow-md">
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium text-muted-foreground">
+                Ongoing Matches
+              </CardTitle>
+              <Swords className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold font-mono">{ongoingMatches}</div>
+              <p className="text-xs text-live flex items-center gap-1 mt-1">
+                <span className="w-2 h-2 rounded-full bg-live animate-pulse-live" />
+                Live now
+              </p>
+            </CardContent>
+          </Card>
+          
+          <Card className="transition-smooth hover:shadow-md">
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium text-muted-foreground">
+                Total Participants
+              </CardTitle>
+              <Users className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold font-mono">{totalParticipants}</div>
+              <p className="text-xs text-muted-foreground flex items-center gap-1 mt-1">
+                <TrendingUp className="h-3 w-3 text-winner" />
+                +12 this week
+              </p>
+            </CardContent>
+          </Card>
+          
+          <Card className="transition-smooth hover:shadow-md">
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium text-muted-foreground">
+                Completed Matches
+              </CardTitle>
+              <Trophy className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-3xl font-bold font-mono">15</div>
+              <p className="text-xs text-muted-foreground mt-1">
+                This month
+              </p>
+            </CardContent>
+          </Card>
         </div>
 
         {/* Main Content Grid */}
@@ -97,11 +138,14 @@ export default function Dashboard() {
                     key={activity.id}
                     className="flex items-start gap-3 text-sm"
                   >
-                    <div className="w-2 h-2 mt-2 rounded-full bg-primary" />
+                    <div className={`w-2 h-2 mt-2 rounded-full ${activity.isLive ? 'bg-live animate-pulse-live' : 'bg-primary'}`} />
                     <div className="flex-1">
                       <p className="font-medium">{activity.message}</p>
                       <p className="text-xs text-muted-foreground">{activity.time}</p>
                     </div>
+                    {activity.isLive && (
+                      <Badge className="bg-live text-primary-foreground animate-pulse-live">LIVE</Badge>
+                    )}
                   </div>
                 ))}
               </div>
@@ -123,27 +167,47 @@ export default function Dashboard() {
               </Button>
             </CardHeader>
             <CardContent>
-              <div className="space-y-3">
-                {upcomingMatches.map((match) => (
-                  <div
-                    key={match.id}
-                    className="flex items-center justify-between p-3 rounded-lg bg-muted/50"
-                  >
-                    <div className="flex flex-col">
-                      <span className="font-medium text-sm">
-                        {match.player1} vs {match.player2}
-                      </span>
-                      <span className="text-xs text-muted-foreground">{match.court}</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Badge variant="outline" className="font-mono">
-                        <Clock className="mr-1 h-3 w-3" />
-                        {match.time}
-                      </Badge>
-                    </div>
-                  </div>
-                ))}
-              </div>
+              {scheduledMatches.length === 0 ? (
+                <p className="text-sm text-muted-foreground text-center py-8">
+                  No upcoming matches scheduled
+                </p>
+              ) : (
+                <div className="space-y-3">
+                  {scheduledMatches.slice(0, 3).map((match) => {
+                    const player1Name = 'name' in match.player1 ? match.player1.name : 'Team';
+                    const player2Name = 'name' in match.player2 ? match.player2.name : 'Team';
+                    
+                    return (
+                      <div
+                        key={match.id}
+                        className="flex items-center justify-between p-3 rounded-lg bg-muted/50"
+                      >
+                        <div className="flex flex-col">
+                          <span className="font-medium text-sm">
+                            {player1Name} vs {player2Name}
+                          </span>
+                          <span className="text-xs text-muted-foreground">{match.round}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          {match.status === 'in_progress' ? (
+                            <Link to={`/matches/${match.id}`}>
+                              <Button size="sm" variant="secondary">
+                                <Play className="h-3 w-3 mr-1" />
+                                Watch
+                              </Button>
+                            </Link>
+                          ) : (
+                            <Badge variant="outline" className="font-mono">
+                              <Clock className="mr-1 h-3 w-3" />
+                              {new Date(match.scheduledTime).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
+                            </Badge>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </CardContent>
           </Card>
         </div>
