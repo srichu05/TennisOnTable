@@ -2,40 +2,42 @@ import { MainLayout } from "@/components/layout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ArrowLeft, User, Trophy, Mail, Phone, Edit } from "lucide-react";
+import { ArrowLeft, User, Trophy, Mail, Phone, Edit, Calendar } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
+import { mockParticipants, mockTournaments, mockMatches } from "@/data/mockData";
 
-// Mock participant data
-const participant = {
-  id: "1",
-  name: "John Smith",
-  email: "john@example.com",
-  phone: "+1 234-567-8900",
-  skillLevel: "Advanced",
-  registeredDate: "2024-01-15",
-  totalMatches: 42,
-  wins: 35,
-  losses: 7,
+const skillLevelColors = {
+  beginner: "bg-muted text-muted-foreground",
+  intermediate: "bg-primary text-primary-foreground",
+  advanced: "bg-accent text-accent-foreground",
+  professional: "bg-winner text-primary-foreground",
 };
-
-const matchHistory = [
-  { id: "1", opponent: "Maria Garcia", tournament: "Summer Championship", result: "Win", score: "3-1" },
-  { id: "2", opponent: "Alex Chen", tournament: "Summer Championship", result: "Win", score: "3-2" },
-  { id: "3", opponent: "Sara Johnson", tournament: "Spring Open", result: "Loss", score: "2-3" },
-  { id: "4", opponent: "Mike Brown", tournament: "Spring Open", result: "Win", score: "3-0" },
-];
-
-const tournaments = [
-  { id: "1", name: "Summer Championship 2024", status: "active", position: "Semi-finals" },
-  { id: "2", name: "Spring Open 2024", status: "completed", position: "Winner" },
-  { id: "3", name: "Winter League 2023", status: "completed", position: "Quarter-finals" },
-];
 
 export default function ParticipantProfile() {
   const { id } = useParams();
+  
+  // Find participant by ID
+  const participant = mockParticipants.find(p => p.id === id) || mockParticipants[0];
+  
+  const winRate = participant.matchesPlayed > 0 
+    ? Math.round((participant.matchesWon / participant.matchesPlayed) * 100) 
+    : 0;
 
-  const winRate = Math.round((participant.wins / participant.totalMatches) * 100);
+  // Mock match history for this participant
+  const matchHistory = [
+    { id: "1", opponent: "Maria Rodriguez", tournament: "Spring Championship 2024", result: "Win", score: "3-1" },
+    { id: "2", opponent: "James Wilson", tournament: "Spring Championship 2024", result: "Win", score: "3-2" },
+    { id: "3", opponent: "Emma Thompson", tournament: "Doubles Masters Cup", result: "Loss", score: "2-3" },
+    { id: "4", opponent: "David Kim", tournament: "Winter Open 2024", result: "Win", score: "3-0" },
+  ];
+
+  // Tournaments this participant is in
+  const participantTournaments = mockTournaments.slice(0, 3).map((t, index) => ({
+    ...t,
+    position: index === 0 ? "Quarter Finals" : index === 1 ? "Winner" : "Semi Finals",
+  }));
 
   return (
     <MainLayout>
@@ -49,24 +51,33 @@ export default function ParticipantProfile() {
               </Link>
             </Button>
             <div className="flex items-center gap-4">
-              <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
-                <User className="h-8 w-8 text-primary" />
-              </div>
+              <Avatar className="w-16 h-16">
+                <AvatarImage src={participant.avatarUrl} alt={participant.name} />
+                <AvatarFallback className="text-xl">
+                  {participant.name.charAt(0)}
+                </AvatarFallback>
+              </Avatar>
               <div>
                 <div className="flex items-center gap-2">
                   <h1 className="text-3xl font-bold tracking-tight">{participant.name}</h1>
-                  <Badge className="bg-accent text-accent-foreground">
-                    {participant.skillLevel}
+                  <Badge className={skillLevelColors[participant.skillLevel]}>
+                    {participant.skillLevel.charAt(0).toUpperCase() + participant.skillLevel.slice(1)}
                   </Badge>
                 </div>
-                <div className="flex items-center gap-4 text-sm text-muted-foreground mt-1">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 text-sm text-muted-foreground mt-1">
                   <span className="flex items-center gap-1">
                     <Mail className="h-4 w-4" />
                     {participant.email}
                   </span>
+                  {participant.phone && (
+                    <span className="flex items-center gap-1">
+                      <Phone className="h-4 w-4" />
+                      {participant.phone}
+                    </span>
+                  )}
                   <span className="flex items-center gap-1">
-                    <Phone className="h-4 w-4" />
-                    {participant.phone}
+                    <Calendar className="h-4 w-4" />
+                    Joined {new Date(participant.registrationDate).toLocaleDateString()}
                   </span>
                 </div>
               </div>
@@ -82,29 +93,47 @@ export default function ParticipantProfile() {
         <div className="grid gap-4 md:grid-cols-4">
           <Card>
             <CardContent className="pt-6">
-              <p className="text-3xl font-bold font-mono">{participant.totalMatches}</p>
+              <p className="text-3xl font-bold font-mono">{participant.matchesPlayed}</p>
               <p className="text-sm text-muted-foreground">Total Matches</p>
             </CardContent>
           </Card>
           <Card>
             <CardContent className="pt-6">
-              <p className="text-3xl font-bold font-mono text-accent">{participant.wins}</p>
+              <p className="text-3xl font-bold font-mono text-winner">{participant.matchesWon}</p>
               <p className="text-sm text-muted-foreground">Wins</p>
             </CardContent>
           </Card>
           <Card>
             <CardContent className="pt-6">
-              <p className="text-3xl font-bold font-mono text-destructive">{participant.losses}</p>
+              <p className="text-3xl font-bold font-mono text-destructive">{participant.matchesPlayed - participant.matchesWon}</p>
               <p className="text-sm text-muted-foreground">Losses</p>
             </CardContent>
           </Card>
           <Card>
             <CardContent className="pt-6">
-              <p className="text-3xl font-bold font-mono">{winRate}%</p>
+              <p className={`text-3xl font-bold font-mono ${winRate >= 50 ? 'text-winner' : 'text-muted-foreground'}`}>
+                {winRate}%
+              </p>
               <p className="text-sm text-muted-foreground">Win Rate</p>
             </CardContent>
           </Card>
         </div>
+
+        {/* Preferred Categories */}
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-lg">Preferred Categories</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex gap-2">
+              {participant.preferredCategories.map((category) => (
+                <Badge key={category} variant="outline" className="capitalize">
+                  {category}
+                </Badge>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
 
         {/* Tabs */}
         <Tabs defaultValue="history" className="space-y-4">
@@ -135,7 +164,7 @@ export default function ParticipantProfile() {
                         <Badge
                           className={
                             match.result === "Win"
-                              ? "bg-accent text-accent-foreground"
+                              ? "bg-winner text-primary-foreground"
                               : "bg-destructive text-destructive-foreground"
                           }
                         >
@@ -157,7 +186,7 @@ export default function ParticipantProfile() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-2">
-                  {tournaments.map((tournament) => (
+                  {participantTournaments.map((tournament) => (
                     <Link
                       key={tournament.id}
                       to={`/tournaments/${tournament.id}`}

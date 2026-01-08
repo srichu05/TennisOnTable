@@ -4,6 +4,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   Table,
   TableBody,
@@ -27,29 +35,26 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-
-// Mock participants data
-const participants = [
-  { id: "1", name: "John Smith", email: "john@example.com", phone: "+1 234-567-8900", skillLevel: "Advanced", tournaments: 5 },
-  { id: "2", name: "Maria Garcia", email: "maria@example.com", phone: "+1 234-567-8901", skillLevel: "Intermediate", tournaments: 3 },
-  { id: "3", name: "Alex Chen", email: "alex@example.com", phone: "+1 234-567-8902", skillLevel: "Advanced", tournaments: 8 },
-  { id: "4", name: "Sara Johnson", email: "sara@example.com", phone: "+1 234-567-8903", skillLevel: "Beginner", tournaments: 1 },
-  { id: "5", name: "Mike Brown", email: "mike@example.com", phone: "+1 234-567-8904", skillLevel: "Intermediate", tournaments: 4 },
-];
+import { mockParticipants } from "@/data/mockData";
 
 const skillLevelColors = {
-  Beginner: "bg-muted text-muted-foreground",
-  Intermediate: "bg-primary text-primary-foreground",
-  Advanced: "bg-accent text-accent-foreground",
+  beginner: "bg-muted text-muted-foreground",
+  intermediate: "bg-primary text-primary-foreground",
+  advanced: "bg-accent text-accent-foreground",
+  professional: "bg-winner text-primary-foreground",
 };
 
 export default function Participants() {
   const [search, setSearch] = useState("");
+  const [skillFilter, setSkillFilter] = useState("all");
 
-  const filteredParticipants = participants.filter((participant) =>
-    participant.name.toLowerCase().includes(search.toLowerCase()) ||
-    participant.email.toLowerCase().includes(search.toLowerCase())
-  );
+  const filteredParticipants = mockParticipants.filter((participant) => {
+    const matchesSearch = 
+      participant.name.toLowerCase().includes(search.toLowerCase()) ||
+      participant.email.toLowerCase().includes(search.toLowerCase());
+    const matchesSkill = skillFilter === "all" || participant.skillLevel === skillFilter;
+    return matchesSearch && matchesSkill;
+  });
 
   return (
     <MainLayout>
@@ -80,8 +85,8 @@ export default function Participants() {
           </div>
         </div>
 
-        {/* Search */}
-        <div className="flex gap-4">
+        {/* Search and Filters */}
+        <div className="flex flex-col sm:flex-row gap-4">
           <div className="relative flex-1 max-w-sm">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
@@ -91,6 +96,18 @@ export default function Participants() {
               className="pl-9"
             />
           </div>
+          <Select value={skillFilter} onValueChange={setSkillFilter}>
+            <SelectTrigger className="w-[180px]">
+              <SelectValue placeholder="Skill Level" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Levels</SelectItem>
+              <SelectItem value="beginner">Beginner</SelectItem>
+              <SelectItem value="intermediate">Intermediate</SelectItem>
+              <SelectItem value="advanced">Advanced</SelectItem>
+              <SelectItem value="professional">Professional</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
 
         {/* Participants Table */}
@@ -108,51 +125,65 @@ export default function Participants() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Name</TableHead>
+                  <TableHead>Player</TableHead>
                   <TableHead>Email</TableHead>
-                  <TableHead>Phone</TableHead>
                   <TableHead>Skill Level</TableHead>
-                  <TableHead>Tournaments</TableHead>
+                  <TableHead>Matches</TableHead>
+                  <TableHead>Win Rate</TableHead>
                   <TableHead className="w-[50px]"></TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filteredParticipants.map((participant) => (
-                  <TableRow key={participant.id}>
-                    <TableCell>
-                      <Link
-                        to={`/participants/${participant.id}`}
-                        className="font-medium hover:text-primary transition-colors"
-                      >
-                        {participant.name}
-                      </Link>
-                    </TableCell>
-                    <TableCell>{participant.email}</TableCell>
-                    <TableCell>{participant.phone}</TableCell>
-                    <TableCell>
-                      <Badge className={skillLevelColors[participant.skillLevel as keyof typeof skillLevelColors]}>
-                        {participant.skillLevel}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="font-mono">{participant.tournaments}</TableCell>
-                    <TableCell>
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon">
-                            <MoreVertical className="h-4 w-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem asChild>
-                            <Link to={`/participants/${participant.id}`}>View Profile</Link>
-                          </DropdownMenuItem>
-                          <DropdownMenuItem>Edit</DropdownMenuItem>
-                          <DropdownMenuItem className="text-destructive">Delete</DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </TableCell>
-                  </TableRow>
-                ))}
+                {filteredParticipants.map((participant) => {
+                  const winRate = participant.matchesPlayed > 0 
+                    ? Math.round((participant.matchesWon / participant.matchesPlayed) * 100) 
+                    : 0;
+                  
+                  return (
+                    <TableRow key={participant.id}>
+                      <TableCell>
+                        <Link
+                          to={`/participants/${participant.id}`}
+                          className="flex items-center gap-3 hover:opacity-80 transition-opacity"
+                        >
+                          <Avatar className="h-8 w-8">
+                            <AvatarImage src={participant.avatarUrl} alt={participant.name} />
+                            <AvatarFallback>{participant.name.charAt(0)}</AvatarFallback>
+                          </Avatar>
+                          <span className="font-medium">{participant.name}</span>
+                        </Link>
+                      </TableCell>
+                      <TableCell className="text-muted-foreground">{participant.email}</TableCell>
+                      <TableCell>
+                        <Badge className={skillLevelColors[participant.skillLevel]}>
+                          {participant.skillLevel.charAt(0).toUpperCase() + participant.skillLevel.slice(1)}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="font-mono">{participant.matchesPlayed}</TableCell>
+                      <TableCell>
+                        <span className={`font-mono font-bold ${winRate >= 50 ? 'text-winner' : 'text-muted-foreground'}`}>
+                          {winRate}%
+                        </span>
+                      </TableCell>
+                      <TableCell>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon">
+                              <MoreVertical className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem asChild>
+                              <Link to={`/participants/${participant.id}`}>View Profile</Link>
+                            </DropdownMenuItem>
+                            <DropdownMenuItem>Edit</DropdownMenuItem>
+                            <DropdownMenuItem className="text-destructive">Delete</DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
               </TableBody>
             </Table>
 

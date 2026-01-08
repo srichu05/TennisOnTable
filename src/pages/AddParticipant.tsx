@@ -2,7 +2,16 @@ import { MainLayout } from "@/components/layout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 import {
   Select,
   SelectContent,
@@ -12,25 +21,60 @@ import {
 } from "@/components/ui/select";
 import { ArrowLeft, User } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
-import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 import { useToast } from "@/hooks/use-toast";
+
+const participantSchema = z.object({
+  name: z.string()
+    .min(2, "Name must be at least 2 characters")
+    .max(100, "Name must be less than 100 characters")
+    .trim(),
+  email: z.string()
+    .email("Please enter a valid email address")
+    .max(255, "Email must be less than 255 characters")
+    .trim(),
+  phone: z.string()
+    .max(20, "Phone number must be less than 20 characters")
+    .optional()
+    .or(z.literal("")),
+  skillLevel: z.enum(["beginner", "intermediate", "advanced", "professional"], {
+    required_error: "Please select a skill level",
+  }),
+  preferredCategories: z.array(z.enum(["singles", "doubles", "teams"]))
+    .min(1, "Please select at least one category"),
+});
+
+type ParticipantFormData = z.infer<typeof participantSchema>;
+
+const categoryOptions = [
+  { id: "singles", label: "Singles (1 vs 1)" },
+  { id: "doubles", label: "Doubles (2 vs 2)" },
+  { id: "teams", label: "Teams (3-5 players)" },
+] as const;
 
 export default function AddParticipant() {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    skillLevel: "",
+
+  const form = useForm<ParticipantFormData>({
+    resolver: zodResolver(participantSchema),
+    defaultValues: {
+      name: "",
+      email: "",
+      phone: "",
+      skillLevel: undefined,
+      preferredCategories: [],
+    },
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const onSubmit = (data: ParticipantFormData) => {
     // TODO: Implement participant creation with Supabase
+    console.log("Form submitted:", data);
     toast({
       title: "Participant Added",
-      description: "The participant has been added successfully.",
+      description: `${data.name} has been added successfully.`,
     });
     navigate("/participants");
   };
@@ -53,89 +97,155 @@ export default function AddParticipant() {
           </div>
         </div>
 
-        <form onSubmit={handleSubmit}>
-          <Card>
-            <CardHeader>
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                  <User className="h-5 w-5 text-primary" />
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)}>
+            <Card>
+              <CardHeader>
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                    <User className="h-5 w-5 text-primary" />
+                  </div>
+                  <div>
+                    <CardTitle>Participant Information</CardTitle>
+                    <CardDescription>
+                      Enter the player's details
+                    </CardDescription>
+                  </div>
                 </div>
-                <div>
-                  <CardTitle>Participant Information</CardTitle>
-                  <CardDescription>
-                    Enter the player's details
-                  </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                {/* Name */}
+                <FormField
+                  control={form.control}
+                  name="name"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Full Name *</FormLabel>
+                      <FormControl>
+                        <Input placeholder="e.g., John Smith" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                {/* Email */}
+                <FormField
+                  control={form.control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Email Address *</FormLabel>
+                      <FormControl>
+                        <Input type="email" placeholder="e.g., john@example.com" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                {/* Phone */}
+                <FormField
+                  control={form.control}
+                  name="phone"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Phone Number</FormLabel>
+                      <FormControl>
+                        <Input type="tel" placeholder="e.g., +1 234-567-8900" {...field} />
+                      </FormControl>
+                      <FormDescription>Optional</FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                {/* Skill Level */}
+                <FormField
+                  control={form.control}
+                  name="skillLevel"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Skill Level *</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select skill level" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="beginner">Beginner</SelectItem>
+                          <SelectItem value="intermediate">Intermediate</SelectItem>
+                          <SelectItem value="advanced">Advanced</SelectItem>
+                          <SelectItem value="professional">Professional</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                {/* Preferred Categories */}
+                <FormField
+                  control={form.control}
+                  name="preferredCategories"
+                  render={() => (
+                    <FormItem>
+                      <FormLabel>Preferred Categories *</FormLabel>
+                      <FormDescription>
+                        Select the tournament types this player prefers
+                      </FormDescription>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+                        {categoryOptions.map((category) => (
+                          <FormField
+                            key={category.id}
+                            control={form.control}
+                            name="preferredCategories"
+                            render={({ field }) => (
+                              <FormItem
+                                key={category.id}
+                                className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4"
+                              >
+                                <FormControl>
+                                  <Checkbox
+                                    checked={field.value?.includes(category.id)}
+                                    onCheckedChange={(checked) => {
+                                      return checked
+                                        ? field.onChange([...field.value, category.id])
+                                        : field.onChange(
+                                            field.value?.filter(
+                                              (value) => value !== category.id
+                                            )
+                                          );
+                                    }}
+                                  />
+                                </FormControl>
+                                <FormLabel className="font-normal cursor-pointer">
+                                  {category.label}
+                                </FormLabel>
+                              </FormItem>
+                            )}
+                          />
+                        ))}
+                      </div>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                {/* Actions */}
+                <div className="flex gap-3 pt-4">
+                  <Button type="button" variant="outline" asChild className="flex-1">
+                    <Link to="/participants">Cancel</Link>
+                  </Button>
+                  <Button type="submit" className="flex-1">
+                    Add Participant
+                  </Button>
                 </div>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              {/* Name */}
-              <div className="space-y-2">
-                <Label htmlFor="name">Full Name *</Label>
-                <Input
-                  id="name"
-                  placeholder="e.g., John Smith"
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  required
-                />
-              </div>
-
-              {/* Email */}
-              <div className="space-y-2">
-                <Label htmlFor="email">Email Address *</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="e.g., john@example.com"
-                  value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  required
-                />
-              </div>
-
-              {/* Phone */}
-              <div className="space-y-2">
-                <Label htmlFor="phone">Phone Number</Label>
-                <Input
-                  id="phone"
-                  type="tel"
-                  placeholder="e.g., +1 234-567-8900"
-                  value={formData.phone}
-                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                />
-              </div>
-
-              {/* Skill Level */}
-              <div className="space-y-2">
-                <Label>Skill Level</Label>
-                <Select
-                  value={formData.skillLevel}
-                  onValueChange={(value) => setFormData({ ...formData, skillLevel: value })}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select skill level" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="beginner">Beginner</SelectItem>
-                    <SelectItem value="intermediate">Intermediate</SelectItem>
-                    <SelectItem value="advanced">Advanced</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {/* Actions */}
-              <div className="flex gap-3 pt-4">
-                <Button type="button" variant="outline" asChild className="flex-1">
-                  <Link to="/participants">Cancel</Link>
-                </Button>
-                <Button type="submit" className="flex-1">
-                  Add Participant
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        </form>
+              </CardContent>
+            </Card>
+          </form>
+        </Form>
       </div>
     </MainLayout>
   );
