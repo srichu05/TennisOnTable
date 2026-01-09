@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
+import { Badge } from "@/components/ui/badge";
 import {
   Select,
   SelectContent,
@@ -12,9 +13,33 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { User, Bell, Settings as SettingsIcon, Shield } from "lucide-react";
+import { 
+  User, 
+  Bell, 
+  Settings as SettingsIcon, 
+  Shield,
+  Keyboard,
+  Moon,
+  Sun,
+  Palette,
+  Download,
+  Trash2,
+  Check
+} from "lucide-react";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default function Settings() {
   const { toast } = useToast();
@@ -23,6 +48,7 @@ export default function Settings() {
     scoreUpdates: true,
     tournamentUpdates: false,
     emailNotifications: true,
+    pushNotifications: true,
   });
 
   const [defaults, setDefaults] = useState({
@@ -31,16 +57,40 @@ export default function Settings() {
     defaultTournamentType: "singles",
   });
 
-  const handleSave = () => {
+  const [appearance, setAppearance] = useState({
+    theme: "system",
+    accentColor: "blue",
+    compactMode: false,
+  });
+
+  const [shortcuts, setShortcuts] = useState({
+    enableKeyboardShortcuts: true,
+    soundEffects: true,
+    vibration: true,
+  });
+
+  const [isSaving, setIsSaving] = useState(false);
+
+  const handleSave = async () => {
+    setIsSaving(true);
+    await new Promise(resolve => setTimeout(resolve, 500));
+    setIsSaving(false);
     toast({
       title: "Settings Saved",
       description: "Your preferences have been updated successfully.",
     });
   };
 
+  const handleExportData = () => {
+    toast({
+      title: "Export Started",
+      description: "Your data export will be ready shortly.",
+    });
+  };
+
   return (
     <MainLayout>
-      <div className="max-w-3xl mx-auto space-y-6 animate-fade-in">
+      <div className="max-w-4xl mx-auto space-y-6 animate-fade-in">
         {/* Page Header */}
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Settings</h1>
@@ -49,170 +99,392 @@ export default function Settings() {
           </p>
         </div>
 
-        {/* Profile Settings */}
-        <Card>
-          <CardHeader>
-            <div className="flex items-center gap-3">
-              <User className="h-5 w-5 text-muted-foreground" />
-              <div>
-                <CardTitle>Profile Settings</CardTitle>
-                <CardDescription>Update your personal information</CardDescription>
-              </div>
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-2">
-                <Label htmlFor="name">Display Name</Label>
-                <Input id="name" defaultValue="John Smith" />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
-                <Input id="email" type="email" defaultValue="john@example.com" />
-              </div>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="phone">Phone Number</Label>
-              <Input id="phone" type="tel" defaultValue="+1 234-567-8900" />
-            </div>
-          </CardContent>
-        </Card>
+        <Tabs defaultValue="profile" className="w-full">
+          <TabsList className="grid w-full grid-cols-4">
+            <TabsTrigger value="profile">Profile</TabsTrigger>
+            <TabsTrigger value="notifications">Notifications</TabsTrigger>
+            <TabsTrigger value="preferences">Preferences</TabsTrigger>
+            <TabsTrigger value="account">Account</TabsTrigger>
+          </TabsList>
 
-        {/* Notification Settings */}
-        <Card>
-          <CardHeader>
-            <div className="flex items-center gap-3">
-              <Bell className="h-5 w-5 text-muted-foreground" />
-              <div>
-                <CardTitle>Notification Preferences</CardTitle>
-                <CardDescription>Control how you receive notifications</CardDescription>
-              </div>
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="font-medium">Match Reminders</p>
-                <p className="text-sm text-muted-foreground">Get notified before your matches</p>
-              </div>
-              <Switch
-                checked={notifications.matchReminders}
-                onCheckedChange={(checked) => setNotifications({ ...notifications, matchReminders: checked })}
-              />
-            </div>
-            <Separator />
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="font-medium">Live Score Updates</p>
-                <p className="text-sm text-muted-foreground">Real-time updates for ongoing matches</p>
-              </div>
-              <Switch
-                checked={notifications.scoreUpdates}
-                onCheckedChange={(checked) => setNotifications({ ...notifications, scoreUpdates: checked })}
-              />
-            </div>
-            <Separator />
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="font-medium">Tournament Updates</p>
-                <p className="text-sm text-muted-foreground">News and changes to tournaments you're in</p>
-              </div>
-              <Switch
-                checked={notifications.tournamentUpdates}
-                onCheckedChange={(checked) => setNotifications({ ...notifications, tournamentUpdates: checked })}
-              />
-            </div>
-            <Separator />
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="font-medium">Email Notifications</p>
-                <p className="text-sm text-muted-foreground">Receive notifications via email</p>
-              </div>
-              <Switch
-                checked={notifications.emailNotifications}
-                onCheckedChange={(checked) => setNotifications({ ...notifications, emailNotifications: checked })}
-              />
-            </div>
-          </CardContent>
-        </Card>
+          {/* Profile Tab */}
+          <TabsContent value="profile" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <div className="flex items-center gap-3">
+                  <User className="h-5 w-5 text-muted-foreground" />
+                  <div>
+                    <CardTitle>Profile Settings</CardTitle>
+                    <CardDescription>Update your personal information</CardDescription>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="space-y-2">
+                    <Label htmlFor="name">Display Name</Label>
+                    <Input id="name" defaultValue="John Smith" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="email">Email</Label>
+                    <Input id="email" type="email" defaultValue="john@example.com" />
+                  </div>
+                </div>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="space-y-2">
+                    <Label htmlFor="phone">Phone Number</Label>
+                    <Input id="phone" type="tel" defaultValue="+1 234-567-8900" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="skill">Skill Level</Label>
+                    <Select defaultValue="advanced">
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="beginner">Beginner</SelectItem>
+                        <SelectItem value="intermediate">Intermediate</SelectItem>
+                        <SelectItem value="advanced">Advanced</SelectItem>
+                        <SelectItem value="professional">Professional</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
 
-        {/* Tournament Defaults */}
-        <Card>
-          <CardHeader>
-            <div className="flex items-center gap-3">
-              <SettingsIcon className="h-5 w-5 text-muted-foreground" />
-              <div>
-                <CardTitle>Tournament Defaults</CardTitle>
-                <CardDescription>Default settings for new tournaments</CardDescription>
-              </div>
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid gap-4 sm:grid-cols-3">
-              <div className="space-y-2">
-                <Label>Points per Set</Label>
-                <Select value={defaults.pointsPerSet} onValueChange={(value) => setDefaults({ ...defaults, pointsPerSet: value })}>
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="11">11 Points</SelectItem>
-                    <SelectItem value="21">21 Points</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-2">
-                <Label>Sets per Match</Label>
-                <Select value={defaults.setsPerMatch} onValueChange={(value) => setDefaults({ ...defaults, setsPerMatch: value })}>
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="3">Best of 3</SelectItem>
-                    <SelectItem value="5">Best of 5</SelectItem>
-                    <SelectItem value="7">Best of 7</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-2">
-                <Label>Default Type</Label>
-                <Select value={defaults.defaultTournamentType} onValueChange={(value) => setDefaults({ ...defaults, defaultTournamentType: value })}>
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="singles">Singles</SelectItem>
-                    <SelectItem value="doubles">Doubles</SelectItem>
-                    <SelectItem value="teams">Teams</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+          {/* Notifications Tab */}
+          <TabsContent value="notifications" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <div className="flex items-center gap-3">
+                  <Bell className="h-5 w-5 text-muted-foreground" />
+                  <div>
+                    <CardTitle>Notification Preferences</CardTitle>
+                    <CardDescription>Control how you receive notifications</CardDescription>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="font-medium">Match Reminders</p>
+                    <p className="text-sm text-muted-foreground">Get notified 15 minutes before your matches</p>
+                  </div>
+                  <Switch
+                    checked={notifications.matchReminders}
+                    onCheckedChange={(checked) => setNotifications({ ...notifications, matchReminders: checked })}
+                  />
+                </div>
+                <Separator />
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="font-medium">Live Score Updates</p>
+                    <p className="text-sm text-muted-foreground">Real-time updates for ongoing matches</p>
+                  </div>
+                  <Switch
+                    checked={notifications.scoreUpdates}
+                    onCheckedChange={(checked) => setNotifications({ ...notifications, scoreUpdates: checked })}
+                  />
+                </div>
+                <Separator />
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="font-medium">Tournament Updates</p>
+                    <p className="text-sm text-muted-foreground">News and changes to tournaments you're in</p>
+                  </div>
+                  <Switch
+                    checked={notifications.tournamentUpdates}
+                    onCheckedChange={(checked) => setNotifications({ ...notifications, tournamentUpdates: checked })}
+                  />
+                </div>
+                <Separator />
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="font-medium">Email Notifications</p>
+                    <p className="text-sm text-muted-foreground">Receive notifications via email</p>
+                  </div>
+                  <Switch
+                    checked={notifications.emailNotifications}
+                    onCheckedChange={(checked) => setNotifications({ ...notifications, emailNotifications: checked })}
+                  />
+                </div>
+                <Separator />
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="font-medium">Push Notifications</p>
+                    <p className="text-sm text-muted-foreground">Browser push notifications</p>
+                  </div>
+                  <Switch
+                    checked={notifications.pushNotifications}
+                    onCheckedChange={(checked) => setNotifications({ ...notifications, pushNotifications: checked })}
+                  />
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
 
-        {/* Account Actions */}
-        <Card>
-          <CardHeader>
-            <div className="flex items-center gap-3">
-              <Shield className="h-5 w-5 text-muted-foreground" />
-              <div>
-                <CardTitle>Account</CardTitle>
-                <CardDescription>Manage your account security</CardDescription>
-              </div>
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex gap-3">
-              <Button variant="outline">Change Password</Button>
-              <Button variant="outline">Export Data</Button>
-            </div>
-          </CardContent>
-        </Card>
+          {/* Preferences Tab */}
+          <TabsContent value="preferences" className="space-y-6">
+            {/* Tournament Defaults */}
+            <Card>
+              <CardHeader>
+                <div className="flex items-center gap-3">
+                  <SettingsIcon className="h-5 w-5 text-muted-foreground" />
+                  <div>
+                    <CardTitle>Tournament Defaults</CardTitle>
+                    <CardDescription>Default settings for new tournaments</CardDescription>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid gap-4 sm:grid-cols-3">
+                  <div className="space-y-2">
+                    <Label>Points per Set</Label>
+                    <Select value={defaults.pointsPerSet} onValueChange={(value) => setDefaults({ ...defaults, pointsPerSet: value })}>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="11">11 Points</SelectItem>
+                        <SelectItem value="21">21 Points</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Sets per Match</Label>
+                    <Select value={defaults.setsPerMatch} onValueChange={(value) => setDefaults({ ...defaults, setsPerMatch: value })}>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="3">Best of 3</SelectItem>
+                        <SelectItem value="5">Best of 5</SelectItem>
+                        <SelectItem value="7">Best of 7</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Default Type</Label>
+                    <Select value={defaults.defaultTournamentType} onValueChange={(value) => setDefaults({ ...defaults, defaultTournamentType: value })}>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="singles">Singles</SelectItem>
+                        <SelectItem value="doubles">Doubles</SelectItem>
+                        <SelectItem value="teams">Teams</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Scoring Preferences */}
+            <Card>
+              <CardHeader>
+                <div className="flex items-center gap-3">
+                  <Keyboard className="h-5 w-5 text-muted-foreground" />
+                  <div>
+                    <CardTitle>Scoring Preferences</CardTitle>
+                    <CardDescription>Customize your scoring experience</CardDescription>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="font-medium">Keyboard Shortcuts</p>
+                    <p className="text-sm text-muted-foreground">Use keyboard shortcuts for faster scoring</p>
+                  </div>
+                  <Switch
+                    checked={shortcuts.enableKeyboardShortcuts}
+                    onCheckedChange={(checked) => setShortcuts({ ...shortcuts, enableKeyboardShortcuts: checked })}
+                  />
+                </div>
+                <Separator />
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="font-medium">Sound Effects</p>
+                    <p className="text-sm text-muted-foreground">Play sounds for points and set completions</p>
+                  </div>
+                  <Switch
+                    checked={shortcuts.soundEffects}
+                    onCheckedChange={(checked) => setShortcuts({ ...shortcuts, soundEffects: checked })}
+                  />
+                </div>
+                <Separator />
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="font-medium">Haptic Feedback</p>
+                    <p className="text-sm text-muted-foreground">Vibration on mobile devices</p>
+                  </div>
+                  <Switch
+                    checked={shortcuts.vibration}
+                    onCheckedChange={(checked) => setShortcuts({ ...shortcuts, vibration: checked })}
+                  />
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Appearance */}
+            <Card>
+              <CardHeader>
+                <div className="flex items-center gap-3">
+                  <Palette className="h-5 w-5 text-muted-foreground" />
+                  <div>
+                    <CardTitle>Appearance</CardTitle>
+                    <CardDescription>Customize the look and feel</CardDescription>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="font-medium">Theme</p>
+                    <p className="text-sm text-muted-foreground">Choose your preferred theme</p>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button 
+                      variant={appearance.theme === 'light' ? 'default' : 'outline'} 
+                      size="sm"
+                      onClick={() => setAppearance({ ...appearance, theme: 'light' })}
+                    >
+                      <Sun className="h-4 w-4 mr-1" />
+                      Light
+                    </Button>
+                    <Button 
+                      variant={appearance.theme === 'dark' ? 'default' : 'outline'} 
+                      size="sm"
+                      onClick={() => setAppearance({ ...appearance, theme: 'dark' })}
+                    >
+                      <Moon className="h-4 w-4 mr-1" />
+                      Dark
+                    </Button>
+                    <Button 
+                      variant={appearance.theme === 'system' ? 'default' : 'outline'} 
+                      size="sm"
+                      onClick={() => setAppearance({ ...appearance, theme: 'system' })}
+                    >
+                      System
+                    </Button>
+                  </div>
+                </div>
+                <Separator />
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="font-medium">Compact Mode</p>
+                    <p className="text-sm text-muted-foreground">Reduce spacing for more content</p>
+                  </div>
+                  <Switch
+                    checked={appearance.compactMode}
+                    onCheckedChange={(checked) => setAppearance({ ...appearance, compactMode: checked })}
+                  />
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Account Tab */}
+          <TabsContent value="account" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <div className="flex items-center gap-3">
+                  <Shield className="h-5 w-5 text-muted-foreground" />
+                  <div>
+                    <CardTitle>Account Security</CardTitle>
+                    <CardDescription>Manage your account security settings</CardDescription>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="font-medium">Password</p>
+                    <p className="text-sm text-muted-foreground">Last changed 30 days ago</p>
+                  </div>
+                  <Button variant="outline">Change Password</Button>
+                </div>
+                <Separator />
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="font-medium">Two-Factor Authentication</p>
+                    <p className="text-sm text-muted-foreground">Add an extra layer of security</p>
+                  </div>
+                  <Badge variant="outline">Not Enabled</Badge>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <div className="flex items-center gap-3">
+                  <Download className="h-5 w-5 text-muted-foreground" />
+                  <div>
+                    <CardTitle>Data Management</CardTitle>
+                    <CardDescription>Export or delete your data</CardDescription>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="font-medium">Export Data</p>
+                    <p className="text-sm text-muted-foreground">Download all your tournament and match data</p>
+                  </div>
+                  <Button variant="outline" onClick={handleExportData}>
+                    <Download className="mr-2 h-4 w-4" />
+                    Export
+                  </Button>
+                </div>
+                <Separator />
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="font-medium text-destructive">Delete Account</p>
+                    <p className="text-sm text-muted-foreground">Permanently delete your account and all data</p>
+                  </div>
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button variant="destructive">
+                        <Trash2 className="mr-2 h-4 w-4" />
+                        Delete
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          This action cannot be undone. This will permanently delete your account and remove all your data from our servers.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction className="bg-destructive text-destructive-foreground">
+                          Delete Account
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
 
         {/* Save Button */}
         <div className="flex justify-end">
-          <Button onClick={handleSave}>Save Changes</Button>
+          <Button onClick={handleSave} disabled={isSaving}>
+            {isSaving ? (
+              <>Saving...</>
+            ) : (
+              <>
+                <Check className="mr-2 h-4 w-4" />
+                Save Changes
+              </>
+            )}
+          </Button>
         </div>
       </div>
     </MainLayout>

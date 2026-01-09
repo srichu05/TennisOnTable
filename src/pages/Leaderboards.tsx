@@ -1,36 +1,68 @@
 import { MainLayout } from "@/components/layout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { 
   Medal, 
   Trophy, 
   Calendar,
-  TrendingUp
+  TrendingUp,
+  Search,
+  Filter,
+  Eye
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useState } from "react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
 // Mock leaderboard data
 const leaderboard = [
-  { rank: 1, name: "John Smith", wins: 35, losses: 7, points: 105 },
-  { rank: 2, name: "Maria Garcia", wins: 28, losses: 12, points: 84 },
-  { rank: 3, name: "Alex Chen", wins: 25, losses: 15, points: 75 },
-  { rank: 4, name: "Sara Johnson", wins: 22, losses: 18, points: 66 },
-  { rank: 5, name: "Mike Brown", wins: 20, losses: 20, points: 60 },
-  { rank: 6, name: "Lisa Wang", wins: 18, losses: 22, points: 54 },
+  { rank: 1, name: "John Smith", wins: 35, losses: 7, points: 105, streak: "W5", avatar: "JS" },
+  { rank: 2, name: "Maria Garcia", wins: 28, losses: 12, points: 84, streak: "W2", avatar: "MG" },
+  { rank: 3, name: "Alex Chen", wins: 25, losses: 15, points: 75, streak: "L1", avatar: "AC" },
+  { rank: 4, name: "Sara Johnson", wins: 22, losses: 18, points: 66, streak: "W3", avatar: "SJ" },
+  { rank: 5, name: "Mike Brown", wins: 20, losses: 20, points: 60, streak: "L2", avatar: "MB" },
+  { rank: 6, name: "Lisa Wang", wins: 18, losses: 22, points: 54, streak: "W1", avatar: "LW" },
+  { rank: 7, name: "Tom Wilson", wins: 15, losses: 25, points: 45, streak: "L3", avatar: "TW" },
+  { rank: 8, name: "Emma Davis", wins: 12, losses: 28, points: 36, streak: "W1", avatar: "ED" },
 ];
 
 const upcomingMatches = [
-  { id: "1", opponent: "Maria Garcia", tournament: "Summer Championship", time: "Today, 2:00 PM" },
-  { id: "2", opponent: "Alex Chen", tournament: "Summer Championship", time: "Tomorrow, 10:00 AM" },
+  { id: "1", opponent: "Maria Garcia", tournament: "Summer Championship", time: "Today, 2:00 PM", court: "Court 1" },
+  { id: "2", opponent: "Alex Chen", tournament: "Summer Championship", time: "Tomorrow, 10:00 AM", court: "Court 2" },
+  { id: "3", opponent: "Sara Johnson", tournament: "Weekly League", time: "Fri, 3:00 PM", court: "Court 1" },
 ];
 
 const recentResults = [
-  { id: "1", opponent: "Sara Johnson", result: "Win", score: "3-1" },
-  { id: "2", opponent: "Mike Brown", result: "Win", score: "3-0" },
-  { id: "3", opponent: "Lisa Wang", result: "Loss", score: "2-3" },
+  { id: "1", opponent: "Sara Johnson", result: "Win", score: "3-1", date: "Jan 8" },
+  { id: "2", opponent: "Mike Brown", result: "Win", score: "3-0", date: "Jan 7" },
+  { id: "3", opponent: "Lisa Wang", result: "Loss", score: "2-3", date: "Jan 5" },
+  { id: "4", opponent: "Tom Wilson", result: "Win", score: "3-2", date: "Jan 3" },
+  { id: "5", opponent: "Emma Davis", result: "Win", score: "3-0", date: "Jan 1" },
+];
+
+const liveMatches = [
+  { id: "l1", player1: "Alex Chen", player2: "Mike Brown", score: "2-1", currentSet: "9-7", tournament: "Summer Championship" },
+  { id: "l2", player1: "Lisa Wang", player2: "Emma Davis", score: "1-1", currentSet: "5-3", tournament: "Summer Championship" },
 ];
 
 export default function Leaderboards() {
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedTournament, setSelectedTournament] = useState("all");
+
+  const filteredLeaderboard = leaderboard.filter(player =>
+    player.name.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
   return (
     <MainLayout>
       <div className="space-y-6 animate-fade-in">
@@ -42,22 +74,80 @@ export default function Leaderboards() {
           </p>
         </div>
 
+        {/* Live Matches Banner */}
+        {liveMatches.length > 0 && (
+          <Card className="border-destructive/50 bg-destructive/5">
+            <CardContent className="py-4">
+              <div className="flex items-center gap-2 mb-3">
+                <Badge className="bg-destructive text-destructive-foreground animate-pulse-live">
+                  <span className="w-2 h-2 rounded-full bg-current mr-2" />
+                  LIVE
+                </Badge>
+                <span className="text-sm font-medium">Matches in Progress</span>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {liveMatches.map((match) => (
+                  <Link 
+                    key={match.id}
+                    to={`/matches/${match.id}`}
+                    className="flex items-center justify-between p-3 rounded-lg bg-background hover:bg-muted/50 transition-colors"
+                  >
+                    <div>
+                      <p className="font-medium text-sm">{match.player1} vs {match.player2}</p>
+                      <p className="text-xs text-muted-foreground">{match.tournament}</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-mono font-bold">{match.score}</p>
+                      <p className="text-xs text-primary">{match.currentSet}</p>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         <div className="grid gap-6 lg:grid-cols-3">
           {/* Leaderboard */}
           <Card className="lg:col-span-2">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Medal className="h-5 w-5" />
-                Overall Standings
-              </CardTitle>
-              <CardDescription>Top performers across all tournaments</CardDescription>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <CardTitle className="flex items-center gap-2">
+                    <Medal className="h-5 w-5" />
+                    Overall Standings
+                  </CardTitle>
+                  <CardDescription>Top performers across all tournaments</CardDescription>
+                </div>
+                <div className="flex gap-2">
+                  <div className="relative">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input
+                      placeholder="Search player..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      className="pl-9 w-[180px]"
+                    />
+                  </div>
+                  <Select value={selectedTournament} onValueChange={setSelectedTournament}>
+                    <SelectTrigger className="w-[140px]">
+                      <SelectValue placeholder="Tournament" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Tournaments</SelectItem>
+                      <SelectItem value="summer">Summer Championship</SelectItem>
+                      <SelectItem value="weekly">Weekly League</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
             </CardHeader>
             <CardContent>
               <div className="space-y-2">
-                {leaderboard.map((player) => (
+                {filteredLeaderboard.map((player) => (
                   <div
                     key={player.rank}
-                    className={`flex items-center justify-between p-3 rounded-lg ${
+                    className={`flex items-center justify-between p-3 rounded-lg transition-colors hover:bg-muted/80 ${
                       player.rank <= 3 ? "bg-primary/5 border border-primary/20" : "bg-muted/50"
                     }`}
                   >
@@ -75,7 +165,15 @@ export default function Leaderboards() {
                       >
                         {player.rank}
                       </span>
-                      <span className="font-medium">{player.name}</span>
+                      <Avatar className="h-8 w-8">
+                        <AvatarFallback className="text-xs">{player.avatar}</AvatarFallback>
+                      </Avatar>
+                      <div>
+                        <span className="font-medium">{player.name}</span>
+                        <span className={`ml-2 text-xs ${player.streak.startsWith('W') ? 'text-accent' : 'text-destructive'}`}>
+                          {player.streak}
+                        </span>
+                      </div>
                     </div>
                     <div className="flex items-center gap-6">
                       <div className="text-sm text-muted-foreground">
@@ -84,6 +182,11 @@ export default function Leaderboards() {
                         <span>{player.losses}L</span>
                       </div>
                       <span className="font-mono font-bold w-16 text-right">{player.points} pts</span>
+                      <Button variant="ghost" size="icon" asChild>
+                        <Link to={`/participants/${player.rank}`}>
+                          <Eye className="h-4 w-4" />
+                        </Link>
+                      </Button>
                     </div>
                   </div>
                 ))}
@@ -104,10 +207,13 @@ export default function Leaderboards() {
               <CardContent>
                 <div className="space-y-3">
                   {upcomingMatches.map((match) => (
-                    <div key={match.id} className="p-3 rounded-lg bg-muted/50">
+                    <div key={match.id} className="p-3 rounded-lg bg-muted/50 hover:bg-muted transition-colors">
                       <p className="font-medium">vs {match.opponent}</p>
                       <p className="text-xs text-muted-foreground">{match.tournament}</p>
-                      <p className="text-xs text-primary mt-1">{match.time}</p>
+                      <div className="flex items-center justify-between mt-1">
+                        <p className="text-xs text-primary">{match.time}</p>
+                        <p className="text-xs text-muted-foreground">{match.court}</p>
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -125,8 +231,15 @@ export default function Leaderboards() {
               <CardContent>
                 <div className="space-y-2">
                   {recentResults.map((match) => (
-                    <div key={match.id} className="flex items-center justify-between p-2 rounded bg-muted/50">
-                      <span className="text-sm">vs {match.opponent}</span>
+                    <Link 
+                      key={match.id}
+                      to={`/matches/${match.id}/history`}
+                      className="flex items-center justify-between p-2 rounded bg-muted/50 hover:bg-muted transition-colors"
+                    >
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm">vs {match.opponent}</span>
+                        <span className="text-xs text-muted-foreground">{match.date}</span>
+                      </div>
                       <div className="flex items-center gap-2">
                         <span className="font-mono text-sm">{match.score}</span>
                         <Badge
@@ -136,7 +249,7 @@ export default function Leaderboards() {
                           {match.result}
                         </Badge>
                       </div>
-                    </div>
+                    </Link>
                   ))}
                 </div>
               </CardContent>
@@ -161,12 +274,18 @@ export default function Leaderboards() {
                     <p className="text-xs text-muted-foreground">Losses</p>
                   </div>
                   <div className="text-center p-3 rounded-lg bg-muted/50">
-                    <p className="text-2xl font-bold font-mono">83%</p>
+                    <p className="text-2xl font-bold font-mono text-primary">83%</p>
                     <p className="text-xs text-muted-foreground">Win Rate</p>
                   </div>
                   <div className="text-center p-3 rounded-lg bg-muted/50">
                     <p className="text-2xl font-bold font-mono">#1</p>
                     <p className="text-xs text-muted-foreground">Rank</p>
+                  </div>
+                </div>
+                <div className="mt-4 p-3 rounded-lg bg-accent/10 border border-accent/20">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm">Current Streak</span>
+                    <Badge className="bg-accent text-accent-foreground">W5</Badge>
                   </div>
                 </div>
               </CardContent>

@@ -1,88 +1,128 @@
-import { useState } from "react";
 import { MainLayout } from "@/components/layout";
-import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { 
-  ArrowLeft, 
-  Play, 
-  Pause, 
-  RotateCcw, 
-  CheckCircle,
-  Clock
-} from "lucide-react";
+import { ArrowLeft, Clock, Keyboard } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
+import { useMatchScoring } from "@/hooks/useMatchScoring";
+import { useEffect, useCallback, useState } from "react";
+import {
+  ScoreDisplay,
+  MatchControls,
+  SetHistory,
+  PointTimeline,
+  MatchStatusBadge,
+} from "@/components/match";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 export default function LiveMatch() {
   const { id } = useParams();
   const { toast } = useToast();
+  const [showShortcuts, setShowShortcuts] = useState(false);
 
-  const [matchState, setMatchState] = useState({
-    status: "in_progress" as "not_started" | "in_progress" | "paused" | "completed",
-    player1: { name: "John Smith", score: 9, sets: 2 },
-    player2: { name: "Maria Garcia", score: 10, sets: 1 },
-    currentSet: 4,
+  const {
+    matchState,
+    isDeuce,
+    startMatch,
+    pauseMatch,
+    resumeMatch,
+    addPoint,
+    undoLastPoint,
+    endMatch,
+    getMatchDuration,
+    getWinner,
+  } = useMatchScoring({
+    matchId: id || '1',
+    player1Name: 'John Smith',
+    player2Name: 'Maria Garcia',
     pointsToWin: 11,
     setsToWin: 3,
-    setHistory: [
-      { player1: 11, player2: 8 },
-      { player1: 11, player2: 9 },
-      { player1: 7, player2: 11 },
-    ],
   });
 
-  const isDeuce = matchState.player1.score >= 10 && matchState.player2.score >= 10;
+  const winner = getWinner();
 
-  const addPoint = (player: "player1" | "player2") => {
-    setMatchState((prev) => {
-      const newState = { ...prev };
-      newState[player].score += 1;
+  // Keyboard shortcuts
+  const handleKeyDown = useCallback((e: KeyboardEvent) => {
+    if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) {
+      return;
+    }
 
-      // Check for set win
-      const player1Score = newState.player1.score;
-      const player2Score = newState.player2.score;
-      const minScore = prev.pointsToWin;
-      const leadRequired = isDeuce ? 2 : 2;
-
-      const player1Wins = player1Score >= minScore && player1Score - player2Score >= leadRequired;
-      const player2Wins = player2Score >= minScore && player2Score - player1Score >= leadRequired;
-
-      if (player1Wins || player2Wins) {
-        // Record set
-        newState.setHistory = [
-          ...prev.setHistory,
-          { player1: player1Score, player2: player2Score },
-        ];
-        
-        // Update sets won
-        if (player1Wins) newState.player1.sets += 1;
-        if (player2Wins) newState.player2.sets += 1;
-
-        // Reset scores
-        newState.player1.score = 0;
-        newState.player2.score = 0;
-        newState.currentSet += 1;
-
-        // Check for match win
-        if (newState.player1.sets >= prev.setsToWin || newState.player2.sets >= prev.setsToWin) {
-          newState.status = "completed";
-          toast({
-            title: "Match Complete!",
-            description: `${newState.player1.sets >= prev.setsToWin ? newState.player1.name : newState.player2.name} wins!`,
-          });
+    switch (e.key.toLowerCase()) {
+      case 'a':
+      case 'arrowleft':
+        if (matchState.status === 'in_progress') {
+          addPoint('player1');
         }
-      }
+        break;
+      case 'l':
+      case 'arrowright':
+        if (matchState.status === 'in_progress') {
+          addPoint('player2');
+        }
+        break;
+      case ' ':
+        e.preventDefault();
+        if (matchState.status === 'scheduled') {
+          startMatch();
+        } else if (matchState.status === 'in_progress') {
+          pauseMatch();
+        } else if (matchState.status === 'paused') {
+          resumeMatch();
+        }
+        break;
+      case 'z':
+        if (e.ctrlKey || e.metaKey) {
+          undoLastPoint();
+        }
+        break;
+      case '?':
+        setShowShortcuts(true);
+        break;
+    }
+  }, [matchState.status, addPoint, startMatch, pauseMatch, resumeMatch, undoLastPoint]);
 
-      return newState;
-    });
-  };
+  useEffect(() => {
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [handleKeyDown]);
 
-  const undoLastPoint = () => {
-    toast({
-      title: "Point Undone",
-      description: "Last point has been removed.",
-    });
+  // Toast notifications
+  useEffect(() => {
+    if (matchState.status === 'completed' && winner) {
+      toast({
+        title: "🏆 Match Complete!",
+        description: `${winner.name} wins ${matchState.player1.sets}-${matchState.player2.sets}!`,
+      });
+    }
+  }, [matchState.status, winner, matchState.player1.sets, matchState.player2.sets, toast]);
+
+  // Show set completion toast
+  useEffect(() => {
+    const lastSet = matchState.setHistory[matchState.setHistory.length - 1];
+    if (lastSet && matchState.status !== 'completed') {
+      const winnerName = lastSet.winnerId === 'player1' ? matchState.player1.name : matchState.player2.name;
+      toast({
+        title: `Set ${lastSet.setNumber} Complete`,
+        description: `${winnerName} wins the set ${lastSet.player1Score}-${lastSet.player2Score}`,
+      });
+    }
+  }, [matchState.setHistory.length]);
+
+  const formatTime = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
 
   return (
@@ -98,122 +138,63 @@ export default function LiveMatch() {
             </Button>
             <div>
               <h1 className="text-2xl font-bold tracking-tight">Live Match</h1>
-              <p className="text-muted-foreground">Set {matchState.currentSet}</p>
+              <p className="text-muted-foreground">Set {matchState.currentSet} • Best of {matchState.setsToWin * 2 - 1}</p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
-            {matchState.status === "in_progress" && (
-              <Badge className="bg-destructive text-destructive-foreground animate-pulse-live">
-                <span className="w-2 h-2 rounded-full bg-current mr-2" />
-                LIVE
-              </Badge>
-            )}
-            {isDeuce && (
-              <Badge className="bg-secondary text-secondary-foreground">
-                DEUCE
-              </Badge>
-            )}
+          <div className="flex items-center gap-4">
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button variant="ghost" size="icon" onClick={() => setShowShortcuts(true)}>
+                    <Keyboard className="h-4 w-4" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>Keyboard shortcuts (?)</p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+            <MatchStatusBadge status={matchState.status} isDeuce={isDeuce} />
           </div>
         </div>
 
         {/* Score Display */}
-        <Card className="overflow-hidden">
-          <CardContent className="p-0">
-            <div className="grid grid-cols-2 divide-x">
-              {/* Player 1 */}
-              <button
-                onClick={() => addPoint("player1")}
-                disabled={matchState.status === "completed"}
-                className="p-8 hover:bg-muted/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <div className="text-center space-y-4">
-                  <p className="text-lg font-medium">{matchState.player1.name}</p>
-                  <p className="score-large text-primary">{matchState.player1.score}</p>
-                  <div className="flex items-center justify-center gap-2">
-                    <span className="text-sm text-muted-foreground">Sets:</span>
-                    <span className="font-mono font-bold text-2xl">{matchState.player1.sets}</span>
-                  </div>
-                </div>
-              </button>
-
-              {/* Player 2 */}
-              <button
-                onClick={() => addPoint("player2")}
-                disabled={matchState.status === "completed"}
-                className="p-8 hover:bg-muted/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <div className="text-center space-y-4">
-                  <p className="text-lg font-medium">{matchState.player2.name}</p>
-                  <p className="score-large text-primary">{matchState.player2.score}</p>
-                  <div className="flex items-center justify-center gap-2">
-                    <span className="text-sm text-muted-foreground">Sets:</span>
-                    <span className="font-mono font-bold text-2xl">{matchState.player2.sets}</span>
-                  </div>
-                </div>
-              </button>
-            </div>
-          </CardContent>
-        </Card>
+        <ScoreDisplay
+          player1={matchState.player1}
+          player2={matchState.player2}
+          isComplete={matchState.status === 'completed'}
+          winnerId={winner ? (winner.name === matchState.player1.name ? 'player1' : 'player2') : null}
+          disabled={matchState.status !== 'in_progress'}
+          onAddPoint={addPoint}
+        />
 
         {/* Match Controls */}
-        <div className="flex justify-center gap-4">
-          <Button variant="outline" onClick={undoLastPoint}>
-            <RotateCcw className="mr-2 h-4 w-4" />
-            Undo
-          </Button>
-          {matchState.status === "in_progress" ? (
-            <Button variant="outline" onClick={() => setMatchState((s) => ({ ...s, status: "paused" }))}>
-              <Pause className="mr-2 h-4 w-4" />
-              Pause
-            </Button>
-          ) : matchState.status === "paused" ? (
-            <Button onClick={() => setMatchState((s) => ({ ...s, status: "in_progress" }))}>
-              <Play className="mr-2 h-4 w-4" />
-              Resume
-            </Button>
-          ) : null}
-          {matchState.status !== "completed" && (
-            <Button 
-              variant="destructive" 
-              onClick={() => {
-                setMatchState((s) => ({ ...s, status: "completed" }));
-                toast({ title: "Match Ended", description: "Match has been marked as complete." });
-              }}
-            >
-              <CheckCircle className="mr-2 h-4 w-4" />
-              End Match
-            </Button>
-          )}
-        </div>
+        <MatchControls
+          status={matchState.status}
+          canUndo={matchState.pointHistory.length > 0}
+          onStart={startMatch}
+          onPause={pauseMatch}
+          onResume={resumeMatch}
+          onUndo={undoLastPoint}
+          onEnd={endMatch}
+        />
 
-        {/* Set History */}
-        <Card>
-          <CardContent className="pt-6">
-            <h3 className="font-semibold mb-4">Set History</h3>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                {matchState.setHistory.map((set, index) => (
-                  <div key={index} className="flex items-center justify-between p-2 rounded bg-muted/50">
-                    <span className="text-sm text-muted-foreground">Set {index + 1}</span>
-                    <span className={`font-mono font-bold ${set.player1 > set.player2 ? "text-accent" : ""}`}>
-                      {set.player1}
-                    </span>
-                  </div>
-                ))}
-              </div>
-              <div className="space-y-2">
-                {matchState.setHistory.map((set, index) => (
-                  <div key={index} className="flex items-center justify-between p-2 rounded bg-muted/50">
-                    <span className={`font-mono font-bold ${set.player2 > set.player1 ? "text-accent" : ""}`}>
-                      {set.player2}
-                    </span>
-                    <span className="text-sm text-muted-foreground">Set {index + 1}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+        {/* Set History & Point Timeline */}
+        <div className="grid gap-6 lg:grid-cols-2">
+          <SetHistory
+            player1Name={matchState.player1.name}
+            player2Name={matchState.player2.name}
+            sets={matchState.setHistory}
+            currentSet={matchState.currentSet}
+            currentScore={{ player1: matchState.player1.score, player2: matchState.player2.score }}
+          />
+          <PointTimeline
+            points={matchState.pointHistory}
+            player1Name={matchState.player1.name}
+            player2Name={matchState.player2.name}
+            currentSet={matchState.currentSet}
+          />
+        </div>
 
         {/* Quick Info */}
         <div className="flex items-center justify-center gap-6 text-sm text-muted-foreground">
@@ -221,9 +202,68 @@ export default function LiveMatch() {
             <Clock className="h-4 w-4" />
             First to {matchState.pointsToWin} points
           </div>
-          <div>Best of {matchState.setsToWin * 2 - 1} sets</div>
+          <div>Win by 2 in deuce</div>
+          {matchState.status !== 'scheduled' && (
+            <div className="font-mono">{formatTime(getMatchDuration())}</div>
+          )}
         </div>
+
+        {/* Actions for completed match */}
+        {matchState.status === 'completed' && (
+          <div className="flex justify-center gap-4">
+            <Button variant="outline" asChild>
+              <Link to={`/matches/${id}/history`}>View Full History</Link>
+            </Button>
+            <Button asChild>
+              <Link to="/tournaments">Back to Tournament</Link>
+            </Button>
+          </div>
+        )}
       </div>
+
+      {/* Keyboard Shortcuts Dialog */}
+      <Dialog open={showShortcuts} onOpenChange={setShowShortcuts}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Keyboard Shortcuts</DialogTitle>
+            <DialogDescription>Use these shortcuts for faster scoring</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3 py-4">
+            <div className="flex justify-between items-center">
+              <span className="text-sm">Add point to Player 1</span>
+              <div className="flex gap-1">
+                <kbd className="px-2 py-1 bg-muted rounded text-xs font-mono">A</kbd>
+                <span className="text-muted-foreground">or</span>
+                <kbd className="px-2 py-1 bg-muted rounded text-xs font-mono">←</kbd>
+              </div>
+            </div>
+            <div className="flex justify-between items-center">
+              <span className="text-sm">Add point to Player 2</span>
+              <div className="flex gap-1">
+                <kbd className="px-2 py-1 bg-muted rounded text-xs font-mono">L</kbd>
+                <span className="text-muted-foreground">or</span>
+                <kbd className="px-2 py-1 bg-muted rounded text-xs font-mono">→</kbd>
+              </div>
+            </div>
+            <div className="flex justify-between items-center">
+              <span className="text-sm">Start / Pause / Resume</span>
+              <kbd className="px-2 py-1 bg-muted rounded text-xs font-mono">Space</kbd>
+            </div>
+            <div className="flex justify-between items-center">
+              <span className="text-sm">Undo last point</span>
+              <div className="flex gap-1">
+                <kbd className="px-2 py-1 bg-muted rounded text-xs font-mono">Ctrl</kbd>
+                <span>+</span>
+                <kbd className="px-2 py-1 bg-muted rounded text-xs font-mono">Z</kbd>
+              </div>
+            </div>
+            <div className="flex justify-between items-center">
+              <span className="text-sm">Show shortcuts</span>
+              <kbd className="px-2 py-1 bg-muted rounded text-xs font-mono">?</kbd>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </MainLayout>
   );
 }
