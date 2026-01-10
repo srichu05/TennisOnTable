@@ -3,6 +3,8 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { AuthProvider } from "@/contexts/AuthContext";
+import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 
 // Pages
 import Login from "./pages/Login";
@@ -31,26 +33,95 @@ const App = () => (
       <Toaster />
       <Sonner />
       <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Navigate to="/dashboard" replace />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/tournaments" element={<Tournaments />} />
-          <Route path="/tournaments/create" element={<CreateTournament />} />
-          <Route path="/tournaments/:id" element={<TournamentDetails />} />
-          <Route path="/tournaments/:id/fixtures" element={<TournamentFixtures />} />
-          <Route path="/participants" element={<Participants />} />
-          <Route path="/participants/add" element={<AddParticipant />} />
-          <Route path="/participants/:id" element={<ParticipantProfile />} />
-          <Route path="/teams" element={<Teams />} />
-          <Route path="/teams/:id" element={<TeamDetails />} />
-          <Route path="/matches/:id" element={<LiveMatch />} />
-          <Route path="/matches/:id/history" element={<MatchHistory />} />
-          <Route path="/leaderboards" element={<Leaderboards />} />
-          <Route path="/reports" element={<Reports />} />
-          <Route path="/settings" element={<Settings />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
+        <AuthProvider>
+          <Routes>
+            {/* Public routes */}
+            <Route path="/" element={<Navigate to="/dashboard" replace />} />
+            <Route path="/login" element={<Login />} />
+            
+            {/* Protected routes - Organizers only */}
+            <Route path="/dashboard" element={
+              <ProtectedRoute allowedRoles={['organizer']}>
+                <Dashboard />
+              </ProtectedRoute>
+            } />
+            <Route path="/tournaments" element={
+              <ProtectedRoute allowedRoles={['organizer']}>
+                <Tournaments />
+              </ProtectedRoute>
+            } />
+            <Route path="/tournaments/create" element={
+              <ProtectedRoute allowedRoles={['organizer']}>
+                <CreateTournament />
+              </ProtectedRoute>
+            } />
+            <Route path="/tournaments/:id" element={
+              <ProtectedRoute allowedRoles={['organizer']}>
+                <TournamentDetails />
+              </ProtectedRoute>
+            } />
+            <Route path="/tournaments/:id/fixtures" element={
+              <ProtectedRoute allowedRoles={['organizer']}>
+                <TournamentFixtures />
+              </ProtectedRoute>
+            } />
+            <Route path="/participants" element={
+              <ProtectedRoute allowedRoles={['organizer']}>
+                <Participants />
+              </ProtectedRoute>
+            } />
+            <Route path="/participants/add" element={
+              <ProtectedRoute allowedRoles={['organizer']}>
+                <AddParticipant />
+              </ProtectedRoute>
+            } />
+            <Route path="/participants/:id" element={
+              <ProtectedRoute allowedRoles={['organizer']}>
+                <ParticipantProfile />
+              </ProtectedRoute>
+            } />
+            <Route path="/teams" element={
+              <ProtectedRoute allowedRoles={['organizer']}>
+                <Teams />
+              </ProtectedRoute>
+            } />
+            <Route path="/teams/:id" element={
+              <ProtectedRoute allowedRoles={['organizer']}>
+                <TeamDetails />
+              </ProtectedRoute>
+            } />
+            <Route path="/matches/:id" element={
+              <ProtectedRoute allowedRoles={['organizer']}>
+                <LiveMatch />
+              </ProtectedRoute>
+            } />
+            <Route path="/matches/:id/history" element={
+              <ProtectedRoute>
+                <MatchHistory />
+              </ProtectedRoute>
+            } />
+            <Route path="/reports" element={
+              <ProtectedRoute allowedRoles={['organizer']}>
+                <Reports />
+              </ProtectedRoute>
+            } />
+            
+            {/* Protected routes - All authenticated users */}
+            <Route path="/leaderboards" element={
+              <ProtectedRoute>
+                <Leaderboards />
+              </ProtectedRoute>
+            } />
+            <Route path="/settings" element={
+              <ProtectedRoute>
+                <Settings />
+              </ProtectedRoute>
+            } />
+            
+            {/* 404 */}
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </AuthProvider>
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>
