@@ -22,26 +22,38 @@ import {
   SidebarFooter,
   useSidebar,
 } from "@/components/ui/sidebar";
+import { useAuth } from "@/contexts/AuthContext";
 
-const mainNavItems = [
-  { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
-  { title: "Tournaments", url: "/tournaments", icon: Trophy },
-  { title: "Participants", url: "/participants", icon: Users },
-  { title: "Teams", url: "/teams", icon: UsersRound },
-  { title: "Leaderboards", url: "/leaderboards", icon: Medal },
-  { title: "Reports", url: "/reports", icon: BarChart3 },
+// Navigation items with role restrictions
+const navItems = [
+  { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard, roles: ['organizer'] },
+  { title: "Tournaments", url: "/tournaments", icon: Trophy, roles: ['organizer'] },
+  { title: "Participants", url: "/participants", icon: Users, roles: ['organizer'] },
+  { title: "Teams", url: "/teams", icon: UsersRound, roles: ['organizer'] },
+  { title: "Leaderboards", url: "/leaderboards", icon: Medal, roles: ['organizer', 'participant'] },
+  { title: "Reports", url: "/reports", icon: BarChart3, roles: ['organizer'] },
 ];
 
 const settingsNavItems = [
-  { title: "Settings", url: "/settings", icon: Settings },
+  { title: "Settings", url: "/settings", icon: Settings, roles: ['organizer', 'participant'] },
 ];
 
 export function AppSidebar() {
   const { state } = useSidebar();
   const location = useLocation();
+  const { userRole } = useAuth();
   const collapsed = state === "collapsed";
 
   const isActive = (path: string) => location.pathname.startsWith(path);
+
+  // Filter nav items based on user role
+  const filteredNavItems = navItems.filter(item => 
+    !userRole || item.roles.includes(userRole)
+  );
+  
+  const filteredSettingsItems = settingsNavItems.filter(item =>
+    !userRole || item.roles.includes(userRole)
+  );
 
   return (
     <Sidebar collapsible="icon" className="border-r border-sidebar-border">
@@ -70,7 +82,7 @@ export function AppSidebar() {
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {mainNavItems.map((item) => (
+              {filteredNavItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton
                     asChild
@@ -98,7 +110,7 @@ export function AppSidebar() {
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {settingsNavItems.map((item) => (
+              {filteredSettingsItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton
                     asChild
