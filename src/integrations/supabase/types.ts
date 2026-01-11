@@ -14,6 +14,296 @@ export type Database = {
   }
   public: {
     Tables: {
+      activities: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          description: string
+          id: string
+          match_id: string | null
+          tournament_id: string | null
+          type: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          description: string
+          id?: string
+          match_id?: string | null
+          tournament_id?: string | null
+          type: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          id?: string
+          match_id?: string | null
+          tournament_id?: string | null
+          type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "activities_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "activities_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "tournaments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      match_points: {
+        Row: {
+          created_at: string
+          id: string
+          is_deuce: boolean
+          match_id: string
+          player1_score_after: number
+          player2_score_after: number
+          point_number: number
+          scorer: string
+          set_id: string
+          timestamp: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_deuce?: boolean
+          match_id: string
+          player1_score_after: number
+          player2_score_after: number
+          point_number: number
+          scorer: string
+          set_id: string
+          timestamp?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_deuce?: boolean
+          match_id?: string
+          player1_score_after?: number
+          player2_score_after?: number
+          point_number?: number
+          scorer?: string
+          set_id?: string
+          timestamp?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "match_points_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "match_points_set_id_fkey"
+            columns: ["set_id"]
+            isOneToOne: false
+            referencedRelation: "match_sets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      match_sets: {
+        Row: {
+          created_at: string
+          duration_seconds: number | null
+          ended_at: string | null
+          id: string
+          match_id: string
+          player1_score: number
+          player2_score: number
+          set_number: number
+          started_at: string | null
+          winner_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          duration_seconds?: number | null
+          ended_at?: string | null
+          id?: string
+          match_id: string
+          player1_score?: number
+          player2_score?: number
+          set_number: number
+          started_at?: string | null
+          winner_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          duration_seconds?: number | null
+          ended_at?: string | null
+          id?: string
+          match_id?: string
+          player1_score?: number
+          player2_score?: number
+          set_number?: number
+          started_at?: string | null
+          winner_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "match_sets_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      matches: {
+        Row: {
+          actual_start_time: string | null
+          court: string | null
+          created_at: string
+          end_time: string | null
+          id: string
+          match_order: number
+          player1_id: string | null
+          player2_id: string | null
+          round: string
+          scheduled_time: string | null
+          status: Database["public"]["Enums"]["match_status"]
+          team1_id: string | null
+          team2_id: string | null
+          tournament_id: string
+          updated_at: string
+          winner_id: string | null
+        }
+        Insert: {
+          actual_start_time?: string | null
+          court?: string | null
+          created_at?: string
+          end_time?: string | null
+          id?: string
+          match_order?: number
+          player1_id?: string | null
+          player2_id?: string | null
+          round: string
+          scheduled_time?: string | null
+          status?: Database["public"]["Enums"]["match_status"]
+          team1_id?: string | null
+          team2_id?: string | null
+          tournament_id: string
+          updated_at?: string
+          winner_id?: string | null
+        }
+        Update: {
+          actual_start_time?: string | null
+          court?: string | null
+          created_at?: string
+          end_time?: string | null
+          id?: string
+          match_order?: number
+          player1_id?: string | null
+          player2_id?: string | null
+          round?: string
+          scheduled_time?: string | null
+          status?: Database["public"]["Enums"]["match_status"]
+          team1_id?: string | null
+          team2_id?: string | null
+          tournament_id?: string
+          updated_at?: string
+          winner_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "matches_player1_id_fkey"
+            columns: ["player1_id"]
+            isOneToOne: false
+            referencedRelation: "participants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "matches_player2_id_fkey"
+            columns: ["player2_id"]
+            isOneToOne: false
+            referencedRelation: "participants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "matches_team1_id_fkey"
+            columns: ["team1_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "matches_team2_id_fkey"
+            columns: ["team2_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "matches_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "tournaments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      participants: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          email: string
+          id: string
+          matches_played: number
+          matches_won: number
+          name: string
+          phone: string | null
+          preferred_categories:
+            | Database["public"]["Enums"]["tournament_type"][]
+            | null
+          skill_level: Database["public"]["Enums"]["skill_level"]
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          email: string
+          id?: string
+          matches_played?: number
+          matches_won?: number
+          name: string
+          phone?: string | null
+          preferred_categories?:
+            | Database["public"]["Enums"]["tournament_type"][]
+            | null
+          skill_level?: Database["public"]["Enums"]["skill_level"]
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          email?: string
+          id?: string
+          matches_played?: number
+          matches_won?: number
+          name?: string
+          phone?: string | null
+          preferred_categories?:
+            | Database["public"]["Enums"]["tournament_type"][]
+            | null
+          skill_level?: Database["public"]["Enums"]["skill_level"]
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -44,6 +334,192 @@ export type Database = {
           phone?: string | null
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      team_members: {
+        Row: {
+          created_at: string
+          id: string
+          is_substitute: boolean
+          participant_id: string
+          position: number
+          team_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_substitute?: boolean
+          participant_id: string
+          position?: number
+          team_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_substitute?: boolean
+          participant_id?: string
+          position?: number
+          team_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_members_participant_id_fkey"
+            columns: ["participant_id"]
+            isOneToOne: false
+            referencedRelation: "participants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "team_members_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      teams: {
+        Row: {
+          captain_id: string
+          created_at: string
+          id: string
+          matches_played: number
+          matches_won: number
+          name: string
+          tournament_id: string
+          updated_at: string
+        }
+        Insert: {
+          captain_id: string
+          created_at?: string
+          id?: string
+          matches_played?: number
+          matches_won?: number
+          name: string
+          tournament_id: string
+          updated_at?: string
+        }
+        Update: {
+          captain_id?: string
+          created_at?: string
+          id?: string
+          matches_played?: number
+          matches_won?: number
+          name?: string
+          tournament_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "teams_captain_id_fkey"
+            columns: ["captain_id"]
+            isOneToOne: false
+            referencedRelation: "participants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "teams_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "tournaments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tournament_participants: {
+        Row: {
+          created_at: string
+          id: string
+          participant_id: string
+          registration_date: string
+          seed_number: number | null
+          status: Database["public"]["Enums"]["registration_status"]
+          tournament_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          participant_id: string
+          registration_date?: string
+          seed_number?: number | null
+          status?: Database["public"]["Enums"]["registration_status"]
+          tournament_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          participant_id?: string
+          registration_date?: string
+          seed_number?: number | null
+          status?: Database["public"]["Enums"]["registration_status"]
+          tournament_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tournament_participants_participant_id_fkey"
+            columns: ["participant_id"]
+            isOneToOne: false
+            referencedRelation: "participants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_participants_tournament_id_fkey"
+            columns: ["tournament_id"]
+            isOneToOne: false
+            referencedRelation: "tournaments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tournaments: {
+        Row: {
+          created_at: string
+          current_participants: number
+          end_date: string
+          id: string
+          max_participants: number
+          name: string
+          number_of_sets: number
+          organizer_id: string
+          points_per_set: number
+          start_date: string
+          status: Database["public"]["Enums"]["tournament_status"]
+          tournament_number: string
+          type: Database["public"]["Enums"]["tournament_type"]
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          current_participants?: number
+          end_date: string
+          id?: string
+          max_participants?: number
+          name: string
+          number_of_sets?: number
+          organizer_id: string
+          points_per_set?: number
+          start_date: string
+          status?: Database["public"]["Enums"]["tournament_status"]
+          tournament_number: string
+          type?: Database["public"]["Enums"]["tournament_type"]
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          current_participants?: number
+          end_date?: string
+          id?: string
+          max_participants?: number
+          name?: string
+          number_of_sets?: number
+          organizer_id?: string
+          points_per_set?: number
+          start_date?: string
+          status?: Database["public"]["Enums"]["tournament_status"]
+          tournament_number?: string
+          type?: Database["public"]["Enums"]["tournament_type"]
+          updated_at?: string
         }
         Relationships: []
       }
@@ -87,6 +563,16 @@ export type Database = {
     }
     Enums: {
       app_role: "organizer" | "participant"
+      match_status:
+        | "scheduled"
+        | "in_progress"
+        | "paused"
+        | "completed"
+        | "cancelled"
+      registration_status: "registered" | "confirmed" | "withdrawn"
+      skill_level: "beginner" | "intermediate" | "advanced" | "professional"
+      tournament_status: "draft" | "active" | "completed" | "cancelled"
+      tournament_type: "singles" | "doubles" | "teams"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -215,6 +701,17 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["organizer", "participant"],
+      match_status: [
+        "scheduled",
+        "in_progress",
+        "paused",
+        "completed",
+        "cancelled",
+      ],
+      registration_status: ["registered", "confirmed", "withdrawn"],
+      skill_level: ["beginner", "intermediate", "advanced", "professional"],
+      tournament_status: ["draft", "active", "completed", "cancelled"],
+      tournament_type: ["singles", "doubles", "teams"],
     },
   },
 } as const
