@@ -560,6 +560,83 @@ export type Database = {
         }
         Returns: boolean
       }
+      record_point: {
+        Args: {
+          p_match_id: string
+          p_points_to_win?: number
+          p_scorer: string
+          p_sets_to_win?: number
+        }
+        Returns: {
+          current_set_id: string
+          match_completed: boolean
+          match_status: Database["public"]["Enums"]["match_status"]
+          new_set_id: string
+          set_completed: boolean
+        }[]
+      }
+      start_match: {
+        Args: { p_match_id: string }
+        Returns: {
+          actual_start_time: string | null
+          court: string | null
+          created_at: string
+          end_time: string | null
+          id: string
+          match_order: number
+          player1_id: string | null
+          player2_id: string | null
+          round: string
+          scheduled_time: string | null
+          status: Database["public"]["Enums"]["match_status"]
+          team1_id: string | null
+          team2_id: string | null
+          tournament_id: string
+          updated_at: string
+          winner_id: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "matches"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      toggle_match_pause: {
+        Args: { p_match_id: string }
+        Returns: {
+          actual_start_time: string | null
+          court: string | null
+          created_at: string
+          end_time: string | null
+          id: string
+          match_order: number
+          player1_id: string | null
+          player2_id: string | null
+          round: string
+          scheduled_time: string | null
+          status: Database["public"]["Enums"]["match_status"]
+          team1_id: string | null
+          team2_id: string | null
+          tournament_id: string
+          updated_at: string
+          winner_id: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "matches"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      undo_last_point: {
+        Args: { p_match_id: string }
+        Returns: {
+          previous_set_restored: boolean
+          restored_set_id: string
+          success: boolean
+        }[]
+      }
     }
     Enums: {
       app_role: "organizer" | "participant"

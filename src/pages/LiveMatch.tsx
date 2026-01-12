@@ -1,9 +1,8 @@
 import { MainLayout } from "@/components/layout";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Clock, Keyboard } from "lucide-react";
+import { ArrowLeft, Clock, Keyboard, Loader2, AlertCircle, Wifi, WifiOff } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
-import { useToast } from "@/hooks/use-toast";
-import { useMatchScoring } from "@/hooks/useMatchScoring";
+import { useRealtimeMatch } from "@/hooks/useRealtimeMatch";
 import { useEffect, useCallback, useState } from "react";
 import {
   ScoreDisplay,
@@ -25,15 +24,19 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 
 export default function LiveMatch() {
   const { id } = useParams();
-  const { toast } = useToast();
   const [showShortcuts, setShowShortcuts] = useState(false);
+  const [isConnected, setIsConnected] = useState(true);
 
   const {
     matchState,
     isDeuce,
+    isLoading,
+    error,
     startMatch,
     pauseMatch,
     resumeMatch,
@@ -42,15 +45,27 @@ export default function LiveMatch() {
     endMatch,
     getMatchDuration,
     getWinner,
-  } = useMatchScoring({
-    matchId: id || '1',
-    player1Name: 'John Smith',
-    player2Name: 'Maria Garcia',
+  } = useRealtimeMatch({
+    matchId: id || '',
     pointsToWin: 11,
     setsToWin: 3,
   });
 
   const winner = getWinner();
+
+  // Monitor connection status
+  useEffect(() => {
+    const handleOnline = () => setIsConnected(true);
+    const handleOffline = () => setIsConnected(false);
+    
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
 
   // Keyboard shortcuts
   const handleKeyDown = useCallback((e: KeyboardEvent) => {
@@ -97,37 +112,56 @@ export default function LiveMatch() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [handleKeyDown]);
 
-  // Toast notifications
-  useEffect(() => {
-    if (matchState.status === 'completed' && winner) {
-      toast({
-        title: "🏆 Match Complete!",
-        description: `${winner.name} wins ${matchState.player1.sets}-${matchState.player2.sets}!`,
-      });
-    }
-  }, [matchState.status, winner, matchState.player1.sets, matchState.player2.sets, toast]);
-
-  // Show set completion toast
-  useEffect(() => {
-    const lastSet = matchState.setHistory[matchState.setHistory.length - 1];
-    if (lastSet && matchState.status !== 'completed') {
-      const winnerName = lastSet.winnerId === 'player1' ? matchState.player1.name : matchState.player2.name;
-      toast({
-        title: `Set ${lastSet.setNumber} Complete`,
-        description: `${winnerName} wins the set ${lastSet.player1Score}-${lastSet.player2Score}`,
-      });
-    }
-  }, [matchState.setHistory.length]);
-
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
 
+  if (isLoading) {
+    return (
+      <MainLayout>
+        <div className="flex items-center justify-center min-h-[60vh]">
+          <div className="text-center space-y-4">
+            <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
+            <p className="text-muted-foreground">Loading match...</p>
+          </div>
+        </div>
+      </MainLayout>
+    );
+  }
+
+  if (error) {
+    return (
+      <MainLayout>
+        <div className="flex items-center justify-center min-h-[60vh]">
+          <Alert variant="destructive" className="max-w-md">
+            <AlertCircle className="h-4 w-4" />
+            <AlertTitle>Error loading match</AlertTitle>
+            <AlertDescription>{error}</AlertDescription>
+            <Button variant="outline" className="mt-4" asChild>
+              <Link to="/tournaments">Back to Tournaments</Link>
+            </Button>
+          </Alert>
+        </div>
+      </MainLayout>
+    );
+  }
+
   return (
     <MainLayout>
       <div className="space-y-6 animate-fade-in">
+        {/* Connection Status Banner */}
+        {!isConnected && (
+          <Alert variant="destructive">
+            <WifiOff className="h-4 w-4" />
+            <AlertTitle>Connection Lost</AlertTitle>
+            <AlertDescription>
+              You are currently offline. Scores will sync when connection is restored.
+            </AlertDescription>
+          </Alert>
+        )}
+
         {/* Page Header */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
@@ -137,8 +171,25 @@ export default function LiveMatch() {
               </Link>
             </Button>
             <div>
-              <h1 className="text-2xl font-bold tracking-tight">Live Match</h1>
-              <p className="text-muted-foreground">Set {matchState.currentSet} • Best of {matchState.setsToWin * 2 - 1}</p>
+              <div className="flex items-center gap-2">
+                <h1 className="text-2xl font-bold tracking-tight">Live Match</h1>
+                <Badge variant="outline" className="gap-1">
+                  {isConnected ? (
+                    <>
+                      <Wifi className="h-3 w-3 text-green-500" />
+                      <span className="text-xs">Live</span>
+                    </>
+                  ) : (
+                    <>
+                      <WifiOff className="h-3 w-3 text-destructive" />
+                      <span className="text-xs">Offline</span>
+                    </>
+                  )}
+                </Badge>
+              </div>
+              <p className="text-muted-foreground">
+                Set {matchState.currentSet} • Best of {matchState.setsToWin * 2 - 1}
+              </p>
             </div>
           </div>
           <div className="flex items-center gap-4">
