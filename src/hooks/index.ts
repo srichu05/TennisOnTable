@@ -5,6 +5,9 @@ export * from './useTeams';
 export * from './useMatches';
 export * from './useActivities';
 export * from './useDashboardStats';
+export * from './useRealtimeMatch';
+export * from './useRealtimeTournament';
+export * from './useRealtimeDashboard';
 
 // Utility hooks
 export * from './use-mobile';

@@ -10,25 +10,23 @@ import {
   Clock, 
   ArrowRight,
   TrendingUp,
-  Play
+  Play,
+  Loader2
 } from "lucide-react";
 import { Link } from "react-router-dom";
-import { mockTournaments, mockParticipants, mockMatches } from "@/data/mockData";
-
-// Calculate real stats from mock data
-const activeTournaments = mockTournaments.filter(t => t.status === 'active').length;
-const ongoingMatches = mockMatches.filter(m => m.status === 'in_progress').length;
-const totalParticipants = mockParticipants.length;
-
-const recentActivity = [
-  { id: 1, type: "match", message: "Alex Chen vs Maria Rodriguez - Match in progress", time: "5 min ago", isLive: true },
-  { id: 2, type: "match", message: "James Wilson defeated Emma Thompson 3-0", time: "1 hour ago", isLive: false },
-  { id: 3, type: "tournament", message: "Spring Championship 2024 started", time: "2 hours ago", isLive: false },
-  { id: 4, type: "participant", message: "David Kim registered for Spring Championship", time: "3 hours ago", isLive: false },
-];
+import { useRealtimeDashboard } from "@/hooks/useRealtimeDashboard";
+import { LiveMatchesWidget } from "@/components/dashboard";
+import { Skeleton } from "@/components/ui/skeleton";
+import { formatDistanceToNow } from "date-fns";
 
 export default function Dashboard() {
-  const scheduledMatches = mockMatches.filter(m => m.status === 'scheduled' || m.status === 'in_progress');
+  const { 
+    stats, 
+    liveMatches, 
+    upcomingMatches, 
+    recentActivities, 
+    isLoading 
+  } = useRealtimeDashboard();
 
   return (
     <MainLayout>
@@ -67,11 +65,17 @@ export default function Dashboard() {
               <Trophy className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-3xl font-bold font-mono">{activeTournaments}</div>
-              <p className="text-xs text-muted-foreground flex items-center gap-1 mt-1">
-                <TrendingUp className="h-3 w-3 text-winner" />
-                +2 this month
-              </p>
+              {isLoading ? (
+                <Skeleton className="h-9 w-16" />
+              ) : (
+                <>
+                  <div className="text-3xl font-bold font-mono">{stats.activeTournaments}</div>
+                  <p className="text-xs text-muted-foreground flex items-center gap-1 mt-1">
+                    <TrendingUp className="h-3 w-3 text-green-500" />
+                    Currently running
+                  </p>
+                </>
+              )}
             </CardContent>
           </Card>
           
@@ -83,11 +87,21 @@ export default function Dashboard() {
               <Swords className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-3xl font-bold font-mono">{ongoingMatches}</div>
-              <p className="text-xs text-live flex items-center gap-1 mt-1">
-                <span className="w-2 h-2 rounded-full bg-live animate-pulse-live" />
-                Live now
-              </p>
+              {isLoading ? (
+                <Skeleton className="h-9 w-16" />
+              ) : (
+                <>
+                  <div className="text-3xl font-bold font-mono">{stats.ongoingMatches}</div>
+                  {stats.ongoingMatches > 0 ? (
+                    <p className="text-xs text-orange-500 flex items-center gap-1 mt-1">
+                      <span className="w-2 h-2 rounded-full bg-orange-500 animate-pulse" />
+                      Live now
+                    </p>
+                  ) : (
+                    <p className="text-xs text-muted-foreground mt-1">No matches in progress</p>
+                  )}
+                </>
+              )}
             </CardContent>
           </Card>
           
@@ -99,11 +113,17 @@ export default function Dashboard() {
               <Users className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-3xl font-bold font-mono">{totalParticipants}</div>
-              <p className="text-xs text-muted-foreground flex items-center gap-1 mt-1">
-                <TrendingUp className="h-3 w-3 text-winner" />
-                +12 this week
-              </p>
+              {isLoading ? (
+                <Skeleton className="h-9 w-16" />
+              ) : (
+                <>
+                  <div className="text-3xl font-bold font-mono">{stats.totalParticipants}</div>
+                  <p className="text-xs text-muted-foreground flex items-center gap-1 mt-1">
+                    <TrendingUp className="h-3 w-3 text-green-500" />
+                    Registered players
+                  </p>
+                </>
+              )}
             </CardContent>
           </Card>
           
@@ -115,13 +135,22 @@ export default function Dashboard() {
               <Trophy className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-3xl font-bold font-mono">15</div>
-              <p className="text-xs text-muted-foreground mt-1">
-                This month
-              </p>
+              {isLoading ? (
+                <Skeleton className="h-9 w-16" />
+              ) : (
+                <>
+                  <div className="text-3xl font-bold font-mono">{stats.completedMatches}</div>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Total finished
+                  </p>
+                </>
+              )}
             </CardContent>
           </Card>
         </div>
+
+        {/* Live Matches Widget */}
+        <LiveMatchesWidget matches={liveMatches} isLoading={isLoading} />
 
         {/* Main Content Grid */}
         <div className="grid gap-6 lg:grid-cols-2">
@@ -132,23 +161,45 @@ export default function Dashboard() {
               <CardDescription>Latest updates from your tournaments</CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="space-y-4">
-                {recentActivity.map((activity) => (
-                  <div
-                    key={activity.id}
-                    className="flex items-start gap-3 text-sm"
-                  >
-                    <div className={`w-2 h-2 mt-2 rounded-full ${activity.isLive ? 'bg-live animate-pulse-live' : 'bg-primary'}`} />
-                    <div className="flex-1">
-                      <p className="font-medium">{activity.message}</p>
-                      <p className="text-xs text-muted-foreground">{activity.time}</p>
+              {isLoading ? (
+                <div className="space-y-4">
+                  {[1, 2, 3, 4].map((i) => (
+                    <div key={i} className="flex items-start gap-3">
+                      <Skeleton className="w-2 h-2 mt-2 rounded-full" />
+                      <div className="flex-1 space-y-2">
+                        <Skeleton className="h-4 w-full" />
+                        <Skeleton className="h-3 w-24" />
+                      </div>
                     </div>
-                    {activity.isLive && (
-                      <Badge className="bg-live text-primary-foreground animate-pulse-live">LIVE</Badge>
-                    )}
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              ) : recentActivities.length === 0 ? (
+                <p className="text-sm text-muted-foreground text-center py-8">
+                  No recent activity
+                </p>
+              ) : (
+                <div className="space-y-4">
+                  {recentActivities.map((activity) => (
+                    <div
+                      key={activity.id}
+                      className="flex items-start gap-3 text-sm"
+                    >
+                      <div className={`w-2 h-2 mt-2 rounded-full ${
+                        activity.type === 'match_started' ? 'bg-orange-500 animate-pulse' : 'bg-primary'
+                      }`} />
+                      <div className="flex-1">
+                        <p className="font-medium">{activity.description}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {formatDistanceToNow(new Date(activity.created_at), { addSuffix: true })}
+                        </p>
+                      </div>
+                      {activity.type === 'match_started' && (
+                        <Badge className="bg-orange-500 text-white animate-pulse">LIVE</Badge>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
             </CardContent>
           </Card>
 
@@ -167,15 +218,24 @@ export default function Dashboard() {
               </Button>
             </CardHeader>
             <CardContent>
-              {scheduledMatches.length === 0 ? (
+              {isLoading ? (
+                <div className="space-y-3">
+                  {[1, 2, 3].map((i) => (
+                    <div key={i} className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
+                      <Skeleton className="h-10 w-48" />
+                      <Skeleton className="h-8 w-20" />
+                    </div>
+                  ))}
+                </div>
+              ) : upcomingMatches.length === 0 ? (
                 <p className="text-sm text-muted-foreground text-center py-8">
                   No upcoming matches scheduled
                 </p>
               ) : (
                 <div className="space-y-3">
-                  {scheduledMatches.slice(0, 3).map((match) => {
-                    const player1Name = 'name' in match.player1 ? match.player1.name : 'Team';
-                    const player2Name = 'name' in match.player2 ? match.player2.name : 'Team';
+                  {upcomingMatches.slice(0, 5).map((match) => {
+                    const player1Name = (match as any).player1?.name || 'TBD';
+                    const player2Name = (match as any).player2?.name || 'TBD';
                     
                     return (
                       <div
@@ -189,19 +249,23 @@ export default function Dashboard() {
                           <span className="text-xs text-muted-foreground">{match.round}</span>
                         </div>
                         <div className="flex items-center gap-2">
-                          {match.status === 'in_progress' ? (
-                            <Link to={`/matches/${match.id}`}>
-                              <Button size="sm" variant="secondary">
-                                <Play className="h-3 w-3 mr-1" />
-                                Watch
-                              </Button>
-                            </Link>
-                          ) : (
+                          {match.scheduled_time ? (
                             <Badge variant="outline" className="font-mono">
                               <Clock className="mr-1 h-3 w-3" />
-                              {new Date(match.scheduledTime).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
+                              {new Date(match.scheduled_time).toLocaleTimeString('en-US', { 
+                                hour: '2-digit', 
+                                minute: '2-digit' 
+                              })}
                             </Badge>
+                          ) : (
+                            <Badge variant="outline">TBD</Badge>
                           )}
+                          <Button size="sm" variant="secondary" asChild>
+                            <Link to={`/matches/${match.id}`}>
+                              <Play className="h-3 w-3 mr-1" />
+                              Start
+                            </Link>
+                          </Button>
                         </div>
                       </div>
                     );
