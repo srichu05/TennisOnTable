@@ -637,6 +637,7 @@ export type Database = {
           success: boolean
         }[]
       }
+      verify_match_organizer: { Args: { p_match_id: string }; Returns: boolean }
     }
     Enums: {
       app_role: "organizer" | "participant"
