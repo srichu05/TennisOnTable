@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { DbTournament, TournamentInsert, TournamentUpdate, TournamentType, TournamentStatus } from '@/types/database';
 import { useToast } from '@/hooks/use-toast';
+import { handleError } from '@/lib/errorSanitizer';
 
 export function useTournaments() {
   return useQuery({
@@ -124,9 +125,10 @@ export function useCreateTournament() {
       });
     },
     onError: (error: Error) => {
+      const safeMessage = handleError(error, 'useCreateTournament');
       toast({
         title: 'Error creating tournament',
-        description: error.message,
+        description: safeMessage,
         variant: 'destructive',
       });
     },
@@ -168,9 +170,10 @@ export function useUpdateTournament() {
       });
     },
     onError: (error: Error) => {
+      const safeMessage = handleError(error, 'useUpdateTournament');
       toast({
         title: 'Error updating tournament',
-        description: error.message,
+        description: safeMessage,
         variant: 'destructive',
       });
     },
@@ -199,9 +202,10 @@ export function useDeleteTournament() {
       });
     },
     onError: (error: Error) => {
+      const safeMessage = handleError(error, 'useDeleteTournament');
       toast({
         title: 'Error deleting tournament',
-        description: error.message,
+        description: safeMessage,
         variant: 'destructive',
       });
     },

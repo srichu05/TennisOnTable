@@ -2,8 +2,16 @@ import { MainLayout } from "@/components/layout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 import {
   Select,
   SelectContent,
@@ -14,26 +22,81 @@ import {
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { ArrowLeft, Trophy } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
-import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 import { useToast } from "@/hooks/use-toast";
+
+// Schema with comprehensive validation matching database triggers
+const tournamentSchema = z.object({
+  name: z.string()
+    .min(3, "Tournament name must be at least 3 characters")
+    .max(100, "Tournament name must be less than 100 characters")
+    .trim()
+    .refine((val) => val.length >= 3, "Tournament name must be at least 3 characters after trimming"),
+  type: z.enum(["singles", "doubles", "teams"], {
+    required_error: "Please select a tournament type",
+  }),
+  pointsPerSet: z.enum(["11", "21"], {
+    required_error: "Please select points per set",
+  }),
+  numberOfSets: z.enum(["3", "5", "7"], {
+    required_error: "Please select number of sets",
+  }),
+  maxParticipants: z.string()
+    .optional()
+    .refine((val) => {
+      if (!val || val === "") return true;
+      const num = parseInt(val, 10);
+      return !isNaN(num) && num >= 2 && num <= 256;
+    }, "Participants must be between 2 and 256"),
+  startDate: z.string()
+    .min(1, "Start date is required")
+    .refine((val) => {
+      const date = new Date(val);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      return date >= today;
+    }, "Start date cannot be in the past"),
+  endDate: z.string()
+    .min(1, "End date is required"),
+  description: z.string()
+    .max(1000, "Description must be less than 1000 characters")
+    .optional()
+    .or(z.literal("")),
+}).refine((data) => {
+  if (data.startDate && data.endDate) {
+    return new Date(data.endDate) >= new Date(data.startDate);
+  }
+  return true;
+}, {
+  message: "End date must be on or after start date",
+  path: ["endDate"],
+});
+
+type TournamentFormData = z.infer<typeof tournamentSchema>;
 
 export default function CreateTournament() {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const [formData, setFormData] = useState({
-    name: "",
-    type: "singles",
-    pointsPerSet: "11",
-    numberOfSets: "5",
-    maxParticipants: "",
-    startDate: "",
-    endDate: "",
-    description: "",
+
+  const form = useForm<TournamentFormData>({
+    resolver: zodResolver(tournamentSchema),
+    defaultValues: {
+      name: "",
+      type: "singles",
+      pointsPerSet: "11",
+      numberOfSets: "5",
+      maxParticipants: "",
+      startDate: "",
+      endDate: "",
+      description: "",
+    },
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const onSubmit = (data: TournamentFormData) => {
     // TODO: Implement tournament creation with Supabase
+    console.log("Form submitted:", data);
     toast({
       title: "Tournament Created",
       description: "Your tournament has been created successfully.",
@@ -59,168 +122,223 @@ export default function CreateTournament() {
           </div>
         </div>
 
-        <form onSubmit={handleSubmit}>
-          <Card>
-            <CardHeader>
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                  <Trophy className="h-5 w-5 text-primary" />
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)}>
+            <Card>
+              <CardHeader>
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                    <Trophy className="h-5 w-5 text-primary" />
+                  </div>
+                  <div>
+                    <CardTitle>Tournament Details</CardTitle>
+                    <CardDescription>
+                      Enter the basic information for your tournament
+                    </CardDescription>
+                  </div>
                 </div>
-                <div>
-                  <CardTitle>Tournament Details</CardTitle>
-                  <CardDescription>
-                    Enter the basic information for your tournament
-                  </CardDescription>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              {/* Tournament Name */}
-              <div className="space-y-2">
-                <Label htmlFor="name">Tournament Name *</Label>
-                <Input
-                  id="name"
-                  placeholder="e.g., Summer Championship 2024"
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  required
+              </CardHeader>
+              <CardContent className="space-y-6">
+                {/* Tournament Name */}
+                <FormField
+                  control={form.control}
+                  name="name"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Tournament Name *</FormLabel>
+                      <FormControl>
+                        <Input
+                          placeholder="e.g., Summer Championship 2024"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
                 />
-              </div>
 
-              {/* Tournament Type */}
-              <div className="space-y-3">
-                <Label>Tournament Type *</Label>
-                <RadioGroup
-                  value={formData.type}
-                  onValueChange={(value) => setFormData({ ...formData, type: value })}
-                  className="grid grid-cols-3 gap-4"
-                >
-                  <div>
-                    <RadioGroupItem value="singles" id="singles" className="peer sr-only" />
-                    <Label
-                      htmlFor="singles"
-                      className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary cursor-pointer"
-                    >
-                      <span className="font-semibold">Singles</span>
-                      <span className="text-xs text-muted-foreground">1 vs 1</span>
-                    </Label>
-                  </div>
-                  <div>
-                    <RadioGroupItem value="doubles" id="doubles" className="peer sr-only" />
-                    <Label
-                      htmlFor="doubles"
-                      className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary cursor-pointer"
-                    >
-                      <span className="font-semibold">Doubles</span>
-                      <span className="text-xs text-muted-foreground">2 vs 2</span>
-                    </Label>
-                  </div>
-                  <div>
-                    <RadioGroupItem value="teams" id="teams" className="peer sr-only" />
-                    <Label
-                      htmlFor="teams"
-                      className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary cursor-pointer"
-                    >
-                      <span className="font-semibold">Teams</span>
-                      <span className="text-xs text-muted-foreground">3-5 players</span>
-                    </Label>
-                  </div>
-                </RadioGroup>
-              </div>
+                {/* Tournament Type */}
+                <FormField
+                  control={form.control}
+                  name="type"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Tournament Type *</FormLabel>
+                      <FormControl>
+                        <RadioGroup
+                          value={field.value}
+                          onValueChange={field.onChange}
+                          className="grid grid-cols-3 gap-4"
+                        >
+                          <div>
+                            <RadioGroupItem value="singles" id="singles" className="peer sr-only" />
+                            <label
+                              htmlFor="singles"
+                              className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary cursor-pointer"
+                            >
+                              <span className="font-semibold">Singles</span>
+                              <span className="text-xs text-muted-foreground">1 vs 1</span>
+                            </label>
+                          </div>
+                          <div>
+                            <RadioGroupItem value="doubles" id="doubles" className="peer sr-only" />
+                            <label
+                              htmlFor="doubles"
+                              className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary cursor-pointer"
+                            >
+                              <span className="font-semibold">Doubles</span>
+                              <span className="text-xs text-muted-foreground">2 vs 2</span>
+                            </label>
+                          </div>
+                          <div>
+                            <RadioGroupItem value="teams" id="teams" className="peer sr-only" />
+                            <label
+                              htmlFor="teams"
+                              className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary cursor-pointer"
+                            >
+                              <span className="font-semibold">Teams</span>
+                              <span className="text-xs text-muted-foreground">3-5 players</span>
+                            </label>
+                          </div>
+                        </RadioGroup>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
-              {/* Scoring Configuration */}
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="space-y-2">
-                  <Label>Points per Set</Label>
-                  <Select
-                    value={formData.pointsPerSet}
-                    onValueChange={(value) => setFormData({ ...formData, pointsPerSet: value })}
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="11">11 Points</SelectItem>
-                      <SelectItem value="21">21 Points</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-2">
-                  <Label>Number of Sets</Label>
-                  <Select
-                    value={formData.numberOfSets}
-                    onValueChange={(value) => setFormData({ ...formData, numberOfSets: value })}
-                  >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="3">Best of 3</SelectItem>
-                      <SelectItem value="5">Best of 5</SelectItem>
-                      <SelectItem value="7">Best of 7</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-
-              {/* Dates */}
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="space-y-2">
-                  <Label htmlFor="startDate">Start Date</Label>
-                  <Input
-                    id="startDate"
-                    type="date"
-                    value={formData.startDate}
-                    onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
+                {/* Scoring Configuration */}
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <FormField
+                    control={form.control}
+                    name="pointsPerSet"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Points per Set</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="11">11 Points</SelectItem>
+                            <SelectItem value="21">21 Points</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="numberOfSets"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Number of Sets</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="3">Best of 3</SelectItem>
+                            <SelectItem value="5">Best of 5</SelectItem>
+                            <SelectItem value="7">Best of 7</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
                   />
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="endDate">End Date</Label>
-                  <Input
-                    id="endDate"
-                    type="date"
-                    value={formData.endDate}
-                    onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
+
+                {/* Dates */}
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <FormField
+                    control={form.control}
+                    name="startDate"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Start Date *</FormLabel>
+                        <FormControl>
+                          <Input type="date" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="endDate"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>End Date *</FormLabel>
+                        <FormControl>
+                          <Input type="date" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
                   />
                 </div>
-              </div>
 
-              {/* Max Participants */}
-              <div className="space-y-2">
-                <Label htmlFor="maxParticipants">Maximum Participants</Label>
-                <Input
-                  id="maxParticipants"
-                  type="number"
-                  placeholder="e.g., 32"
-                  value={formData.maxParticipants}
-                  onChange={(e) => setFormData({ ...formData, maxParticipants: e.target.value })}
+                {/* Max Participants */}
+                <FormField
+                  control={form.control}
+                  name="maxParticipants"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Maximum Participants</FormLabel>
+                      <FormControl>
+                        <Input
+                          type="number"
+                          placeholder="e.g., 32"
+                          min={2}
+                          max={256}
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormDescription>Between 2 and 256 participants</FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
                 />
-              </div>
 
-              {/* Description */}
-              <div className="space-y-2">
-                <Label htmlFor="description">Description</Label>
-                <Textarea
-                  id="description"
-                  placeholder="Add any additional details about the tournament..."
-                  value={formData.description}
-                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  rows={4}
+                {/* Description */}
+                <FormField
+                  control={form.control}
+                  name="description"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Description</FormLabel>
+                      <FormControl>
+                        <Textarea
+                          placeholder="Add any additional details about the tournament..."
+                          rows={4}
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormDescription>Optional, max 1000 characters</FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
                 />
-              </div>
 
-              {/* Actions */}
-              <div className="flex gap-3 pt-4">
-                <Button type="button" variant="outline" asChild className="flex-1">
-                  <Link to="/tournaments">Cancel</Link>
-                </Button>
-                <Button type="submit" className="flex-1">
-                  Create Tournament
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        </form>
+                {/* Actions */}
+                <div className="flex gap-3 pt-4">
+                  <Button type="button" variant="outline" asChild className="flex-1">
+                    <Link to="/tournaments">Cancel</Link>
+                  </Button>
+                  <Button type="submit" className="flex-1">
+                    Create Tournament
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </form>
+        </Form>
       </div>
     </MainLayout>
   );

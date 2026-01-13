@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { handleError } from '@/lib/errorSanitizer';
 import { MatchStatus } from '@/types';
 
 interface MatchData {
@@ -149,8 +150,8 @@ export function useRealtimeMatch({ matchId, pointsToWin = 11, setsToWin = 3 }: U
         error: null,
       });
     } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : 'Failed to load match';
-      setState(prev => ({ ...prev, isLoading: false, error: errorMessage }));
+      const safeMessage = handleError(error, 'fetchMatchData');
+      setState(prev => ({ ...prev, isLoading: false, error: safeMessage }));
     }
   }, [matchId]);
 
@@ -170,7 +171,6 @@ export function useRealtimeMatch({ matchId, pointsToWin = 11, setsToWin = 3 }: U
           filter: `id=eq.${matchId}`,
         },
         (payload) => {
-          console.log('Match update:', payload);
           if (payload.eventType === 'UPDATE') {
             setState(prev => ({
               ...prev,
@@ -188,7 +188,6 @@ export function useRealtimeMatch({ matchId, pointsToWin = 11, setsToWin = 3 }: U
           filter: `match_id=eq.${matchId}`,
         },
         (payload) => {
-          console.log('Set update:', payload);
           if (payload.eventType === 'INSERT') {
             setState(prev => {
               const newSets = [...prev.sets, payload.new as SetData];
@@ -243,7 +242,6 @@ export function useRealtimeMatch({ matchId, pointsToWin = 11, setsToWin = 3 }: U
           filter: `match_id=eq.${matchId}`,
         },
         (payload) => {
-          console.log('Point update:', payload);
           if (payload.eventType === 'INSERT') {
             setState(prev => ({
               ...prev,
@@ -272,8 +270,8 @@ export function useRealtimeMatch({ matchId, pointsToWin = 11, setsToWin = 3 }: U
       matchStartTimeRef.current = Date.now();
       toast({ title: 'Match Started', description: 'The match has begun!' });
     } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : 'Failed to start match';
-      toast({ title: 'Error', description: errorMessage, variant: 'destructive' });
+      const safeMessage = handleError(error, 'startMatch');
+      toast({ title: 'Error', description: safeMessage, variant: 'destructive' });
     }
   }, [matchId, toast]);
 
@@ -283,8 +281,8 @@ export function useRealtimeMatch({ matchId, pointsToWin = 11, setsToWin = 3 }: U
       if (error) throw error;
       toast({ title: 'Match Paused' });
     } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : 'Failed to pause match';
-      toast({ title: 'Error', description: errorMessage, variant: 'destructive' });
+      const safeMessage = handleError(error, 'pauseMatch');
+      toast({ title: 'Error', description: safeMessage, variant: 'destructive' });
     }
   }, [matchId, toast]);
 
@@ -294,8 +292,8 @@ export function useRealtimeMatch({ matchId, pointsToWin = 11, setsToWin = 3 }: U
       if (error) throw error;
       toast({ title: 'Match Resumed' });
     } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : 'Failed to resume match';
-      toast({ title: 'Error', description: errorMessage, variant: 'destructive' });
+      const safeMessage = handleError(error, 'resumeMatch');
+      toast({ title: 'Error', description: safeMessage, variant: 'destructive' });
     }
   }, [matchId, toast]);
 
@@ -326,8 +324,8 @@ export function useRealtimeMatch({ matchId, pointsToWin = 11, setsToWin = 3 }: U
         });
       }
     } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : 'Failed to record point';
-      toast({ title: 'Error', description: errorMessage, variant: 'destructive' });
+      const safeMessage = handleError(error, 'addPoint');
+      toast({ title: 'Error', description: safeMessage, variant: 'destructive' });
     }
   }, [matchId, pointsToWin, setsToWin, state.player1, state.player2, toast]);
 
@@ -343,8 +341,8 @@ export function useRealtimeMatch({ matchId, pointsToWin = 11, setsToWin = 3 }: U
         toast({ title: 'Nothing to undo', variant: 'destructive' });
       }
     } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : 'Failed to undo point';
-      toast({ title: 'Error', description: errorMessage, variant: 'destructive' });
+      const safeMessage = handleError(error, 'undoLastPoint');
+      toast({ title: 'Error', description: safeMessage, variant: 'destructive' });
     }
   }, [matchId, toast]);
 
@@ -362,8 +360,8 @@ export function useRealtimeMatch({ matchId, pointsToWin = 11, setsToWin = 3 }: U
       if (error) throw error;
       toast({ title: 'Match Ended' });
     } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : 'Failed to end match';
-      toast({ title: 'Error', description: errorMessage, variant: 'destructive' });
+      const safeMessage = handleError(error, 'endMatch');
+      toast({ title: 'Error', description: safeMessage, variant: 'destructive' });
     }
   }, [matchId, state.player1Sets, state.player2Sets, toast]);
 

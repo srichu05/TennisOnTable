@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { DbParticipant, ParticipantInsert, ParticipantUpdate, SkillLevel, TournamentType } from '@/types/database';
 import { useToast } from '@/hooks/use-toast';
+import { handleError } from '@/lib/errorSanitizer';
 
 export function useParticipants() {
   return useQuery({
@@ -106,9 +107,10 @@ export function useCreateParticipant() {
       });
     },
     onError: (error: Error) => {
+      const safeMessage = handleError(error, 'useCreateParticipant');
       toast({
         title: 'Error adding participant',
-        description: error.message,
+        description: safeMessage,
         variant: 'destructive',
       });
     },
@@ -148,9 +150,10 @@ export function useUpdateParticipant() {
       });
     },
     onError: (error: Error) => {
+      const safeMessage = handleError(error, 'useUpdateParticipant');
       toast({
         title: 'Error updating participant',
-        description: error.message,
+        description: safeMessage,
         variant: 'destructive',
       });
     },
@@ -179,9 +182,10 @@ export function useDeleteParticipant() {
       });
     },
     onError: (error: Error) => {
+      const safeMessage = handleError(error, 'useDeleteParticipant');
       toast({
         title: 'Error deleting participant',
-        description: error.message,
+        description: safeMessage,
         variant: 'destructive',
       });
     },
@@ -243,9 +247,10 @@ export function useRegisterParticipant() {
       });
     },
     onError: (error: Error) => {
+      const safeMessage = handleError(error, 'useRegisterParticipant');
       toast({
         title: 'Error registering participant',
-        description: error.message,
+        description: safeMessage,
         variant: 'destructive',
       });
     },
@@ -275,9 +280,10 @@ export function useUnregisterParticipant() {
       });
     },
     onError: (error: Error) => {
+      const safeMessage = handleError(error, 'useUnregisterParticipant');
       toast({
         title: 'Error removing participant',
-        description: error.message,
+        description: safeMessage,
         variant: 'destructive',
       });
     },
