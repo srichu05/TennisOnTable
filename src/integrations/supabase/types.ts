@@ -224,10 +224,24 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "matches_player1_id_fkey"
+            columns: ["player1_id"]
+            isOneToOne: false
+            referencedRelation: "public_participants"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "matches_player2_id_fkey"
             columns: ["player2_id"]
             isOneToOne: false
             referencedRelation: "participants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "matches_player2_id_fkey"
+            columns: ["player2_id"]
+            isOneToOne: false
+            referencedRelation: "public_participants"
             referencedColumns: ["id"]
           },
           {
@@ -371,6 +385,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "team_members_participant_id_fkey"
+            columns: ["participant_id"]
+            isOneToOne: false
+            referencedRelation: "public_participants"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "team_members_team_id_fkey"
             columns: ["team_id"]
             isOneToOne: false
@@ -419,6 +440,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "teams_captain_id_fkey"
+            columns: ["captain_id"]
+            isOneToOne: false
+            referencedRelation: "public_participants"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "teams_tournament_id_fkey"
             columns: ["tournament_id"]
             isOneToOne: false
@@ -461,6 +489,13 @@ export type Database = {
             columns: ["participant_id"]
             isOneToOne: false
             referencedRelation: "participants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tournament_participants_participant_id_fkey"
+            columns: ["participant_id"]
+            isOneToOne: false
+            referencedRelation: "public_participants"
             referencedColumns: ["id"]
           },
           {
@@ -546,7 +581,45 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      public_participants: {
+        Row: {
+          avatar_url: string | null
+          created_at: string | null
+          id: string | null
+          matches_played: number | null
+          matches_won: number | null
+          name: string | null
+          preferred_categories:
+            | Database["public"]["Enums"]["tournament_type"][]
+            | null
+          skill_level: Database["public"]["Enums"]["skill_level"] | null
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string | null
+          id?: string | null
+          matches_played?: number | null
+          matches_won?: number | null
+          name?: string | null
+          preferred_categories?:
+            | Database["public"]["Enums"]["tournament_type"][]
+            | null
+          skill_level?: Database["public"]["Enums"]["skill_level"] | null
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string | null
+          id?: string | null
+          matches_played?: number | null
+          matches_won?: number | null
+          name?: string | null
+          preferred_categories?:
+            | Database["public"]["Enums"]["tournament_type"][]
+            | null
+          skill_level?: Database["public"]["Enums"]["skill_level"] | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       get_user_role: {
