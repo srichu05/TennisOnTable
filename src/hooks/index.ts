@@ -11,5 +11,6 @@ export * from './useRealtimeDashboard';
 
 // Utility hooks
 export * from './use-mobile';
+export * from './useReportingAnalytics';
 export * from './use-toast';
 export * from './useMatchScoring';
