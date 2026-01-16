@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { LucideIcon } from "lucide-react";
 
@@ -12,7 +13,13 @@ interface StatsCardProps {
   };
 }
 
-export function StatsCard({ title, value, description, icon: Icon, trend }: StatsCardProps) {
+export const StatsCard = memo(function StatsCard({ 
+  title, 
+  value, 
+  description, 
+  icon: Icon, 
+  trend 
+}: StatsCardProps) {
   return (
     <Card className="animate-fade-in">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -34,4 +41,4 @@ export function StatsCard({ title, value, description, icon: Icon, trend }: Stat
       </CardContent>
     </Card>
   );
-}
+});

@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import {
   BarChart,
   Bar,
@@ -32,7 +33,12 @@ interface BarChartProps {
   height?: number;
 }
 
-export function AnalyticsBarChart({ title, data, color = CHART_COLORS[0], height = 200 }: BarChartProps) {
+export const AnalyticsBarChart = memo(function AnalyticsBarChart({ 
+  title, 
+  data, 
+  color = CHART_COLORS[0], 
+  height = 200 
+}: BarChartProps) {
   const chartData = data.map(d => ({ name: d.name, value: d.value }));
 
   return (
@@ -71,7 +77,7 @@ export function AnalyticsBarChart({ title, data, color = CHART_COLORS[0], height
       </CardContent>
     </Card>
   );
-}
+});
 
 interface PieChartProps {
   title: string;
@@ -80,7 +86,12 @@ interface PieChartProps {
   height?: number;
 }
 
-export function AnalyticsPieChart({ title, data, colors = CHART_COLORS, height = 200 }: PieChartProps) {
+export const AnalyticsPieChart = memo(function AnalyticsPieChart({ 
+  title, 
+  data, 
+  colors = CHART_COLORS, 
+  height = 200 
+}: PieChartProps) {
   return (
     <Card>
       <CardHeader className="pb-2">
@@ -128,7 +139,7 @@ export function AnalyticsPieChart({ title, data, colors = CHART_COLORS, height =
       </CardContent>
     </Card>
   );
-}
+});
 
 interface LineChartProps {
   title: string;
@@ -137,7 +148,12 @@ interface LineChartProps {
   height?: number;
 }
 
-export function AnalyticsLineChart({ title, data, color = CHART_COLORS[0], height = 200 }: LineChartProps) {
+export const AnalyticsLineChart = memo(function AnalyticsLineChart({ 
+  title, 
+  data, 
+  color = CHART_COLORS[0], 
+  height = 200 
+}: LineChartProps) {
   return (
     <Card>
       <CardHeader className="pb-2">
@@ -181,7 +197,7 @@ export function AnalyticsLineChart({ title, data, color = CHART_COLORS[0], heigh
       </CardContent>
     </Card>
   );
-}
+});
 
 interface TopPlayersChartProps {
   title: string;
@@ -189,7 +205,11 @@ interface TopPlayersChartProps {
   height?: number;
 }
 
-export function TopPlayersChart({ title, data, height = 250 }: TopPlayersChartProps) {
+export const TopPlayersChart = memo(function TopPlayersChart({ 
+  title, 
+  data, 
+  height = 250 
+}: TopPlayersChartProps) {
   return (
     <Card>
       <CardHeader className="pb-2">
@@ -244,13 +264,13 @@ export function TopPlayersChart({ title, data, height = 250 }: TopPlayersChartPr
       </CardContent>
     </Card>
   );
-}
+});
 
 interface StatsGridProps {
   stats: { label: string; value: string | number; change?: string; trend?: 'up' | 'down' | 'neutral' }[];
 }
 
-export function AnalyticsStatsGrid({ stats }: StatsGridProps) {
+export const AnalyticsStatsGrid = memo(function AnalyticsStatsGrid({ stats }: StatsGridProps) {
   return (
     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
       {stats.map((stat) => (
@@ -272,6 +292,6 @@ export function AnalyticsStatsGrid({ stats }: StatsGridProps) {
       ))}
     </div>
   );
-}
+});
 
 export { CHART_COLORS };

@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { DbMatch, DbMatchSet, DbMatchPoint, MatchInsert, MatchUpdate, MatchStatus } from '@/types/database';
 import { useToast } from '@/hooks/use-toast';
+import { handleError } from '@/lib/errorSanitizer';
 
 export interface MatchWithDetails extends DbMatch {
   tournament: { name: string; points_per_set: number; number_of_sets: number };
@@ -150,9 +151,10 @@ export function useCreateMatch() {
       });
     },
     onError: (error: Error) => {
+      const safeMessage = handleError(error, 'useCreateMatch');
       toast({
         title: 'Error creating match',
-        description: error.message,
+        description: safeMessage,
         variant: 'destructive',
       });
     },
@@ -193,9 +195,10 @@ export function useUpdateMatch() {
       queryClient.invalidateQueries({ queryKey: ['matches', 'live'] });
     },
     onError: (error: Error) => {
+      const safeMessage = handleError(error, 'useUpdateMatch');
       toast({
         title: 'Error updating match',
-        description: error.message,
+        description: safeMessage,
         variant: 'destructive',
       });
     },
@@ -259,9 +262,10 @@ export function useStartMatch() {
       });
     },
     onError: (error: Error) => {
+      const safeMessage = handleError(error, 'useStartMatch');
       toast({
         title: 'Error starting match',
-        description: error.message,
+        description: safeMessage,
         variant: 'destructive',
       });
     },
@@ -314,9 +318,10 @@ export function useCompleteMatch() {
       });
     },
     onError: (error: Error) => {
+      const safeMessage = handleError(error, 'useCompleteMatch');
       toast({
         title: 'Error completing match',
-        description: error.message,
+        description: safeMessage,
         variant: 'destructive',
       });
     },
