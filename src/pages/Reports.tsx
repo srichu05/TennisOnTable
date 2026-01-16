@@ -16,14 +16,13 @@ import {
   Download, 
   FileText, 
   Award,
-  Calendar,
   Loader2,
   Users,
   Trophy,
   TrendingUp,
   Clock
 } from "lucide-react";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useReportingAnalytics, useTournamentReportData } from "@/hooks/useReportingAnalytics";
 import {
@@ -156,42 +155,49 @@ export default function Reports() {
     }
   };
 
-  // Transform data for charts
-  const tournamentsByTypeData = tournamentAnalytics.tournamentsByType.map(t => ({
-    name: t.type,
-    value: t.count,
-  }));
+  // Memoize chart data transformations to prevent recalculation on every render
+  const tournamentsByTypeData = useMemo(() => 
+    tournamentAnalytics.tournamentsByType.map(t => ({
+      name: t.type,
+      value: t.count,
+    })), [tournamentAnalytics.tournamentsByType]);
 
-  const tournamentsByStatusData = tournamentAnalytics.tournamentsByStatus.map(t => ({
-    name: t.status,
-    value: t.count,
-  }));
+  const tournamentsByStatusData = useMemo(() => 
+    tournamentAnalytics.tournamentsByStatus.map(t => ({
+      name: t.status,
+      value: t.count,
+    })), [tournamentAnalytics.tournamentsByStatus]);
 
-  const monthlyTournamentsData = tournamentAnalytics.monthlyTournaments.map(t => ({
-    name: t.month,
-    value: t.count,
-  }));
+  const monthlyTournamentsData = useMemo(() => 
+    tournamentAnalytics.monthlyTournaments.map(t => ({
+      name: t.month,
+      value: t.count,
+    })), [tournamentAnalytics.monthlyTournaments]);
 
-  const matchesByMonthData = playerAnalytics.matchesByMonth.map(m => ({
-    name: m.month,
-    value: m.count,
-  }));
+  const matchesByMonthData = useMemo(() => 
+    playerAnalytics.matchesByMonth.map(m => ({
+      name: m.month,
+      value: m.count,
+    })), [playerAnalytics.matchesByMonth]);
 
-  const playersBySkillData = playerAnalytics.playersBySkillLevel.map(p => ({
-    name: p.level,
-    value: p.count,
-  }));
+  const playersBySkillData = useMemo(() => 
+    playerAnalytics.playersBySkillLevel.map(p => ({
+      name: p.level,
+      value: p.count,
+    })), [playerAnalytics.playersBySkillLevel]);
 
-  const topPlayersData = playerAnalytics.topPlayers.slice(0, 5).map(p => ({
-    name: p.name.length > 12 ? p.name.substring(0, 12) + '...' : p.name,
-    winRate: p.winRate,
-    matchesWon: p.matchesWon,
-  }));
+  const topPlayersData = useMemo(() => 
+    playerAnalytics.topPlayers.slice(0, 5).map(p => ({
+      name: p.name.length > 12 ? p.name.substring(0, 12) + '...' : p.name,
+      winRate: p.winRate,
+      matchesWon: p.matchesWon,
+    })), [playerAnalytics.topPlayers]);
 
-  const matchesByStatusData = matchAnalytics.matchesByStatus.map(m => ({
-    name: m.status,
-    value: m.count,
-  }));
+  const matchesByStatusData = useMemo(() => 
+    matchAnalytics.matchesByStatus.map(m => ({
+      name: m.status,
+      value: m.count,
+    })), [matchAnalytics.matchesByStatus]);
 
   return (
     <MainLayout>
