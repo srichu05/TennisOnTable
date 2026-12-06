@@ -1,73 +1,241 @@
-# Welcome to your Lovable project
+# TennisOnTable
 
-## Project info
+Professional Table Tennis Tournament Management Platform with real-time live match scoring, bracket fixture generation, team rosters, leaderboards, and analytics.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+## 1. Project Overview
 
-## How can I edit this code?
+TennisOnTable enables tournament organizers and participants to manage table tennis competitions end-to-end:
 
-There are several ways of editing your application.
+- **Role-Based Access**: Dedicated Organizer and Participant workflows powered by Clerk authentication and server-side authorization.
+- **Tournament & Fixture Management**: Create singles, doubles, or team tournaments, register seeded participants, and generate single-elimination brackets.
+- **Live Match Scoring**: Real-time point-by-point scoring with deuce detection, undo history, pause/resume controls, keyboard shortcuts, and Server-Sent Events (SSE) live updates.
+- **Teams & Participants**: Player database with CSV import/export, win-rate tracking, and team roster management.
+- **Analytics & Reporting**: Interactive charts, tournament standings, and CSV/JSON data exports.
 
-**Use Lovable**
+---
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+## 2. Technology Stack
 
-Changes made via Lovable will be committed automatically to this repo.
+- **Frontend**: React 18, TypeScript, Vite, Tailwind CSS, shadcn/ui, React Router v6, TanStack React Query, Recharts
+- **Authentication**: Clerk (`@clerk/clerk-react` + `@clerk/express`)
+- **Backend**: Node.js, Express, TypeScript, Zod, Helmet, CORS, Server-Sent Events (SSE)
+- **Database & ORM**: NeonDB Serverless PostgreSQL (Free Tier) + Prisma ORM
 
-**Use your preferred IDE**
+---
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+## 3. Application Architecture
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+```
+React + TypeScript + Vite (Frontend)
+        │
+        ├── Clerk React SDK (Sign-In, Sign-Up, Session Tokens)
+        │
+        ▼  (HTTPS REST API + Authenticated SSE + Bearer JWT)
+Node.js + Express Backend
+        │
+        ├── @clerk/express (Server-Side Token Verification & Role Checks)
+        ├── Prisma ORM (Parameterized Queries & Transactions)
+        │
+        ▼  (TLS / SSL Pooled Connection)
+NeonDB PostgreSQL (Free Tier)
+```
 
-Follow these steps:
+- The frontend **never** connects directly to NeonDB or holds secret keys.
+- All database reads, writes, scoring transactions, and role checks occur on the Express backend.
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+---
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+## 4. Prerequisites (Windows)
 
-# Step 3: Install the necessary dependencies.
-npm i
+- **Node.js** `v20+` (includes `npm` and `npx`) — [Download Node.js LTS](https://nodejs.org/)
+- **Git** — [Download Git for Windows](https://git-scm.com/download/win)
+- A **Neon** account (Free Tier) — [https://neon.tech/](https://neon.tech/)
+- A **Clerk** account — [https://clerk.com/](https://clerk.com/)
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
+Verify Node.js and npm in PowerShell:
+
+```powershell
+node -v
+npm -v
+```
+
+---
+
+## 5. NeonDB Account Setup
+
+1. Visit [https://neon.tech/](https://neon.tech/) and sign up or log in.
+2. Select the **Free Tier** plan (no local PostgreSQL installation required).
+
+---
+
+## 6. Creating a Neon Project and Database
+
+1. In the Neon Console, click **New Project**.
+2. Name the project `tennis-on-table`, select **PostgreSQL 16** (or latest), and choose the region closest to your backend deployment.
+3. Click **Create Project**. Neon automatically creates a default database (e.g., `neondb`).
+
+---
+
+## 7. Obtaining Pooled and Direct Connection Strings
+
+Prisma requires both a **pooled** connection string (for runtime queries) and a **direct** connection string (for schema migrations):
+
+1. Open your project in the **Neon Console** → **Connection Details**.
+2. **Pooled Connection (`DATABASE_URL`)**:
+   - Ensure **Connection pooling** is checked (`-pooler` in the hostname).
+   - Copy the URI, ensuring `?sslmode=require` is included.
+3. **Direct Connection (`DIRECT_URL`)**:
+   - Uncheck **Connection pooling** (no `-pooler` in the hostname).
+   - Copy the URI, ensuring `?sslmode=require` is included.
+
+---
+
+## 8. Clerk Account Setup
+
+1. Go to [https://dashboard.clerk.com/](https://dashboard.clerk.com/) and create an application named **TennisOnTable**.
+2. Choose your preferred sign-in methods (Email + Password recommended; optionally Google/GitHub).
+3. In the Clerk Dashboard, navigate to **API Keys**:
+   - Copy the **Publishable key** (`pk_test_...` for development, `pk_live_...` for production).
+   - Copy the **Secret key** (`sk_test_...` for development, `sk_live_...` for production).
+
+---
+
+## 9. Environment Variable Configuration
+
+Never commit `.env` files to Git (they are ignored by `.gitignore`).
+
+### Frontend (`TennisOnTable/.env`)
+
+Copy `.env.example` to `.env` in PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Fill in your values:
+
+```env
+VITE_CLERK_PUBLISHABLE_KEY=pk_test_your_clerk_publishable_key
+VITE_API_URL=http://localhost:5000
+```
+
+### Backend (`TennisOnTable/backend/.env`)
+
+Copy `backend/.env.example` to `backend/.env` in PowerShell:
+
+```powershell
+Copy-Item backend\.env.example backend\.env
+```
+
+Fill in your values:
+
+```env
+DATABASE_URL=postgresql://user:password@ep-example-pooler.region.aws.neon.tech/neondb?sslmode=require
+DIRECT_URL=postgresql://user:password@ep-example.region.aws.neon.tech/neondb?sslmode=require
+CLERK_SECRET_KEY=sk_test_your_clerk_secret_key
+CLERK_PUBLISHABLE_KEY=pk_test_your_clerk_publishable_key
+PORT=5000
+NODE_ENV=development
+FRONTEND_URL=http://localhost:8080
+```
+
+---
+
+## 10. Database Migration Instructions
+
+Run these commands in PowerShell from the `TennisOnTable\backend` directory:
+
+```powershell
+cd backend
+npm install
+npx prisma generate
+npx prisma migrate deploy
+```
+
+If you modify `backend\prisma\schema.prisma` during development, create a new migration with:
+
+```powershell
+npx prisma migrate dev --name describe_your_change
+```
+
+To inspect your NeonDB tables visually:
+
+```powershell
+npx prisma studio
+```
+
+---
+
+## 11. Backend Startup Commands
+
+From `TennisOnTable\backend`:
+
+```powershell
+# Development (with hot reload)
+npm run dev
+
+# Production build & start
+npm run build
+npm start
+```
+
+Verify the backend and NeonDB connection by visiting:
+`http://localhost:5000/api/health`
+
+---
+
+## 12. Frontend Startup Commands
+
+Open a new PowerShell window in `TennisOnTable` (project root):
+
+```powershell
+npm install
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+The frontend runs at `http://localhost:8080`.
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+To build the frontend for production:
 
-**Use GitHub Codespaces**
+```powershell
+npm run build
+```
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+---
 
-## What technologies are used for this project?
+## 13. Production Deployment Instructions
 
-This project is built with:
+### Backend (Render / Railway / Fly.io / Azure App Service)
+1. Deploy the `backend/` directory as a Node.js service.
+2. Build command: `npm install && npx prisma generate && npx prisma migrate deploy && npm run build`
+3. Start command: `npm start`
+4. Set environment variables in your host's dashboard:
+   - `DATABASE_URL` (Neon pooled connection string with `sslmode=require`)
+   - `DIRECT_URL` (Neon direct connection string with `sslmode=require`)
+   - `CLERK_SECRET_KEY` (Clerk production secret key)
+   - `CLERK_PUBLISHABLE_KEY` (Clerk production publishable key)
+   - `NODE_ENV=production`
+   - `PORT=5000` (or platform-assigned port)
+   - `FRONTEND_URL=https://your-frontend-domain.com`
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+### Frontend (Vercel / Netlify / Cloudflare Pages)
+1. Deploy the repository root with build command `npm run build` and output directory `dist`.
+2. Set environment variables:
+   - `VITE_CLERK_PUBLISHABLE_KEY` (Clerk production publishable key)
+   - `VITE_API_URL` (`https://your-backend-domain.com`)
+3. In the Clerk Dashboard, add your production frontend domain under **Domains** / **Allowed Origins**.
 
-## How can I deploy this project?
+---
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
+## 14. Troubleshooting
 
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+- **`npm` not recognized or `Cannot find module '...node_modules\npm\bin\npm-prefix.js'` on Windows**:
+  - This happens if `node.exe` is in `PATH` (for example on `E:\Desktop\`) without its accompanying `node_modules\npm` directory, or if a partial installation precedes your complete Node.js directory in `PATH`.
+  - Fix by installing official Node.js LTS from [https://nodejs.org/](https://nodejs.org/) or ensuring `%LOCALAPPDATA%\Programs\nodejs` (with full `node_modules\npm`) is placed **before** any broken Node path in your Windows System/User `PATH`.
+- **Database connection error (`P1001` / `503` on `/api/health`)**:
+  - Verify `DATABASE_URL` uses the Neon **pooled** URI and `DIRECT_URL` uses the **direct** URI, both with `?sslmode=require`.
+  - Free-tier Neon computes auto-suspend after inactivity and take 1–2 seconds to wake up on the first query. Retry once if the first request times out.
+- **CORS error in browser console**:
+  - Ensure `FRONTEND_URL` in `backend/.env` matches the exact origin of the frontend (e.g., `http://localhost:8080` or `https://your-app.vercel.app`). Multiple origins can be comma-separated.
+- **401 Unauthorized on API requests**:
+  - Ensure `VITE_CLERK_PUBLISHABLE_KEY` (frontend) and `CLERK_SECRET_KEY` (backend) belong to the **same** Clerk application instance.
