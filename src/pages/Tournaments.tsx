@@ -4,6 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Select,
   SelectContent,
@@ -11,62 +12,23 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { 
-  Trophy, 
-  Plus, 
-  Search, 
-  LayoutGrid, 
+import {
+  Trophy,
+  Plus,
+  Search,
+  LayoutGrid,
   List,
   Users,
-  Calendar
+  Calendar,
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useTournaments } from "@/hooks/useTournaments";
 
-// Mock tournaments data
-const tournaments = [
-  {
-    id: "1",
-    name: "Summer Championship 2024",
-    type: "singles",
-    status: "active",
-    participants: 16,
-    startDate: "2024-06-15",
-    endDate: "2024-06-20",
-  },
-  {
-    id: "2",
-    name: "Winter Doubles League",
-    type: "doubles",
-    status: "upcoming",
-    participants: 8,
-    startDate: "2024-07-01",
-    endDate: "2024-07-05",
-  },
-  {
-    id: "3",
-    name: "Team Battle Royale",
-    type: "teams",
-    status: "completed",
-    participants: 4,
-    startDate: "2024-05-10",
-    endDate: "2024-05-15",
-  },
-  {
-    id: "4",
-    name: "Spring Open",
-    type: "singles",
-    status: "active",
-    participants: 32,
-    startDate: "2024-06-10",
-    endDate: "2024-06-25",
-  },
-];
-
-const statusColors = {
+const statusColors: Record<string, string> = {
   active: "bg-accent text-accent-foreground",
-  upcoming: "bg-primary text-primary-foreground",
   completed: "bg-muted text-muted-foreground",
   draft: "bg-secondary text-secondary-foreground",
+  cancelled: "bg-destructive/20 text-destructive",
 };
 
 export default function Tournaments() {
@@ -74,8 +36,12 @@ export default function Tournaments() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
 
+  const { data: tournaments = [], isLoading } = useTournaments();
+
   const filteredTournaments = tournaments.filter((tournament) => {
-    const matchesSearch = tournament.name.toLowerCase().includes(search.toLowerCase());
+    const matchesSearch =
+      tournament.name.toLowerCase().includes(search.toLowerCase()) ||
+      tournament.tournament_number.toLowerCase().includes(search.toLowerCase());
     const matchesStatus = statusFilter === "all" || tournament.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
@@ -117,9 +83,9 @@ export default function Tournaments() {
             <SelectContent>
               <SelectItem value="all">All Status</SelectItem>
               <SelectItem value="active">Active</SelectItem>
-              <SelectItem value="upcoming">Upcoming</SelectItem>
-              <SelectItem value="completed">Completed</SelectItem>
               <SelectItem value="draft">Draft</SelectItem>
+              <SelectItem value="completed">Completed</SelectItem>
+              <SelectItem value="cancelled">Cancelled</SelectItem>
             </SelectContent>
           </Select>
           <div className="flex gap-1 border rounded-md p-1">
@@ -141,49 +107,71 @@ export default function Tournaments() {
         </div>
 
         {/* Tournament Cards */}
-        <div className={view === "grid" ? "grid gap-4 md:grid-cols-2 lg:grid-cols-3" : "space-y-4"}>
-          {filteredTournaments.map((tournament) => (
-            <Link key={tournament.id} to={`/tournaments/${tournament.id}`}>
-              <Card className="transition-smooth hover:shadow-md hover:border-primary/50 cursor-pointer h-full">
-                <CardHeader className="pb-3">
-                  <div className="flex items-start justify-between">
-                    <div className="flex items-center gap-2">
-                      <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                        <Trophy className="h-5 w-5 text-primary" />
-                      </div>
-                      <div>
-                        <CardTitle className="text-lg">{tournament.name}</CardTitle>
-                        <CardDescription className="capitalize">{tournament.type}</CardDescription>
-                      </div>
-                    </div>
-                    <Badge className={statusColors[tournament.status as keyof typeof statusColors]}>
-                      {tournament.status}
-                    </Badge>
-                  </div>
+        {isLoading ? (
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {[1, 2, 3].map((i) => (
+              <Card key={i}>
+                <CardHeader>
+                  <Skeleton className="h-6 w-48" />
+                  <Skeleton className="h-4 w-24" />
                 </CardHeader>
                 <CardContent>
-                  <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                    <div className="flex items-center gap-1">
-                      <Users className="h-4 w-4" />
-                      {tournament.participants} participants
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <Calendar className="h-4 w-4" />
-                      {new Date(tournament.startDate).toLocaleDateString()}
-                    </div>
-                  </div>
+                  <Skeleton className="h-4 w-40" />
                 </CardContent>
               </Card>
-            </Link>
-          ))}
-        </div>
+            ))}
+          </div>
+        ) : (
+          <div
+            className={
+              view === "grid" ? "grid gap-4 md:grid-cols-2 lg:grid-cols-3" : "space-y-4"
+            }
+          >
+            {filteredTournaments.map((tournament) => (
+              <Link key={tournament.id} to={`/tournaments/${tournament.id}`}>
+                <Card className="transition-smooth hover:shadow-md hover:border-primary/50 cursor-pointer h-full">
+                  <CardHeader className="pb-3">
+                    <div className="flex items-start justify-between">
+                      <div className="flex items-center gap-2">
+                        <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                          <Trophy className="h-5 w-5 text-primary" />
+                        </div>
+                        <div>
+                          <CardTitle className="text-lg">{tournament.name}</CardTitle>
+                          <CardDescription className="capitalize">
+                            {tournament.type} • {tournament.tournament_number}
+                          </CardDescription>
+                        </div>
+                      </div>
+                      <Badge className={statusColors[tournament.status] || statusColors.draft}>
+                        {tournament.status}
+                      </Badge>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                      <div className="flex items-center gap-1">
+                        <Users className="h-4 w-4" />
+                        {tournament.current_participants}/{tournament.max_participants} participants
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <Calendar className="h-4 w-4" />
+                        {new Date(tournament.start_date).toLocaleDateString()}
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </Link>
+            ))}
+          </div>
+        )}
 
-        {filteredTournaments.length === 0 && (
+        {!isLoading && filteredTournaments.length === 0 && (
           <div className="text-center py-12">
             <Trophy className="mx-auto h-12 w-12 text-muted-foreground" />
             <h3 className="mt-4 text-lg font-semibold">No tournaments found</h3>
             <p className="text-muted-foreground">
-              Try adjusting your search or filters
+              Try adjusting your search or create a new tournament
             </p>
           </div>
         )}

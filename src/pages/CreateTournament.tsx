@@ -26,6 +26,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useToast } from "@/hooks/use-toast";
+import { useCreateTournament } from "@/hooks/useTournaments";
 
 // Schema with comprehensive validation matching database triggers
 const tournamentSchema = z.object({
@@ -79,6 +80,7 @@ type TournamentFormData = z.infer<typeof tournamentSchema>;
 export default function CreateTournament() {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const createTournament = useCreateTournament();
 
   const form = useForm<TournamentFormData>({
     resolver: zodResolver(tournamentSchema),
@@ -94,14 +96,22 @@ export default function CreateTournament() {
     },
   });
 
-  const onSubmit = (data: TournamentFormData) => {
-    // TODO: Implement tournament creation with Supabase
-    console.log("Form submitted:", data);
-    toast({
-      title: "Tournament Created",
-      description: "Your tournament has been created successfully.",
-    });
-    navigate("/tournaments");
+  const onSubmit = async (data: TournamentFormData) => {
+    try {
+      const created = await createTournament.mutateAsync({
+        name: data.name,
+        type: data.type,
+        status: "draft",
+        points_per_set: Number(data.pointsPerSet) as 11 | 21,
+        number_of_sets: Number(data.numberOfSets) as 3 | 5 | 7,
+        max_participants: data.maxParticipants ? parseInt(data.maxParticipants, 10) : 16,
+        start_date: data.startDate,
+        end_date: data.endDate,
+      });
+      navigate(`/tournaments/${created.id}`);
+    } catch {
+      // Handled by useCreateTournament onError toast
+    }
   };
 
   return (
@@ -331,8 +341,8 @@ export default function CreateTournament() {
                   <Button type="button" variant="outline" asChild className="flex-1">
                     <Link to="/tournaments">Cancel</Link>
                   </Button>
-                  <Button type="submit" className="flex-1">
-                    Create Tournament
+                  <Button type="submit" className="flex-1" disabled={createTournament.isPending}>
+                    {createTournament.isPending ? "Creating..." : "Create Tournament"}
                   </Button>
                 </div>
               </CardContent>
