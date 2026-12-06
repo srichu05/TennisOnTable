@@ -1,37 +1,38 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
-import { DbTeam, DbTeamMember, TeamInsert, TeamUpdate, TeamMemberInsert, DbParticipant } from '@/types/database';
+import { apiFetch } from '@/lib/apiClient';
+import {
+  DbMatch,
+  DbMatchSet,
+  DbParticipant,
+  DbTeam,
+  DbTeamMember,
+  TeamInsert,
+  TeamMemberInsert,
+  TeamUpdate,
+} from '@/types/database';
 import { useToast } from '@/hooks/use-toast';
 
 export interface TeamWithMembers extends DbTeam {
   captain: DbParticipant;
   members: (DbTeamMember & { participant: DbParticipant })[];
+  tournament?: { id: string; name: string; type: string };
+}
+
+export interface TeamDetailResponse extends TeamWithMembers {
+  tournament: { id: string; name: string; type: string };
+  matches: (DbMatch & {
+    team1: { id: string; name: string } | null;
+    team2: { id: string; name: string } | null;
+    sets: DbMatchSet[];
+  })[];
 }
 
 export function useTeams(tournamentId?: string) {
   return useQuery({
     queryKey: ['teams', tournamentId],
-    queryFn: async () => {
-      let query = supabase
-        .from('teams')
-        .select(`
-          *,
-          captain:participants!teams_captain_id_fkey(*),
-          members:team_members(
-            *,
-            participant:participants(*)
-          )
-        `)
-        .order('name');
-
-      if (tournamentId) {
-        query = query.eq('tournament_id', tournamentId);
-      }
-
-      const { data, error } = await query;
-
-      if (error) throw error;
-      return data as TeamWithMembers[];
+    queryFn: () => {
+      const query = tournamentId ? `?tournamentId=${encodeURIComponent(tournamentId)}` : '';
+      return apiFetch<TeamWithMembers[]>(`/api/teams${query}`);
     },
   });
 }
@@ -39,25 +40,9 @@ export function useTeams(tournamentId?: string) {
 export function useTeam(id: string | undefined) {
   return useQuery({
     queryKey: ['teams', 'detail', id],
-    queryFn: async () => {
+    queryFn: () => {
       if (!id) throw new Error('Team ID is required');
-      
-      const { data, error } = await supabase
-        .from('teams')
-        .select(`
-          *,
-          captain:participants!teams_captain_id_fkey(*),
-          members:team_members(
-            *,
-            participant:participants(*)
-          ),
-          tournament:tournaments(*)
-        `)
-        .eq('id', id)
-        .single();
-
-      if (error) throw error;
-      return data as TeamWithMembers & { tournament: { name: string; type: string } };
+      return apiFetch<TeamDetailResponse>(`/api/teams/${id}`);
     },
     enabled: !!id,
   });
@@ -68,20 +53,15 @@ export function useCreateTeam() {
   const { toast } = useToast();
 
   return useMutation({
-    mutationFn: async (team: TeamInsert) => {
-      const { data, error } = await supabase
-        .from('teams')
-        .insert({
+    mutationFn: (team: TeamInsert) =>
+      apiFetch<DbTeam>('/api/teams', {
+        method: 'POST',
+        body: {
           name: team.name,
           tournament_id: team.tournament_id,
           captain_id: team.captain_id,
-        })
-        .select()
-        .single();
-
-      if (error) throw error;
-      return data as DbTeam;
-    },
+        },
+      }),
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['teams'] });
       queryClient.invalidateQueries({ queryKey: ['teams', data.tournament_id] });
@@ -105,21 +85,11 @@ export function useUpdateTeam() {
   const { toast } = useToast();
 
   return useMutation({
-    mutationFn: async ({ id, updates }: { id: string; updates: TeamUpdate }) => {
-      const updateData: Record<string, unknown> = {};
-      if (updates.name !== undefined) updateData.name = updates.name;
-      if (updates.captain_id !== undefined) updateData.captain_id = updates.captain_id;
-
-      const { data, error } = await supabase
-        .from('teams')
-        .update(updateData)
-        .eq('id', id)
-        .select()
-        .single();
-
-      if (error) throw error;
-      return data as DbTeam;
-    },
+    mutationFn: ({ id, updates }: { id: string; updates: TeamUpdate }) =>
+      apiFetch<DbTeam>(`/api/teams/${id}`, {
+        method: 'PATCH',
+        body: updates,
+      }),
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['teams'] });
       queryClient.invalidateQueries({ queryKey: ['teams', 'detail', data.id] });
@@ -143,14 +113,10 @@ export function useDeleteTeam() {
   const { toast } = useToast();
 
   return useMutation({
-    mutationFn: async (id: string) => {
-      const { error } = await supabase
-        .from('teams')
-        .delete()
-        .eq('id', id);
-
-      if (error) throw error;
-    },
+    mutationFn: (id: string) =>
+      apiFetch<{ success: boolean }>(`/api/teams/${id}`, {
+        method: 'DELETE',
+      }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['teams'] });
       toast({
@@ -168,27 +134,20 @@ export function useDeleteTeam() {
   });
 }
 
-// Team member management
 export function useAddTeamMember() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
   return useMutation({
-    mutationFn: async (member: TeamMemberInsert) => {
-      const { data, error } = await supabase
-        .from('team_members')
-        .insert({
-          team_id: member.team_id,
+    mutationFn: (member: TeamMemberInsert) =>
+      apiFetch<DbTeamMember>(`/api/teams/${member.team_id}/members`, {
+        method: 'POST',
+        body: {
           participant_id: member.participant_id,
           position: member.position,
           is_substitute: member.is_substitute,
-        })
-        .select()
-        .single();
-
-      if (error) throw error;
-      return data as DbTeamMember;
-    },
+        },
+      }),
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['teams'] });
       queryClient.invalidateQueries({ queryKey: ['teams', 'detail', data.team_id] });
@@ -212,15 +171,10 @@ export function useRemoveTeamMember() {
   const { toast } = useToast();
 
   return useMutation({
-    mutationFn: async ({ teamId, participantId }: { teamId: string; participantId: string }) => {
-      const { error } = await supabase
-        .from('team_members')
-        .delete()
-        .eq('team_id', teamId)
-        .eq('participant_id', participantId);
-
-      if (error) throw error;
-    },
+    mutationFn: ({ teamId, participantId }: { teamId: string; participantId: string }) =>
+      apiFetch<{ success: boolean }>(`/api/teams/${teamId}/members/${participantId}`, {
+        method: 'DELETE',
+      }),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['teams'] });
       queryClient.invalidateQueries({ queryKey: ['teams', 'detail', variables.teamId] });
@@ -244,27 +198,24 @@ export function useUpdateTeamMemberPosition() {
   const { toast } = useToast();
 
   return useMutation({
-    mutationFn: async ({ teamId, participantId, position, isSubstitute }: { 
-      teamId: string; 
+    mutationFn: ({
+      teamId,
+      participantId,
+      position,
+      isSubstitute,
+    }: {
+      teamId: string;
       participantId: string;
       position?: number;
       isSubstitute?: boolean;
-    }) => {
-      const updateData: Record<string, unknown> = {};
-      if (position !== undefined) updateData.position = position;
-      if (isSubstitute !== undefined) updateData.is_substitute = isSubstitute;
-
-      const { data, error } = await supabase
-        .from('team_members')
-        .update(updateData)
-        .eq('team_id', teamId)
-        .eq('participant_id', participantId)
-        .select()
-        .single();
-
-      if (error) throw error;
-      return data as DbTeamMember;
-    },
+    }) =>
+      apiFetch<DbTeamMember>(`/api/teams/${teamId}/members/${participantId}`, {
+        method: 'PATCH',
+        body: {
+          ...(position !== undefined ? { position } : {}),
+          ...(isSubstitute !== undefined ? { is_substitute: isSubstitute } : {}),
+        },
+      }),
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['teams'] });
       queryClient.invalidateQueries({ queryKey: ['teams', 'detail', data.team_id] });

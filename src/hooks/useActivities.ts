@@ -1,38 +1,25 @@
 import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
+import { apiFetch } from '@/lib/apiClient';
 import { DbActivity } from '@/types/database';
 
 export function useActivities(limit: number = 10) {
   return useQuery({
     queryKey: ['activities', limit],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('activities')
-        .select('*')
-        .order('created_at', { ascending: false })
-        .limit(limit);
-
-      if (error) throw error;
-      return data as DbActivity[];
-    },
+    queryFn: () => apiFetch<DbActivity[]>(`/api/dashboard/activities?limit=${limit}`),
   });
 }
 
-export function useTournamentActivities(tournamentId: string | undefined, limit: number = 10) {
+export function useTournamentActivities(
+  tournamentId: string | undefined,
+  limit: number = 10
+) {
   return useQuery({
     queryKey: ['activities', 'tournament', tournamentId, limit],
-    queryFn: async () => {
+    queryFn: () => {
       if (!tournamentId) throw new Error('Tournament ID is required');
-      
-      const { data, error } = await supabase
-        .from('activities')
-        .select('*')
-        .eq('tournament_id', tournamentId)
-        .order('created_at', { ascending: false })
-        .limit(limit);
-
-      if (error) throw error;
-      return data as DbActivity[];
+      return apiFetch<DbActivity[]>(
+        `/api/dashboard/activities?tournamentId=${encodeURIComponent(tournamentId)}&limit=${limit}`
+      );
     },
     enabled: !!tournamentId,
   });
