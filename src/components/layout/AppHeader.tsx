@@ -23,7 +23,7 @@ export function AppHeader() {
     navigate('/login');
   };
 
-  const displayName = profile?.full_name || user?.email?.split('@')[0] || 'User';
+  const displayName = profile?.full_name || user?.fullName || user?.email?.split('@')[0] || 'User';
   const initials = displayName.charAt(0).toUpperCase();
 
   return (

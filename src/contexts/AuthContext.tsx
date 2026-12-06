@@ -1,23 +1,19 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
-import { User, Session } from '@supabase/supabase-js';
-import { supabase } from '@/integrations/supabase/client';
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { useAuth as useClerkAuth, useClerk, useUser } from '@clerk/clerk-react';
+import { apiFetch, registerTokenGetter } from '@/lib/apiClient';
 
 export type UserRole = 'organizer' | 'participant';
 
-interface AuthContextType {
-  user: User | null;
-  session: Session | null;
-  userRole: UserRole | null;
-  profile: Profile | null;
-  loading: boolean;
-  signUp: (email: string, password: string, fullName: string, role: UserRole) => Promise<{ error: Error | null }>;
-  signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
-  signOut: () => Promise<void>;
-  isOrganizer: boolean;
-  isParticipant: boolean;
+export const PENDING_ROLE_STORAGE_KEY = 'tot_pending_role';
+
+export interface AuthUser {
+  id: string;
+  email: string | null;
+  fullName: string | null;
+  avatarUrl: string | null;
 }
 
-interface Profile {
+export interface Profile {
   id: string;
   user_id: string;
   email: string | null;
@@ -26,121 +22,126 @@ interface Profile {
   phone: string | null;
 }
 
+interface AuthContextType {
+  user: AuthUser | null;
+  userRole: UserRole | null;
+  profile: Profile | null;
+  loading: boolean;
+  signOut: () => Promise<void>;
+  refreshAuth: () => Promise<void>;
+  isOrganizer: boolean;
+  isParticipant: boolean;
+}
+
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+interface AuthMeResponse {
+  userId: string;
+  role: UserRole;
+  profile: Profile;
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [session, setSession] = useState<Session | null>(null);
+  const { isLoaded, isSignedIn, getToken } = useClerkAuth();
+  const { user: clerkUser } = useUser();
+  const { signOut: clerkSignOut } = useClerk();
+
   const [userRole, setUserRole] = useState<UserRole | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  // Fetch user role and profile (deferred to prevent deadlock)
-  const fetchUserData = async (userId: string) => {
-    try {
-      // Fetch role
-      const { data: roleData } = await supabase
-        .rpc('get_user_role', { _user_id: userId });
-      
-      if (roleData) {
-        setUserRole(roleData as UserRole);
-      }
-
-      // Fetch profile
-      const { data: profileData } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('user_id', userId)
-        .single();
-      
-      if (profileData) {
-        setProfile(profileData);
-      }
-    } catch (error) {
-      console.error('Error fetching user data:', error);
-    }
-  };
+  const [syncLoading, setSyncLoading] = useState<boolean>(true);
 
   useEffect(() => {
-    // Set up auth state listener FIRST
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (event, session) => {
-        setSession(session);
-        setUser(session?.user ?? null);
-        
-        // Defer Supabase calls with setTimeout to prevent deadlock
-        if (session?.user) {
-          setTimeout(() => {
-            fetchUserData(session.user.id);
-          }, 0);
-        } else {
-          setUserRole(null);
-          setProfile(null);
-        }
-        
-        setLoading(false);
-      }
-    );
+    registerTokenGetter(() => getToken());
+    return () => registerTokenGetter(null);
+  }, [getToken]);
 
-    // THEN check for existing session
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-      
-      if (session?.user) {
-        fetchUserData(session.user.id);
-      }
-      
-      setLoading(false);
-    });
+  const syncUserWithBackend = useCallback(async () => {
+    if (!isLoaded) return;
 
-    return () => subscription.unsubscribe();
-  }, []);
+    if (!isSignedIn || !clerkUser) {
+      setUserRole(null);
+      setProfile(null);
+      setSyncLoading(false);
+      return;
+    }
 
-  const signUp = async (email: string, password: string, fullName: string, role: UserRole) => {
-    const redirectUrl = `${window.location.origin}/`;
-    
-    const { error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        emailRedirectTo: redirectUrl,
-        data: {
-          full_name: fullName,
-          role: role,
+    setSyncLoading(true);
+    try {
+      const pendingRoleRaw = localStorage.getItem(PENDING_ROLE_STORAGE_KEY);
+      const pendingRole: UserRole | undefined =
+        pendingRoleRaw === 'organizer' || pendingRoleRaw === 'participant'
+          ? pendingRoleRaw
+          : undefined;
+
+      const primaryEmail =
+        clerkUser.primaryEmailAddress?.emailAddress ||
+        clerkUser.emailAddresses?.[0]?.emailAddress ||
+        undefined;
+
+      const fullName =
+        clerkUser.fullName ||
+        [clerkUser.firstName, clerkUser.lastName].filter(Boolean).join(' ').trim() ||
+        undefined;
+
+      const data = await apiFetch<AuthMeResponse>('/api/auth/sync', {
+        method: 'POST',
+        body: {
+          ...(pendingRole ? { role: pendingRole } : {}),
+          ...(fullName ? { full_name: fullName } : {}),
+          ...(primaryEmail ? { email: primaryEmail } : {}),
+          ...(clerkUser.imageUrl ? { avatar_url: clerkUser.imageUrl } : {}),
         },
-      },
-    });
-    
-    return { error };
-  };
+      });
 
-  const signIn = async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
-    
-    return { error };
-  };
+      if (pendingRole) {
+        localStorage.removeItem(PENDING_ROLE_STORAGE_KEY);
+      }
+
+      setUserRole(data.role);
+      setProfile(data.profile);
+    } catch (error) {
+      console.error('Error syncing user with backend:', error);
+      // Fallback to basic user state if backend is temporarily unreachable
+      setUserRole((prev) => prev ?? 'participant');
+    } finally {
+      setSyncLoading(false);
+    }
+  }, [isLoaded, isSignedIn, clerkUser]);
+
+  useEffect(() => {
+    syncUserWithBackend();
+  }, [syncUserWithBackend]);
 
   const signOut = async () => {
-    await supabase.auth.signOut();
-    setUser(null);
-    setSession(null);
+    localStorage.removeItem(PENDING_ROLE_STORAGE_KEY);
+    await clerkSignOut({ redirectUrl: '/login' });
     setUserRole(null);
     setProfile(null);
   };
 
-  const value = {
-    user,
-    session,
+  const authUser: AuthUser | null =
+    isSignedIn && clerkUser
+      ? {
+          id: clerkUser.id,
+          email:
+            clerkUser.primaryEmailAddress?.emailAddress ||
+            clerkUser.emailAddresses?.[0]?.emailAddress ||
+            profile?.email ||
+            null,
+          fullName: clerkUser.fullName || profile?.full_name || null,
+          avatarUrl: clerkUser.imageUrl || profile?.avatar_url || null,
+        }
+      : null;
+
+  const loading = !isLoaded || (Boolean(isSignedIn) && syncLoading);
+
+  const value: AuthContextType = {
+    user: authUser,
     userRole,
     profile,
     loading,
-    signUp,
-    signIn,
     signOut,
+    refreshAuth: syncUserWithBackend,
     isOrganizer: userRole === 'organizer',
     isParticipant: userRole === 'participant',
   };
