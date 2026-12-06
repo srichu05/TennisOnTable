@@ -1,10 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
-import { supabase } from '@/integrations/supabase/client';
-import { Tables } from '@/integrations/supabase/types';
-
-type Match = Tables<'matches'>;
-type Tournament = Tables<'tournaments'>;
-type Activity = Tables<'activities'>;
+import { apiFetch, openAuthenticatedEventSource } from '@/lib/apiClient';
+import { DbActivity, DbMatch } from '@/types/database';
 
 interface DashboardStats {
   activeTournaments: number;
@@ -13,7 +9,7 @@ interface DashboardStats {
   completedMatches: number;
 }
 
-interface LiveMatch extends Match {
+interface LiveMatch extends DbMatch {
   tournament?: { name: string } | null;
   player1?: { id: string; name: string } | null;
   player2?: { id: string; name: string } | null;
@@ -26,11 +22,22 @@ interface LiveMatch extends Match {
   player2Sets: number;
 }
 
+interface DashboardResponse {
+  stats: DashboardStats;
+  liveMatches: LiveMatch[];
+  upcomingMatches: (DbMatch & {
+    tournament?: { name: string } | null;
+    player1?: { id: string; name: string } | null;
+    player2?: { id: string; name: string } | null;
+  })[];
+  recentActivities: DbActivity[];
+}
+
 interface UseRealtimeDashboardResult {
   stats: DashboardStats;
   liveMatches: LiveMatch[];
-  upcomingMatches: Match[];
-  recentActivities: Activity[];
+  upcomingMatches: DashboardResponse['upcomingMatches'];
+  recentActivities: DbActivity[];
   isLoading: boolean;
   error: string | null;
 }
@@ -43,104 +50,21 @@ export function useRealtimeDashboard(): UseRealtimeDashboardResult {
     completedMatches: 0,
   });
   const [liveMatches, setLiveMatches] = useState<LiveMatch[]>([]);
-  const [upcomingMatches, setUpcomingMatches] = useState<Match[]>([]);
-  const [recentActivities, setRecentActivities] = useState<Activity[]>([]);
+  const [upcomingMatches, setUpcomingMatches] = useState<DashboardResponse['upcomingMatches']>([]);
+  const [recentActivities, setRecentActivities] = useState<DbActivity[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchDashboardData = useCallback(async () => {
+  const fetchDashboardData = useCallback(async (showSpinner = false) => {
     try {
-      setIsLoading(true);
+      if (showSpinner) setIsLoading(true);
       setError(null);
 
-      // Fetch stats in parallel
-      const [
-        { count: activeTournaments },
-        { count: ongoingMatches },
-        { count: totalParticipants },
-        { count: completedMatches },
-      ] = await Promise.all([
-        supabase.from('tournaments').select('*', { count: 'exact', head: true }).eq('status', 'active'),
-        supabase.from('matches').select('*', { count: 'exact', head: true }).eq('status', 'in_progress'),
-        supabase.from('participants').select('*', { count: 'exact', head: true }),
-        supabase.from('matches').select('*', { count: 'exact', head: true }).eq('status', 'completed'),
-      ]);
-
-      setStats({
-        activeTournaments: activeTournaments || 0,
-        ongoingMatches: ongoingMatches || 0,
-        totalParticipants: totalParticipants || 0,
-        completedMatches: completedMatches || 0,
-      });
-
-      // Fetch live matches with details
-      const { data: liveMatchesData } = await supabase
-        .from('matches')
-        .select(`
-          *,
-          tournament:tournaments(name),
-          player1:participants!matches_player1_id_fkey(id, name),
-          player2:participants!matches_player2_id_fkey(id, name)
-        `)
-        .eq('status', 'in_progress')
-        .order('actual_start_time', { ascending: false })
-        .limit(5);
-
-      // Get current sets for live matches
-      if (liveMatchesData && liveMatchesData.length > 0) {
-        const matchIds = liveMatchesData.map(m => m.id);
-        const { data: setsData } = await supabase
-          .from('match_sets')
-          .select('*')
-          .in('match_id', matchIds)
-          .order('set_number', { ascending: true });
-
-        const enrichedMatches: LiveMatch[] = liveMatchesData.map(match => {
-          const matchSets = setsData?.filter(s => s.match_id === match.id) || [];
-          const currentSet = matchSets.find(s => !s.winner_id);
-          const player1Sets = matchSets.filter(s => s.winner_id === 'player1').length;
-          const player2Sets = matchSets.filter(s => s.winner_id === 'player2').length;
-
-          return {
-            ...match,
-            currentSet: currentSet ? {
-              player1_score: currentSet.player1_score,
-              player2_score: currentSet.player2_score,
-              set_number: currentSet.set_number,
-            } : null,
-            player1Sets,
-            player2Sets,
-          };
-        });
-
-        setLiveMatches(enrichedMatches);
-      } else {
-        setLiveMatches([]);
-      }
-
-      // Fetch upcoming matches
-      const { data: upcomingData } = await supabase
-        .from('matches')
-        .select(`
-          *,
-          tournament:tournaments(name),
-          player1:participants!matches_player1_id_fkey(id, name),
-          player2:participants!matches_player2_id_fkey(id, name)
-        `)
-        .eq('status', 'scheduled')
-        .order('scheduled_time', { ascending: true })
-        .limit(5);
-
-      setUpcomingMatches(upcomingData || []);
-
-      // Fetch recent activities
-      const { data: activitiesData } = await supabase
-        .from('activities')
-        .select('*')
-        .order('created_at', { ascending: false })
-        .limit(10);
-
-      setRecentActivities(activitiesData || []);
+      const data = await apiFetch<DashboardResponse>('/api/dashboard');
+      setStats(data.stats);
+      setLiveMatches(data.liveMatches);
+      setUpcomingMatches(data.upcomingMatches);
+      setRecentActivities(data.recentActivities);
     } catch (err: unknown) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to load dashboard';
       setError(errorMessage);
@@ -150,47 +74,30 @@ export function useRealtimeDashboard(): UseRealtimeDashboardResult {
   }, []);
 
   useEffect(() => {
-    fetchDashboardData();
+    fetchDashboardData(true);
 
-    // Set up real-time subscriptions
-    const channel = supabase
-      .channel('dashboard-updates')
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'matches' },
-        () => {
-          console.log('Match update on dashboard');
-          fetchDashboardData();
-        }
-      )
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'match_sets' },
-        () => {
-          console.log('Set update on dashboard');
-          fetchDashboardData();
-        }
-      )
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'tournaments' },
-        () => {
-          console.log('Tournament update on dashboard');
-          fetchDashboardData();
-        }
-      )
-      .on(
-        'postgres_changes',
-        { event: 'INSERT', schema: 'public', table: 'activities' },
-        (payload) => {
-          console.log('New activity');
-          setRecentActivities(prev => [payload.new as Activity, ...prev.slice(0, 9)]);
-        }
-      )
-      .subscribe();
+    let eventSource: EventSource | null = null;
+    let isCancelled = false;
+
+    openAuthenticatedEventSource('/api/events/dashboard').then((es) => {
+      if (!es || isCancelled) {
+        es?.close();
+        return;
+      }
+      eventSource = es;
+      es.addEventListener('update', () => {
+        fetchDashboardData(false);
+      });
+    });
+
+    const pollInterval = setInterval(() => {
+      fetchDashboardData(false);
+    }, 10_000);
 
     return () => {
-      supabase.removeChannel(channel);
+      isCancelled = true;
+      eventSource?.close();
+      clearInterval(pollInterval);
     };
   }, [fetchDashboardData]);
 
