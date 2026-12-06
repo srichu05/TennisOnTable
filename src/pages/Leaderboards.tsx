@@ -3,15 +3,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { 
-  Medal, 
-  Trophy, 
-  Calendar,
-  TrendingUp,
-  Search,
-  Filter,
-  Eye
-} from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Medal, Trophy, Calendar, TrendingUp, Search, Eye } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useState } from "react";
 import {
@@ -21,47 +14,33 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-
-// Mock leaderboard data
-const leaderboard = [
-  { rank: 1, name: "John Smith", wins: 35, losses: 7, points: 105, streak: "W5", avatar: "JS" },
-  { rank: 2, name: "Maria Garcia", wins: 28, losses: 12, points: 84, streak: "W2", avatar: "MG" },
-  { rank: 3, name: "Alex Chen", wins: 25, losses: 15, points: 75, streak: "L1", avatar: "AC" },
-  { rank: 4, name: "Sara Johnson", wins: 22, losses: 18, points: 66, streak: "W3", avatar: "SJ" },
-  { rank: 5, name: "Mike Brown", wins: 20, losses: 20, points: 60, streak: "L2", avatar: "MB" },
-  { rank: 6, name: "Lisa Wang", wins: 18, losses: 22, points: 54, streak: "W1", avatar: "LW" },
-  { rank: 7, name: "Tom Wilson", wins: 15, losses: 25, points: 45, streak: "L3", avatar: "TW" },
-  { rank: 8, name: "Emma Davis", wins: 12, losses: 28, points: 36, streak: "W1", avatar: "ED" },
-];
-
-const upcomingMatches = [
-  { id: "1", opponent: "Maria Garcia", tournament: "Summer Championship", time: "Today, 2:00 PM", court: "Court 1" },
-  { id: "2", opponent: "Alex Chen", tournament: "Summer Championship", time: "Tomorrow, 10:00 AM", court: "Court 2" },
-  { id: "3", opponent: "Sara Johnson", tournament: "Weekly League", time: "Fri, 3:00 PM", court: "Court 1" },
-];
-
-const recentResults = [
-  { id: "1", opponent: "Sara Johnson", result: "Win", score: "3-1", date: "Jan 8" },
-  { id: "2", opponent: "Mike Brown", result: "Win", score: "3-0", date: "Jan 7" },
-  { id: "3", opponent: "Lisa Wang", result: "Loss", score: "2-3", date: "Jan 5" },
-  { id: "4", opponent: "Tom Wilson", result: "Win", score: "3-2", date: "Jan 3" },
-  { id: "5", opponent: "Emma Davis", result: "Win", score: "3-0", date: "Jan 1" },
-];
-
-const liveMatches = [
-  { id: "l1", player1: "Alex Chen", player2: "Mike Brown", score: "2-1", currentSet: "9-7", tournament: "Summer Championship" },
-  { id: "l2", player1: "Lisa Wang", player2: "Emma Davis", score: "1-1", currentSet: "5-3", tournament: "Summer Championship" },
-];
+import { useLeaderboards } from "@/hooks/useLeaderboards";
 
 export default function Leaderboards() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTournament, setSelectedTournament] = useState("all");
 
-  const filteredLeaderboard = leaderboard.filter(player =>
+  const { data, isLoading } = useLeaderboards(selectedTournament);
+
+  const leaderboard = data?.leaderboard ?? [];
+  const liveMatches = data?.liveMatches ?? [];
+  const upcomingMatches = data?.upcomingMatches ?? [];
+  const recentResults = data?.recentResults ?? [];
+  const tournaments = data?.tournaments ?? [];
+
+  const filteredLeaderboard = leaderboard.filter((player) =>
     player.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
+
+  const personalEntry = data?.currentParticipantId
+    ? leaderboard.find((p) => p.id === data.currentParticipantId)
+    : leaderboard[0];
+  const personalWins = personalEntry?.wins ?? 0;
+  const personalLosses = personalEntry?.losses ?? 0;
+  const personalTotal = personalWins + personalLosses;
+  const personalWinRate =
+    personalTotal > 0 ? Math.round((personalWins / personalTotal) * 100) : 0;
 
   return (
     <MainLayout>
@@ -87,13 +66,15 @@ export default function Leaderboards() {
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
                 {liveMatches.map((match) => (
-                  <Link 
+                  <Link
                     key={match.id}
                     to={`/matches/${match.id}`}
                     className="flex items-center justify-between p-3 rounded-lg bg-background hover:bg-muted/50 transition-colors"
                   >
                     <div>
-                      <p className="font-medium text-sm">{match.player1} vs {match.player2}</p>
+                      <p className="font-medium text-sm">
+                        {match.player1} vs {match.player2}
+                      </p>
                       <p className="text-xs text-muted-foreground">{match.tournament}</p>
                     </div>
                     <div className="text-right">
@@ -117,7 +98,7 @@ export default function Leaderboards() {
                     <Medal className="h-5 w-5" />
                     Overall Standings
                   </CardTitle>
-                  <CardDescription>Top performers across all tournaments</CardDescription>
+                  <CardDescription>Top performers across tournaments</CardDescription>
                 </div>
                 <div className="flex gap-2">
                   <div className="relative">
@@ -130,67 +111,92 @@ export default function Leaderboards() {
                     />
                   </div>
                   <Select value={selectedTournament} onValueChange={setSelectedTournament}>
-                    <SelectTrigger className="w-[140px]">
+                    <SelectTrigger className="w-[160px]">
                       <SelectValue placeholder="Tournament" />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="all">All Tournaments</SelectItem>
-                      <SelectItem value="summer">Summer Championship</SelectItem>
-                      <SelectItem value="weekly">Weekly League</SelectItem>
+                      {tournaments.map((t) => (
+                        <SelectItem key={t.id} value={t.id}>
+                          {t.name}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>
               </div>
             </CardHeader>
             <CardContent>
-              <div className="space-y-2">
-                {filteredLeaderboard.map((player) => (
-                  <div
-                    key={player.rank}
-                    className={`flex items-center justify-between p-3 rounded-lg transition-colors hover:bg-muted/80 ${
-                      player.rank <= 3 ? "bg-primary/5 border border-primary/20" : "bg-muted/50"
-                    }`}
-                  >
-                    <div className="flex items-center gap-4">
-                      <span
-                        className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm ${
-                          player.rank === 1
-                            ? "bg-yellow-500 text-yellow-950"
-                            : player.rank === 2
-                            ? "bg-gray-300 text-gray-800"
-                            : player.rank === 3
-                            ? "bg-amber-600 text-amber-50"
-                            : "bg-muted text-muted-foreground"
-                        }`}
-                      >
-                        {player.rank}
-                      </span>
-                      <Avatar className="h-8 w-8">
-                        <AvatarFallback className="text-xs">{player.avatar}</AvatarFallback>
-                      </Avatar>
-                      <div>
-                        <span className="font-medium">{player.name}</span>
-                        <span className={`ml-2 text-xs ${player.streak.startsWith('W') ? 'text-accent' : 'text-destructive'}`}>
-                          {player.streak}
+              {isLoading ? (
+                <div className="space-y-2">
+                  {[1, 2, 3, 4].map((i) => (
+                    <Skeleton key={i} className="h-14 w-full" />
+                  ))}
+                </div>
+              ) : filteredLeaderboard.length === 0 ? (
+                <p className="text-sm text-muted-foreground text-center py-8">
+                  No player standings available yet.
+                </p>
+              ) : (
+                <div className="space-y-2">
+                  {filteredLeaderboard.map((player) => (
+                    <div
+                      key={player.id}
+                      className={`flex items-center justify-between p-3 rounded-lg transition-colors hover:bg-muted/80 ${
+                        player.rank <= 3
+                          ? "bg-primary/5 border border-primary/20"
+                          : "bg-muted/50"
+                      }`}
+                    >
+                      <div className="flex items-center gap-4">
+                        <span
+                          className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm ${
+                            player.rank === 1
+                              ? "bg-yellow-500 text-yellow-950"
+                              : player.rank === 2
+                                ? "bg-gray-300 text-gray-800"
+                                : player.rank === 3
+                                  ? "bg-amber-600 text-amber-50"
+                                  : "bg-muted text-muted-foreground"
+                          }`}
+                        >
+                          {player.rank}
                         </span>
+                        <Avatar className="h-8 w-8">
+                          <AvatarFallback className="text-xs">{player.avatar}</AvatarFallback>
+                        </Avatar>
+                        <div>
+                          <span className="font-medium">{player.name}</span>
+                          <span
+                            className={`ml-2 text-xs ${
+                              player.streak.startsWith("W")
+                                ? "text-accent"
+                                : "text-destructive"
+                            }`}
+                          >
+                            {player.streak}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-6">
+                        <div className="text-sm text-muted-foreground">
+                          <span className="text-accent">{player.wins}W</span>
+                          {" - "}
+                          <span>{player.losses}L</span>
+                        </div>
+                        <span className="font-mono font-bold w-16 text-right">
+                          {player.points} pts
+                        </span>
+                        <Button variant="ghost" size="icon" asChild>
+                          <Link to={`/participants/${player.id}`}>
+                            <Eye className="h-4 w-4" />
+                          </Link>
+                        </Button>
                       </div>
                     </div>
-                    <div className="flex items-center gap-6">
-                      <div className="text-sm text-muted-foreground">
-                        <span className="text-accent">{player.wins}W</span>
-                        {" - "}
-                        <span>{player.losses}L</span>
-                      </div>
-                      <span className="font-mono font-bold w-16 text-right">{player.points} pts</span>
-                      <Button variant="ghost" size="icon" asChild>
-                        <Link to={`/participants/${player.rank}`}>
-                          <Eye className="h-4 w-4" />
-                        </Link>
-                      </Button>
-                    </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
             </CardContent>
           </Card>
 
@@ -201,22 +207,37 @@ export default function Leaderboards() {
               <CardHeader>
                 <CardTitle className="text-lg flex items-center gap-2">
                   <Calendar className="h-5 w-5" />
-                  Your Upcoming Matches
+                  Upcoming Matches
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="space-y-3">
-                  {upcomingMatches.map((match) => (
-                    <div key={match.id} className="p-3 rounded-lg bg-muted/50 hover:bg-muted transition-colors">
-                      <p className="font-medium">vs {match.opponent}</p>
-                      <p className="text-xs text-muted-foreground">{match.tournament}</p>
-                      <div className="flex items-center justify-between mt-1">
-                        <p className="text-xs text-primary">{match.time}</p>
-                        <p className="text-xs text-muted-foreground">{match.court}</p>
+                {upcomingMatches.length === 0 ? (
+                  <p className="text-sm text-muted-foreground text-center py-4">
+                    No upcoming matches scheduled
+                  </p>
+                ) : (
+                  <div className="space-y-3">
+                    {upcomingMatches.map((match) => (
+                      <div
+                        key={match.id}
+                        className="p-3 rounded-lg bg-muted/50 hover:bg-muted transition-colors"
+                      >
+                        <p className="font-medium">
+                          {match.player1} vs {match.player2}
+                        </p>
+                        <p className="text-xs text-muted-foreground">{match.tournament}</p>
+                        <div className="flex items-center justify-between mt-1">
+                          <p className="text-xs text-primary">
+                            {match.time !== "TBD"
+                              ? new Date(match.time).toLocaleString()
+                              : "TBD"}
+                          </p>
+                          <p className="text-xs text-muted-foreground">{match.court}</p>
+                        </div>
                       </div>
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
+                )}
               </CardContent>
             </Card>
 
@@ -229,29 +250,35 @@ export default function Leaderboards() {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="space-y-2">
-                  {recentResults.map((match) => (
-                    <Link 
-                      key={match.id}
-                      to={`/matches/${match.id}/history`}
-                      className="flex items-center justify-between p-2 rounded bg-muted/50 hover:bg-muted transition-colors"
-                    >
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm">vs {match.opponent}</span>
-                        <span className="text-xs text-muted-foreground">{match.date}</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono text-sm">{match.score}</span>
-                        <Badge
-                          variant={match.result === "Win" ? "default" : "destructive"}
-                          className={match.result === "Win" ? "bg-accent" : ""}
-                        >
-                          {match.result}
-                        </Badge>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
+                {recentResults.length === 0 ? (
+                  <p className="text-sm text-muted-foreground text-center py-4">
+                    No recent match results
+                  </p>
+                ) : (
+                  <div className="space-y-2">
+                    {recentResults.map((match) => (
+                      <Link
+                        key={match.id}
+                        to={`/matches/${match.id}/history`}
+                        className="flex items-center justify-between p-2 rounded bg-muted/50 hover:bg-muted transition-colors"
+                      >
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm">vs {match.opponent}</span>
+                          <span className="text-xs text-muted-foreground">{match.date}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono text-sm">{match.score}</span>
+                          <Badge
+                            variant={match.result === "Win" ? "default" : "secondary"}
+                            className={match.result === "Win" ? "bg-accent" : ""}
+                          >
+                            {match.result}
+                          </Badge>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                )}
               </CardContent>
             </Card>
 
@@ -260,32 +287,38 @@ export default function Leaderboards() {
               <CardHeader>
                 <CardTitle className="text-lg flex items-center gap-2">
                   <Trophy className="h-5 w-5" />
-                  Your Stats
+                  {data?.currentParticipantId ? "Your Stats" : "Top Player Stats"}
                 </CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="text-center p-3 rounded-lg bg-muted/50">
-                    <p className="text-2xl font-bold font-mono text-accent">35</p>
+                    <p className="text-2xl font-bold font-mono text-accent">{personalWins}</p>
                     <p className="text-xs text-muted-foreground">Wins</p>
                   </div>
                   <div className="text-center p-3 rounded-lg bg-muted/50">
-                    <p className="text-2xl font-bold font-mono">7</p>
+                    <p className="text-2xl font-bold font-mono">{personalLosses}</p>
                     <p className="text-xs text-muted-foreground">Losses</p>
                   </div>
                   <div className="text-center p-3 rounded-lg bg-muted/50">
-                    <p className="text-2xl font-bold font-mono text-primary">83%</p>
+                    <p className="text-2xl font-bold font-mono text-primary">
+                      {personalWinRate}%
+                    </p>
                     <p className="text-xs text-muted-foreground">Win Rate</p>
                   </div>
                   <div className="text-center p-3 rounded-lg bg-muted/50">
-                    <p className="text-2xl font-bold font-mono">#1</p>
+                    <p className="text-2xl font-bold font-mono">
+                      {personalEntry ? `#${personalEntry.rank}` : "-"}
+                    </p>
                     <p className="text-xs text-muted-foreground">Rank</p>
                   </div>
                 </div>
                 <div className="mt-4 p-3 rounded-lg bg-accent/10 border border-accent/20">
                   <div className="flex items-center justify-between">
                     <span className="text-sm">Current Streak</span>
-                    <Badge className="bg-accent text-accent-foreground">W5</Badge>
+                    <Badge className="bg-accent text-accent-foreground">
+                      {personalEntry?.streak || "-"}
+                    </Badge>
                   </div>
                 </div>
               </CardContent>
