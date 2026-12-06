@@ -1,14 +1,34 @@
+import { useState } from "react";
 import { MainLayout } from "@/components/layout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ArrowLeft, User, Trophy, Mail, Phone, Edit, Calendar } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { ArrowLeft, Trophy, Mail, Phone, Edit, Calendar, User } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
-import { mockParticipants, mockTournaments, mockMatches } from "@/data/mockData";
+import { useParticipantWithMatches, useUpdateParticipant } from "@/hooks/useParticipants";
+import { SkillLevel } from "@/types/database";
 
-const skillLevelColors = {
+const skillLevelColors: Record<string, string> = {
   beginner: "bg-muted text-muted-foreground",
   intermediate: "bg-primary text-primary-foreground",
   advanced: "bg-accent text-accent-foreground",
@@ -17,27 +37,69 @@ const skillLevelColors = {
 
 export default function ParticipantProfile() {
   const { id } = useParams();
-  
-  // Find participant by ID
-  const participant = mockParticipants.find(p => p.id === id) || mockParticipants[0];
-  
-  const winRate = participant.matchesPlayed > 0 
-    ? Math.round((participant.matchesWon / participant.matchesPlayed) * 100) 
-    : 0;
+  const { data: participant, isLoading } = useParticipantWithMatches(id);
+  const updateParticipant = useUpdateParticipant();
 
-  // Mock match history for this participant
-  const matchHistory = [
-    { id: "1", opponent: "Maria Rodriguez", tournament: "Spring Championship 2024", result: "Win", score: "3-1" },
-    { id: "2", opponent: "James Wilson", tournament: "Spring Championship 2024", result: "Win", score: "3-2" },
-    { id: "3", opponent: "Emma Thompson", tournament: "Doubles Masters Cup", result: "Loss", score: "2-3" },
-    { id: "4", opponent: "David Kim", tournament: "Winter Open 2024", result: "Win", score: "3-0" },
-  ];
+  const [editOpen, setEditOpen] = useState(false);
+  const [editName, setEditName] = useState("");
+  const [editPhone, setEditPhone] = useState("");
+  const [editSkill, setEditSkill] = useState<SkillLevel>("beginner");
 
-  // Tournaments this participant is in
-  const participantTournaments = mockTournaments.slice(0, 3).map((t, index) => ({
-    ...t,
-    position: index === 0 ? "Quarter Finals" : index === 1 ? "Winner" : "Semi Finals",
-  }));
+  const openEditModal = () => {
+    if (!participant) return;
+    setEditName(participant.name);
+    setEditPhone(participant.phone || "");
+    setEditSkill(participant.skill_level);
+    setEditOpen(true);
+  };
+
+  const handleSaveEdit = async () => {
+    if (!participant) return;
+    await updateParticipant.mutateAsync({
+      id: participant.id,
+      updates: {
+        name: editName,
+        phone: editPhone || null,
+        skill_level: editSkill,
+      },
+    });
+    setEditOpen(false);
+  };
+
+  if (isLoading) {
+    return (
+      <MainLayout>
+        <div className="space-y-6">
+          <Skeleton className="h-16 w-80" />
+          <div className="grid gap-4 md:grid-cols-4">
+            {[1, 2, 3, 4].map((i) => (
+              <Skeleton key={i} className="h-24" />
+            ))}
+          </div>
+          <Skeleton className="h-64" />
+        </div>
+      </MainLayout>
+    );
+  }
+
+  if (!participant) {
+    return (
+      <MainLayout>
+        <div className="text-center py-12 space-y-4">
+          <User className="mx-auto h-12 w-12 text-muted-foreground" />
+          <h2 className="text-xl font-semibold">Participant not found</h2>
+          <Button asChild variant="outline">
+            <Link to="/participants">Back to Participants</Link>
+          </Button>
+        </div>
+      </MainLayout>
+    );
+  }
+
+  const winRate =
+    participant.matches_played > 0
+      ? Math.round((participant.matches_won / participant.matches_played) * 100)
+      : 0;
 
   return (
     <MainLayout>
@@ -52,7 +114,10 @@ export default function ParticipantProfile() {
             </Button>
             <div className="flex items-center gap-4">
               <Avatar className="w-16 h-16">
-                <AvatarImage src={participant.avatarUrl} alt={participant.name} />
+                <AvatarImage
+                  src={participant.avatar_url || undefined}
+                  alt={participant.name}
+                />
                 <AvatarFallback className="text-xl">
                   {participant.name.charAt(0)}
                 </AvatarFallback>
@@ -60,15 +125,22 @@ export default function ParticipantProfile() {
               <div>
                 <div className="flex items-center gap-2">
                   <h1 className="text-3xl font-bold tracking-tight">{participant.name}</h1>
-                  <Badge className={skillLevelColors[participant.skillLevel]}>
-                    {participant.skillLevel.charAt(0).toUpperCase() + participant.skillLevel.slice(1)}
+                  <Badge
+                    className={
+                      skillLevelColors[participant.skill_level] || skillLevelColors.beginner
+                    }
+                  >
+                    {participant.skill_level.charAt(0).toUpperCase() +
+                      participant.skill_level.slice(1)}
                   </Badge>
                 </div>
                 <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 text-sm text-muted-foreground mt-1">
-                  <span className="flex items-center gap-1">
-                    <Mail className="h-4 w-4" />
-                    {participant.email}
-                  </span>
+                  {participant.email && (
+                    <span className="flex items-center gap-1">
+                      <Mail className="h-4 w-4" />
+                      {participant.email}
+                    </span>
+                  )}
                   {participant.phone && (
                     <span className="flex items-center gap-1">
                       <Phone className="h-4 w-4" />
@@ -77,41 +149,94 @@ export default function ParticipantProfile() {
                   )}
                   <span className="flex items-center gap-1">
                     <Calendar className="h-4 w-4" />
-                    Joined {new Date(participant.registrationDate).toLocaleDateString()}
+                    Joined {new Date(participant.created_at).toLocaleDateString()}
                   </span>
                 </div>
               </div>
             </div>
           </div>
-          <Button variant="outline">
-            <Edit className="mr-2 h-4 w-4" />
-            Edit Profile
-          </Button>
+
+          <Dialog open={editOpen} onOpenChange={setEditOpen}>
+            <DialogTrigger asChild>
+              <Button variant="outline" onClick={openEditModal}>
+                <Edit className="mr-2 h-4 w-4" />
+                Edit Profile
+              </Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Edit Participant</DialogTitle>
+              </DialogHeader>
+              <div className="space-y-4 py-2">
+                <div className="space-y-2">
+                  <Label>Full Name</Label>
+                  <Input value={editName} onChange={(e) => setEditName(e.target.value)} />
+                </div>
+                <div className="space-y-2">
+                  <Label>Phone</Label>
+                  <Input value={editPhone} onChange={(e) => setEditPhone(e.target.value)} />
+                </div>
+                <div className="space-y-2">
+                  <Label>Skill Level</Label>
+                  <Select
+                    value={editSkill}
+                    onValueChange={(v) => setEditSkill(v as SkillLevel)}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="beginner">Beginner</SelectItem>
+                      <SelectItem value="intermediate">Intermediate</SelectItem>
+                      <SelectItem value="advanced">Advanced</SelectItem>
+                      <SelectItem value="professional">Professional</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setEditOpen(false)}>
+                  Cancel
+                </Button>
+                <Button onClick={handleSaveEdit} disabled={updateParticipant.isPending}>
+                  Save
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         </div>
 
         {/* Stats Cards */}
         <div className="grid gap-4 md:grid-cols-4">
           <Card>
             <CardContent className="pt-6">
-              <p className="text-3xl font-bold font-mono">{participant.matchesPlayed}</p>
+              <p className="text-3xl font-bold font-mono">{participant.matches_played}</p>
               <p className="text-sm text-muted-foreground">Total Matches</p>
             </CardContent>
           </Card>
           <Card>
             <CardContent className="pt-6">
-              <p className="text-3xl font-bold font-mono text-winner">{participant.matchesWon}</p>
+              <p className="text-3xl font-bold font-mono text-winner">
+                {participant.matches_won}
+              </p>
               <p className="text-sm text-muted-foreground">Wins</p>
             </CardContent>
           </Card>
           <Card>
             <CardContent className="pt-6">
-              <p className="text-3xl font-bold font-mono text-destructive">{participant.matchesPlayed - participant.matchesWon}</p>
+              <p className="text-3xl font-bold font-mono text-destructive">
+                {Math.max(0, participant.matches_played - participant.matches_won)}
+              </p>
               <p className="text-sm text-muted-foreground">Losses</p>
             </CardContent>
           </Card>
           <Card>
             <CardContent className="pt-6">
-              <p className={`text-3xl font-bold font-mono ${winRate >= 50 ? 'text-winner' : 'text-muted-foreground'}`}>
+              <p
+                className={`text-3xl font-bold font-mono ${
+                  winRate >= 50 ? "text-winner" : "text-muted-foreground"
+                }`}
+              >
                 {winRate}%
               </p>
               <p className="text-sm text-muted-foreground">Win Rate</p>
@@ -126,7 +251,7 @@ export default function ParticipantProfile() {
           </CardHeader>
           <CardContent>
             <div className="flex gap-2">
-              {participant.preferredCategories.map((category) => (
+              {participant.preferred_categories.map((category) => (
                 <Badge key={category} variant="outline" className="capitalize">
                   {category}
                 </Badge>
@@ -149,31 +274,62 @@ export default function ParticipantProfile() {
                 <CardDescription>Last matches played by this participant</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="space-y-2">
-                  {matchHistory.map((match) => (
-                    <div
-                      key={match.id}
-                      className="flex items-center justify-between p-3 rounded-lg bg-muted/50"
-                    >
-                      <div>
-                        <p className="font-medium">vs {match.opponent}</p>
-                        <p className="text-xs text-muted-foreground">{match.tournament}</p>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <span className="font-mono font-bold">{match.score}</span>
-                        <Badge
-                          className={
-                            match.result === "Win"
-                              ? "bg-winner text-primary-foreground"
-                              : "bg-destructive text-destructive-foreground"
+                {participant.matches.length === 0 ? (
+                  <p className="text-sm text-muted-foreground text-center py-8">
+                    No matches recorded yet.
+                  </p>
+                ) : (
+                  <div className="space-y-2">
+                    {participant.matches.map((match) => {
+                      const isP1 = match.player1_id === participant.id;
+                      const opponent = isP1
+                        ? match.player2?.name || "TBD"
+                        : match.player1?.name || "TBD";
+                      const p1Sets = match.sets.filter((s) => s.winner_id === "player1").length;
+                      const p2Sets = match.sets.filter((s) => s.winner_id === "player2").length;
+                      const score = isP1 ? `${p1Sets}-${p2Sets}` : `${p2Sets}-${p1Sets}`;
+                      const didWin =
+                        match.status === "completed" &&
+                        ((isP1 && match.winner_id === "player1") ||
+                          (!isP1 && match.winner_id === "player2"));
+
+                      return (
+                        <Link
+                          key={match.id}
+                          to={
+                            match.status === "completed"
+                              ? `/matches/${match.id}/history`
+                              : `/matches/${match.id}`
                           }
+                          className="flex items-center justify-between p-3 rounded-lg bg-muted/50 hover:bg-muted transition-colors"
                         >
-                          {match.result}
-                        </Badge>
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                          <div>
+                            <p className="font-medium">vs {opponent}</p>
+                            <p className="text-xs text-muted-foreground">
+                              {match.tournament?.name || "Tournament"}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-3">
+                            <span className="font-mono font-bold">{score}</span>
+                            {match.status === "completed" ? (
+                              <Badge
+                                className={
+                                  didWin
+                                    ? "bg-winner text-primary-foreground"
+                                    : "bg-destructive text-destructive-foreground"
+                                }
+                              >
+                                {didWin ? "Win" : "Loss"}
+                              </Badge>
+                            ) : (
+                              <Badge variant="outline">{match.status}</Badge>
+                            )}
+                          </div>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                )}
               </CardContent>
             </Card>
           </TabsContent>
@@ -185,28 +341,36 @@ export default function ParticipantProfile() {
                 <CardDescription>Tournaments participated by this player</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="space-y-2">
-                  {participantTournaments.map((tournament) => (
-                    <Link
-                      key={tournament.id}
-                      to={`/tournaments/${tournament.id}`}
-                      className="flex items-center justify-between p-3 rounded-lg bg-muted/50 hover:bg-muted transition-colors"
-                    >
-                      <div className="flex items-center gap-3">
-                        <Trophy className="h-5 w-5 text-primary" />
-                        <div>
-                          <p className="font-medium">{tournament.name}</p>
-                          <p className="text-xs text-muted-foreground">{tournament.position}</p>
-                        </div>
-                      </div>
-                      <Badge
-                        variant={tournament.status === "active" ? "default" : "secondary"}
+                {participant.tournaments.length === 0 ? (
+                  <p className="text-sm text-muted-foreground text-center py-8">
+                    Not registered in any tournaments yet.
+                  </p>
+                ) : (
+                  <div className="space-y-2">
+                    {participant.tournaments.map((tournament) => (
+                      <Link
+                        key={tournament.id}
+                        to={`/tournaments/${tournament.id}`}
+                        className="flex items-center justify-between p-3 rounded-lg bg-muted/50 hover:bg-muted transition-colors"
                       >
-                        {tournament.status}
-                      </Badge>
-                    </Link>
-                  ))}
-                </div>
+                        <div className="flex items-center gap-3">
+                          <Trophy className="h-5 w-5 text-primary" />
+                          <div>
+                            <p className="font-medium">{tournament.name}</p>
+                            <p className="text-xs text-muted-foreground capitalize">
+                              {tournament.registrationStatus}
+                            </p>
+                          </div>
+                        </div>
+                        <Badge
+                          variant={tournament.status === "active" ? "default" : "secondary"}
+                        >
+                          {tournament.status}
+                        </Badge>
+                      </Link>
+                    ))}
+                  </div>
+                )}
               </CardContent>
             </Card>
           </TabsContent>

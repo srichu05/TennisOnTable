@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { MainLayout } from "@/components/layout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Select,
   SelectContent,
@@ -20,13 +21,13 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { 
-  Users, 
-  Plus, 
-  Search, 
+import {
+  Users,
+  Plus,
+  Search,
   Download,
   Upload,
-  MoreVertical
+  MoreVertical,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import {
@@ -35,9 +36,16 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { mockParticipants } from "@/data/mockData";
+import {
+  useDeleteParticipant,
+  useImportParticipants,
+  useParticipants,
+} from "@/hooks/useParticipants";
+import { exportParticipants } from "@/lib/csvExport";
+import { SkillLevel, TournamentType } from "@/types/database";
+import { useToast } from "@/hooks/use-toast";
 
-const skillLevelColors = {
+const skillLevelColors: Record<string, string> = {
   beginner: "bg-muted text-muted-foreground",
   intermediate: "bg-primary text-primary-foreground",
   advanced: "bg-accent text-accent-foreground",
@@ -47,14 +55,73 @@ const skillLevelColors = {
 export default function Participants() {
   const [search, setSearch] = useState("");
   const [skillFilter, setSkillFilter] = useState("all");
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const { toast } = useToast();
 
-  const filteredParticipants = mockParticipants.filter((participant) => {
-    const matchesSearch = 
+  const { data: participants = [], isLoading } = useParticipants();
+  const deleteParticipant = useDeleteParticipant();
+  const importParticipants = useImportParticipants();
+
+  const filteredParticipants = participants.filter((participant) => {
+    const matchesSearch =
       participant.name.toLowerCase().includes(search.toLowerCase()) ||
       participant.email.toLowerCase().includes(search.toLowerCase());
-    const matchesSkill = skillFilter === "all" || participant.skillLevel === skillFilter;
+    const matchesSkill = skillFilter === "all" || participant.skill_level === skillFilter;
     return matchesSearch && matchesSkill;
   });
+
+  const handleExport = () => {
+    if (participants.length === 0) {
+      toast({
+        title: "No Data",
+        description: "There are no participants to export.",
+        variant: "destructive",
+      });
+      return;
+    }
+    exportParticipants(participants);
+  };
+
+  const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const lines = text.split(/\r?\n/).filter((l) => l.trim().length > 0);
+      if (lines.length < 2) {
+        throw new Error("CSV must include a header row and at least one participant row");
+      }
+
+      const rows = lines.slice(1).map((line) => {
+        const cols = line.split(",").map((c) => c.trim().replace(/^"|"$/g, ""));
+        const skillRaw = (cols[3] || "beginner").toLowerCase();
+        const skill: SkillLevel = ["beginner", "intermediate", "advanced", "professional"].includes(
+          skillRaw
+        )
+          ? (skillRaw as SkillLevel)
+          : "beginner";
+
+        return {
+          name: cols[0] || "Player",
+          email: cols[1] || `player-${Date.now()}@example.com`,
+          phone: cols[2] || null,
+          avatar_url: null,
+          skill_level: skill,
+          preferred_categories: ["singles"] as TournamentType[],
+        };
+      });
+
+      await importParticipants.mutateAsync(rows);
+    } catch (err) {
+      toast({
+        title: "Import Failed",
+        description: err instanceof Error ? err.message : "Could not parse CSV file",
+        variant: "destructive",
+      });
+    } finally {
+      e.target.value = "";
+    }
+  };
 
   return (
     <MainLayout>
@@ -63,16 +130,25 @@ export default function Participants() {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h1 className="text-3xl font-bold tracking-tight">Participants</h1>
-            <p className="text-muted-foreground">
-              Manage your player database
-            </p>
+            <p className="text-muted-foreground">Manage your player database</p>
           </div>
           <div className="flex gap-2">
-            <Button variant="outline">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".csv"
+              className="hidden"
+              onChange={handleImportFile}
+            />
+            <Button
+              variant="outline"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={importParticipants.isPending}
+            >
               <Upload className="mr-2 h-4 w-4" />
               Import
             </Button>
-            <Button variant="outline">
+            <Button variant="outline" onClick={handleExport}>
               <Download className="mr-2 h-4 w-4" />
               Export
             </Button>
@@ -118,76 +194,111 @@ export default function Participants() {
               All Participants
             </CardTitle>
             <CardDescription>
-              {filteredParticipants.length} participant{filteredParticipants.length !== 1 ? "s" : ""} found
+              {filteredParticipants.length} participant
+              {filteredParticipants.length !== 1 ? "s" : ""} found
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Player</TableHead>
-                  <TableHead>Email</TableHead>
-                  <TableHead>Skill Level</TableHead>
-                  <TableHead>Matches</TableHead>
-                  <TableHead>Win Rate</TableHead>
-                  <TableHead className="w-[50px]"></TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredParticipants.map((participant) => {
-                  const winRate = participant.matchesPlayed > 0 
-                    ? Math.round((participant.matchesWon / participant.matchesPlayed) * 100) 
-                    : 0;
-                  
-                  return (
-                    <TableRow key={participant.id}>
-                      <TableCell>
-                        <Link
-                          to={`/participants/${participant.id}`}
-                          className="flex items-center gap-3 hover:opacity-80 transition-opacity"
-                        >
-                          <Avatar className="h-8 w-8">
-                            <AvatarImage src={participant.avatarUrl} alt={participant.name} />
-                            <AvatarFallback>{participant.name.charAt(0)}</AvatarFallback>
-                          </Avatar>
-                          <span className="font-medium">{participant.name}</span>
-                        </Link>
-                      </TableCell>
-                      <TableCell className="text-muted-foreground">{participant.email}</TableCell>
-                      <TableCell>
-                        <Badge className={skillLevelColors[participant.skillLevel]}>
-                          {participant.skillLevel.charAt(0).toUpperCase() + participant.skillLevel.slice(1)}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="font-mono">{participant.matchesPlayed}</TableCell>
-                      <TableCell>
-                        <span className={`font-mono font-bold ${winRate >= 50 ? 'text-winner' : 'text-muted-foreground'}`}>
-                          {winRate}%
-                        </span>
-                      </TableCell>
-                      <TableCell>
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon">
-                              <MoreVertical className="h-4 w-4" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuItem asChild>
-                              <Link to={`/participants/${participant.id}`}>View Profile</Link>
-                            </DropdownMenuItem>
-                            <DropdownMenuItem>Edit</DropdownMenuItem>
-                            <DropdownMenuItem className="text-destructive">Delete</DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
+            {isLoading ? (
+              <div className="space-y-3">
+                {[1, 2, 3, 4].map((i) => (
+                  <Skeleton key={i} className="h-12 w-full" />
+                ))}
+              </div>
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Player</TableHead>
+                    <TableHead>Email</TableHead>
+                    <TableHead>Skill Level</TableHead>
+                    <TableHead>Matches</TableHead>
+                    <TableHead>Win Rate</TableHead>
+                    <TableHead className="w-[50px]"></TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {filteredParticipants.map((participant) => {
+                    const winRate =
+                      participant.matches_played > 0
+                        ? Math.round(
+                            (participant.matches_won / participant.matches_played) * 100
+                          )
+                        : 0;
 
-            {filteredParticipants.length === 0 && (
+                    return (
+                      <TableRow key={participant.id}>
+                        <TableCell>
+                          <Link
+                            to={`/participants/${participant.id}`}
+                            className="flex items-center gap-3 hover:opacity-80 transition-opacity"
+                          >
+                            <Avatar className="h-8 w-8">
+                              <AvatarImage
+                                src={participant.avatar_url || undefined}
+                                alt={participant.name}
+                              />
+                              <AvatarFallback>{participant.name.charAt(0)}</AvatarFallback>
+                            </Avatar>
+                            <span className="font-medium">{participant.name}</span>
+                          </Link>
+                        </TableCell>
+                        <TableCell className="text-muted-foreground">
+                          {participant.email || "-"}
+                        </TableCell>
+                        <TableCell>
+                          <Badge
+                            className={
+                              skillLevelColors[participant.skill_level] ||
+                              skillLevelColors.beginner
+                            }
+                          >
+                            {participant.skill_level.charAt(0).toUpperCase() +
+                              participant.skill_level.slice(1)}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="font-mono">
+                          {participant.matches_played}
+                        </TableCell>
+                        <TableCell>
+                          <span
+                            className={`font-mono font-bold ${
+                              winRate >= 50 ? "text-winner" : "text-muted-foreground"
+                            }`}
+                          >
+                            {winRate}%
+                          </span>
+                        </TableCell>
+                        <TableCell>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" size="icon">
+                                <MoreVertical className="h-4 w-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem asChild>
+                                <Link to={`/participants/${participant.id}`}>
+                                  View Profile
+                                </Link>
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                className="text-destructive"
+                                onClick={() => deleteParticipant.mutate(participant.id)}
+                              >
+                                Delete
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            )}
+
+            {!isLoading && filteredParticipants.length === 0 && (
               <div className="text-center py-8">
                 <Users className="mx-auto h-12 w-12 text-muted-foreground" />
                 <h3 className="mt-4 text-lg font-semibold">No participants found</h3>

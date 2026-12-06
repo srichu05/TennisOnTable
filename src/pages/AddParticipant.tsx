@@ -24,7 +24,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { useToast } from "@/hooks/use-toast";
+import { useCreateParticipant } from "@/hooks/useParticipants";
 
 const participantSchema = z.object({
   name: z.string()
@@ -60,7 +60,7 @@ const categoryOptions = [
 
 export default function AddParticipant() {
   const navigate = useNavigate();
-  const { toast } = useToast();
+  const createParticipant = useCreateParticipant();
 
   const form = useForm<ParticipantFormData>({
     resolver: zodResolver(participantSchema),
@@ -73,14 +73,20 @@ export default function AddParticipant() {
     },
   });
 
-  const onSubmit = (data: ParticipantFormData) => {
-    // TODO: Implement participant creation with Supabase
-    console.log("Form submitted:", data);
-    toast({
-      title: "Participant Added",
-      description: `${data.name} has been added successfully.`,
-    });
-    navigate("/participants");
+  const onSubmit = async (data: ParticipantFormData) => {
+    try {
+      await createParticipant.mutateAsync({
+        name: data.name,
+        email: data.email,
+        phone: data.phone || null,
+        avatar_url: null,
+        skill_level: data.skillLevel,
+        preferred_categories: data.preferredCategories,
+      });
+      navigate("/participants");
+    } catch {
+      // Handled by useCreateParticipant onError toast
+    }
   };
 
   return (
@@ -242,8 +248,8 @@ export default function AddParticipant() {
                   <Button type="button" variant="outline" asChild className="flex-1">
                     <Link to="/participants">Cancel</Link>
                   </Button>
-                  <Button type="submit" className="flex-1">
-                    Add Participant
+                  <Button type="submit" className="flex-1" disabled={createParticipant.isPending}>
+                    {createParticipant.isPending ? "Adding..." : "Add Participant"}
                   </Button>
                 </div>
               </CardContent>
