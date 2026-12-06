@@ -1,4 +1,4 @@
-// Database types matching Supabase schema
+// Database types matching NeonDB PostgreSQL / Prisma schema
 export type TournamentType = 'singles' | 'doubles' | 'teams';
 export type TournamentStatus = 'draft' | 'active' | 'completed' | 'cancelled';
 export type MatchStatus = 'scheduled' | 'in_progress' | 'paused' | 'completed' | 'cancelled';
