@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { useAuth as useClerkAuth, useClerk, useUser } from '@clerk/clerk-react';
+import { useAuth as useClerkAuth, useClerk, useUser } from '@clerk/react';
 import { apiFetch, registerTokenGetter } from '@/lib/apiClient';
 
 export type UserRole = 'organizer' | 'participant';
