@@ -17,7 +17,7 @@ TennisOnTable enables tournament organizers and participants to manage table ten
 ## 2. Technology Stack
 
 - **Frontend**: React 18, TypeScript, Vite, Tailwind CSS, shadcn/ui, React Router v6, TanStack React Query, Recharts
-- **Authentication**: Clerk (`@clerk/clerk-react` + `@clerk/express`)
+- **Authentication**: Clerk (`@clerk/react` + `@clerk/express`)
 - **Backend**: Node.js, Express, TypeScript, Zod, Helmet, CORS, Server-Sent Events (SSE)
 - **Database & ORM**: NeonDB Serverless PostgreSQL (Free Tier) + Prisma ORM
 
