@@ -98,6 +98,8 @@ Prisma requires both a **pooled** connection string (for runtime queries) and a 
    - Copy the **Publishable key** (`pk_test_...` for development, `pk_live_...` for production).
    - Copy the **Secret key** (`sk_test_...` for development, `sk_live_...` for production).
 
+Application roles are assigned by an administrator in Clerk's server-managed user metadata, not by signup form input. To grant organizer access, set `role` to `organizer` in the user's **Private metadata** in the Clerk Dashboard. Users without a valid server-managed role are participants by default. Existing local role records are synchronized from Clerk when the user next makes an authenticated API request.
+
 ---
 
 ## 9. Environment Variable Configuration
@@ -179,8 +181,7 @@ npm run build
 npm start
 ```
 
-Verify the backend and NeonDB connection by visiting:
-`http://localhost:5000/api/health`
+Verify backend liveness at `http://localhost:5000/api/health/live` and database readiness at `http://localhost:5000/api/health/ready`. The existing `/api/health` endpoint remains a readiness alias.
 
 ---
 
@@ -218,6 +219,8 @@ npm run build
    - `PORT=5000` (or platform-assigned port)
    - `FRONTEND_URL=https://your-frontend-domain.com`
 
+   Production startup fails when required database, Clerk live-key, or HTTPS frontend-origin configuration is missing or invalid. Apply Prisma migrations as a release step before routing traffic to the new backend version.
+
 ### Frontend (Vercel / Netlify / Cloudflare Pages)
 1. Deploy the repository root with build command `npm run build` and output directory `dist`.
 2. Set environment variables:
@@ -239,3 +242,21 @@ npm run build
   - Ensure `FRONTEND_URL` in `backend/.env` matches the exact origin of the frontend (e.g., `http://localhost:8080` or `https://your-app.vercel.app`). Multiple origins can be comma-separated.
 - **401 Unauthorized on API requests**:
   - Ensure `VITE_CLERK_PUBLISHABLE_KEY` (frontend) and `CLERK_SECRET_KEY` (backend) belong to the **same** Clerk application instance.
+
+## 15. Automated Tests
+
+Run frontend tests and checks from the repository root:
+
+```powershell
+npm test
+npm run build
+```
+
+Run backend tests and build from `backend/`:
+
+```powershell
+npm test
+npm run build
+```
+
+Backend unit/security tests run without a database. The concurrency integration suite requires a dedicated, disposable PostgreSQL database: set `TEST_DATABASE_URL` to that database, set `DATABASE_URL` and `DIRECT_URL` to the same test connection, run `npx prisma migrate deploy`, then run `npm test`. Never point `TEST_DATABASE_URL` at production data; the suite creates and deletes test records. CI provisions an isolated PostgreSQL service and runs this suite automatically.
