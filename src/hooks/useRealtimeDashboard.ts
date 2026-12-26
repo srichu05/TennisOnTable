@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from 'react';
-import { apiFetch, openAuthenticatedEventSource } from '@/lib/apiClient';
+import { apiFetch, AuthenticatedEventSource, openAuthenticatedEventSource } from '@/lib/apiClient';
 import { DbActivity, DbMatch } from '@/types/database';
 
 interface DashboardStats {
@@ -76,7 +76,7 @@ export function useRealtimeDashboard(): UseRealtimeDashboardResult {
   useEffect(() => {
     fetchDashboardData(true);
 
-    let eventSource: EventSource | null = null;
+    let eventSource: AuthenticatedEventSource | null = null;
     let isCancelled = false;
 
     openAuthenticatedEventSource('/api/events/dashboard').then((es) => {

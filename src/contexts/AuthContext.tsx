@@ -4,8 +4,6 @@ import { apiFetch, registerTokenGetter } from '@/lib/apiClient';
 
 export type UserRole = 'organizer' | 'participant';
 
-export const PENDING_ROLE_STORAGE_KEY = 'tot_pending_role';
-
 export interface AuthUser {
   id: string;
   email: string | null;
@@ -51,7 +49,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [syncLoading, setSyncLoading] = useState<boolean>(true);
 
   useEffect(() => {
-    registerTokenGetter(() => getToken());
+    registerTokenGetter((skipCache) =>
+      getToken(skipCache ? { skipCache: true } : undefined)
+    );
     return () => registerTokenGetter(null);
   }, [getToken]);
 
@@ -67,12 +67,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     setSyncLoading(true);
     try {
-      const pendingRoleRaw = localStorage.getItem(PENDING_ROLE_STORAGE_KEY);
-      const pendingRole: UserRole | undefined =
-        pendingRoleRaw === 'organizer' || pendingRoleRaw === 'participant'
-          ? pendingRoleRaw
-          : undefined;
-
       const primaryEmail =
         clerkUser.primaryEmailAddress?.emailAddress ||
         clerkUser.emailAddresses?.[0]?.emailAddress ||
@@ -86,16 +80,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const data = await apiFetch<AuthMeResponse>('/api/auth/sync', {
         method: 'POST',
         body: {
-          ...(pendingRole ? { role: pendingRole } : {}),
           ...(fullName ? { full_name: fullName } : {}),
           ...(primaryEmail ? { email: primaryEmail } : {}),
           ...(clerkUser.imageUrl ? { avatar_url: clerkUser.imageUrl } : {}),
         },
       });
-
-      if (pendingRole) {
-        localStorage.removeItem(PENDING_ROLE_STORAGE_KEY);
-      }
 
       setUserRole(data.role);
       setProfile(data.profile);
@@ -113,7 +102,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [syncUserWithBackend]);
 
   const signOut = async () => {
-    localStorage.removeItem(PENDING_ROLE_STORAGE_KEY);
     await clerkSignOut({ redirectUrl: '/login' });
     setUserRole(null);
     setProfile(null);

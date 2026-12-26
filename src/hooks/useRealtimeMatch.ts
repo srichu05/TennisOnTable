@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { apiFetch, openAuthenticatedEventSource } from '@/lib/apiClient';
+import { apiFetch, AuthenticatedEventSource, openAuthenticatedEventSource } from '@/lib/apiClient';
 import { useToast } from '@/hooks/use-toast';
 import { handleError } from '@/lib/errorSanitizer';
 import { MatchStatus } from '@/types';
@@ -163,7 +163,7 @@ export function useRealtimeMatch({
     if (!matchId) return;
     fetchMatchData(true);
 
-    let eventSource: EventSource | null = null;
+    let eventSource: AuthenticatedEventSource | null = null;
     let isCancelled = false;
 
     openAuthenticatedEventSource(`/api/events/matches/${matchId}`).then((es) => {
@@ -233,6 +233,7 @@ export function useRealtimeMatch({
           method: 'POST',
           body: {
             scorer: player,
+            idempotency_key: crypto.randomUUID(),
             pointsToWin: effectivePointsToWin,
             setsToWin: effectiveSetsToWin,
           },
@@ -274,6 +275,7 @@ export function useRealtimeMatch({
     try {
       const result = await apiFetch<{ success: boolean }>(`/api/matches/${matchId}/undo`, {
         method: 'POST',
+        body: { idempotency_key: crypto.randomUUID() },
       });
       await fetchMatchData(false);
       if (result.success) {

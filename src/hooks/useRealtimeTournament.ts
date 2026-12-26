@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from 'react';
-import { apiFetch, openAuthenticatedEventSource } from '@/lib/apiClient';
+import { apiFetch, AuthenticatedEventSource, openAuthenticatedEventSource } from '@/lib/apiClient';
 import { DbMatch, DbMatchSet, DbTournament } from '@/types/database';
 
 interface TournamentWithMatches extends DbTournament {
@@ -44,7 +44,7 @@ export function useRealtimeTournament({ tournamentId }: UseRealtimeTournamentPro
     if (!tournamentId) return;
     fetchTournament(true);
 
-    let eventSource: EventSource | null = null;
+    let eventSource: AuthenticatedEventSource | null = null;
     let isCancelled = false;
 
     openAuthenticatedEventSource(`/api/events/tournaments/${tournamentId}`).then((es) => {
