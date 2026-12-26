@@ -234,8 +234,8 @@ export default function Dashboard() {
               ) : (
                 <div className="space-y-3">
                   {upcomingMatches.slice(0, 5).map((match) => {
-                    const player1Name = (match as any).player1?.name || 'TBD';
-                    const player2Name = (match as any).player2?.name || 'TBD';
+                    const player1Name = match.player1?.name || 'TBD';
+                    const player2Name = match.player2?.name || 'TBD';
                     
                     return (
                       <div

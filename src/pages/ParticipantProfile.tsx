@@ -26,6 +26,7 @@ import {
 import { ArrowLeft, Trophy, Mail, Phone, Edit, Calendar, User } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 import { useParticipantWithMatches, useUpdateParticipant } from "@/hooks/useParticipants";
+import { useAuth } from "@/contexts/AuthContext";
 import { SkillLevel } from "@/types/database";
 
 const skillLevelColors: Record<string, string> = {
@@ -37,6 +38,7 @@ const skillLevelColors: Record<string, string> = {
 
 export default function ParticipantProfile() {
   const { id } = useParams();
+  const { isOrganizer } = useAuth();
   const { data: participant, isLoading } = useParticipantWithMatches(id);
   const updateParticipant = useUpdateParticipant();
 
@@ -156,13 +158,14 @@ export default function ParticipantProfile() {
             </div>
           </div>
 
-          <Dialog open={editOpen} onOpenChange={setEditOpen}>
-            <DialogTrigger asChild>
-              <Button variant="outline" onClick={openEditModal}>
-                <Edit className="mr-2 h-4 w-4" />
-                Edit Profile
-              </Button>
-            </DialogTrigger>
+          {isOrganizer && (
+            <Dialog open={editOpen} onOpenChange={setEditOpen}>
+              <DialogTrigger asChild>
+                <Button variant="outline" onClick={openEditModal}>
+                  <Edit className="mr-2 h-4 w-4" />
+                  Edit Profile
+                </Button>
+              </DialogTrigger>
             <DialogContent>
               <DialogHeader>
                 <DialogTitle>Edit Participant</DialogTitle>
@@ -203,7 +206,8 @@ export default function ParticipantProfile() {
                 </Button>
               </DialogFooter>
             </DialogContent>
-          </Dialog>
+            </Dialog>
+          )}
         </div>
 
         {/* Stats Cards */}

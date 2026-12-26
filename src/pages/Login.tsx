@@ -6,7 +6,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Trophy, Loader2, User, Shield } from "lucide-react";
-import { PENDING_ROLE_STORAGE_KEY, useAuth, UserRole } from '@/contexts/AuthContext';
+import { useAuth, UserRole } from '@/contexts/AuthContext';
 
 export default function Login() {
   const [activeTab, setActiveTab] = useState<'login' | 'signup'>('login');
@@ -18,18 +18,11 @@ export default function Login() {
 
   const from = (location.state as { from?: { pathname: string } })?.from?.pathname || '/dashboard';
 
-  // Persist role choice prior to Clerk sign-up so AuthProvider syncs it cleanly
-  useEffect(() => {
-    if (activeTab === 'signup') {
-      localStorage.setItem(PENDING_ROLE_STORAGE_KEY, selectedRole);
-    }
-  }, [activeTab, selectedRole]);
-
   // Redirect if already authenticated
   useEffect(() => {
     if (user && !loading && userRole) {
       if (userRole === 'participant') {
-        navigate('/leaderboards', { replace: true });
+        navigate('/participant', { replace: true });
       } else {
         navigate(from, { replace: true });
       }
@@ -76,7 +69,7 @@ export default function Login() {
               {/* Login Tab */}
               <TabsContent value="login" className="flex justify-center">
                 <SignIn
-                  routing="virtual"
+                  routing="hash"
                   fallbackRedirectUrl="/dashboard"
                   appearance={{
                     elements: {
@@ -112,7 +105,7 @@ export default function Login() {
                         <Shield className="mb-2 h-6 w-6" />
                         <span className="text-sm font-medium">Organizer</span>
                         <span className="text-xs text-muted-foreground text-center mt-1">
-                          Create &amp; manage tournaments
+                          Tournament access requires administrator approval
                         </span>
                       </Label>
                     </div>
@@ -138,8 +131,8 @@ export default function Login() {
 
                 <div className="flex justify-center">
                   <SignUp
-                    routing="virtual"
-                    fallbackRedirectUrl={selectedRole === 'organizer' ? '/dashboard' : '/leaderboards'}
+                    routing="hash"
+                    fallbackRedirectUrl={selectedRole === 'organizer' ? '/dashboard' : '/participant'}
                     appearance={{
                       elements: {
                         rootBox: "w-full",

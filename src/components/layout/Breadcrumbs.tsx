@@ -2,8 +2,8 @@ import { useLocation, Link } from "react-router-dom";
 import { ChevronRight, Home } from "lucide-react";
 
 const routeLabels: Record<string, string> = {
-  dashboard: "Dashboard",
-  tournaments: "Tournaments",
+  dashboard: "Home",
+  tournaments: "Tournament workspace",
   participants: "Participants",
   teams: "Teams",
   matches: "Matches",

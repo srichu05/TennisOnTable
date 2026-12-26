@@ -4,6 +4,8 @@ import {
   DbMatch,
   DbMatchSet,
   DbParticipant,
+  DbTeam,
+  DbTeamMember,
   DbTournament,
   TournamentInsert,
   TournamentUpdate,
@@ -23,6 +25,12 @@ export interface TournamentDetailsResponse extends DbTournament {
     team1: { id: string; name: string } | null;
     team2: { id: string; name: string } | null;
     sets: DbMatchSet[];
+  })[];
+  teams: (DbTeam & {
+    captain: Pick<DbParticipant, 'id' | 'name' | 'avatar_url'>;
+    members: (DbTeamMember & {
+      participant: Pick<DbParticipant, 'id' | 'name' | 'avatar_url' | 'skill_level'>;
+    })[];
   })[];
 }
 
@@ -72,6 +80,7 @@ export function useCreateTournament() {
           max_participants: tournament.max_participants,
           start_date: tournament.start_date,
           end_date: tournament.end_date,
+          idempotency_key: crypto.randomUUID(),
         },
       }),
     onSuccess: () => {
@@ -145,6 +154,39 @@ export function useDeleteTournament() {
       const safeMessage = handleError(error, 'useDeleteTournament');
       toast({
         title: 'Error deleting tournament',
+        description: safeMessage,
+        variant: 'destructive',
+      });
+    },
+  });
+}
+
+export function useEnrollInTournament() {
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+
+  return useMutation({
+    mutationFn: ({ tournamentId, name }: { tournamentId: string; name: string }) =>
+      apiFetch(`/api/tournaments/${tournamentId}/register`, {
+        method: 'POST',
+        body: { name },
+      }),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['participants'] });
+      queryClient.invalidateQueries({ queryKey: ['participants', 'me'] });
+      queryClient.invalidateQueries({ queryKey: ['tournaments'] });
+      queryClient.invalidateQueries({
+        queryKey: ['tournaments', variables.tournamentId, 'with-participants'],
+      });
+      toast({
+        title: 'Registration received',
+        description: 'You are registered for the tournament.',
+      });
+    },
+    onError: (error: Error) => {
+      const safeMessage = handleError(error, 'useEnrollInTournament');
+      toast({
+        title: 'Registration failed',
         description: safeMessage,
         variant: 'destructive',
       });

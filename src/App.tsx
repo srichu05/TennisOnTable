@@ -7,11 +7,12 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { Suspense, lazy } from "react";
 import { Loader2 } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
 
 // Lazy load pages for better code splitting
 const Login = lazy(() => import("./pages/Login"));
-const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Tournaments = lazy(() => import("./pages/Tournaments"));
+const ParticipantDashboard = lazy(() => import("./pages/ParticipantDashboard"));
 const CreateTournament = lazy(() => import("./pages/CreateTournament"));
 const TournamentDetails = lazy(() => import("./pages/TournamentDetails"));
 const TournamentFixtures = lazy(() => import("./pages/TournamentFixtures"));
@@ -26,6 +27,11 @@ const Leaderboards = lazy(() => import("./pages/Leaderboards"));
 const Reports = lazy(() => import("./pages/Reports"));
 const Settings = lazy(() => import("./pages/Settings"));
 const NotFound = lazy(() => import("./pages/NotFound"));
+
+function RoleHomeRedirect() {
+  const { userRole } = useAuth();
+  return <Navigate to={userRole === "organizer" ? "/tournaments" : "/participant"} replace />;
+}
 
 // Loading fallback component
 const PageLoader = () => (
@@ -59,12 +65,19 @@ const App = () => (
               <Route path="/" element={<Navigate to="/dashboard" replace />} />
               <Route path="/login" element={<Login />} />
               
-              {/* Protected routes - Organizers only */}
+              {/* Shared entry routes, routed to the user's role-specific workspace */}
               <Route path="/dashboard" element={
-                <ProtectedRoute allowedRoles={['organizer']}>
-                  <Dashboard />
+                <ProtectedRoute>
+                  <RoleHomeRedirect />
                 </ProtectedRoute>
               } />
+              <Route path="/participant" element={
+                <ProtectedRoute allowedRoles={['participant']}>
+                  <ParticipantDashboard />
+                </ProtectedRoute>
+              } />
+
+              {/* Organizer tournament workspace */}
               <Route path="/tournaments" element={
                 <ProtectedRoute allowedRoles={['organizer']}>
                   <Tournaments />
@@ -96,7 +109,7 @@ const App = () => (
                 </ProtectedRoute>
               } />
               <Route path="/participants/:id" element={
-                <ProtectedRoute allowedRoles={['organizer']}>
+                <ProtectedRoute>
                   <ParticipantProfile />
                 </ProtectedRoute>
               } />

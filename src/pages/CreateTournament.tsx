@@ -1,5 +1,6 @@
 import { MainLayout } from "@/components/layout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -26,7 +27,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useToast } from "@/hooks/use-toast";
-import { useCreateTournament } from "@/hooks/useTournaments";
+import { useCreateTournament, useTournaments } from "@/hooks/useTournaments";
 
 // Schema with comprehensive validation matching database triggers
 const tournamentSchema = z.object({
@@ -36,13 +37,13 @@ const tournamentSchema = z.object({
     .trim()
     .refine((val) => val.length >= 3, "Tournament name must be at least 3 characters after trimming"),
   type: z.enum(["singles", "doubles", "teams"], {
-    required_error: "Please select a tournament type",
+    error: "Please select a tournament type",
   }),
   pointsPerSet: z.enum(["11", "21"], {
-    required_error: "Please select points per set",
+    error: "Please select points per set",
   }),
   numberOfSets: z.enum(["3", "5", "7"], {
-    required_error: "Please select number of sets",
+    error: "Please select number of sets",
   }),
   maxParticipants: z.string()
     .optional()
@@ -81,6 +82,10 @@ export default function CreateTournament() {
   const navigate = useNavigate();
   const { toast } = useToast();
   const createTournament = useCreateTournament();
+  const { data: tournaments = [], isLoading: tournamentsLoading, isError } = useTournaments();
+  const primaryTournament = tournaments.find((tournament) =>
+    ["active", "draft"].includes(tournament.status)
+  );
 
   const form = useForm<TournamentFormData>({
     resolver: zodResolver(tournamentSchema),
@@ -113,6 +118,66 @@ export default function CreateTournament() {
       // Handled by useCreateTournament onError toast
     }
   };
+
+  if (tournamentsLoading) {
+    return (
+      <MainLayout>
+        <div className="mx-auto max-w-2xl space-y-4">
+          <Card>
+            <CardContent className="space-y-3 py-8">
+              <Skeleton className="h-6 w-56" />
+              <Skeleton className="h-4 w-full" />
+            </CardContent>
+          </Card>
+        </div>
+      </MainLayout>
+    );
+  }
+
+  if (isError) {
+    return (
+      <MainLayout>
+        <div className="mx-auto max-w-2xl">
+          <Card>
+            <CardContent className="space-y-4 py-8">
+              <h1 className="text-xl font-semibold">Couldn’t check your tournament workspace</h1>
+              <p className="text-sm text-muted-foreground">
+                Try again before creating another tournament.
+              </p>
+              <Button asChild variant="outline">
+                <Link to="/tournaments">Return to workspace</Link>
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      </MainLayout>
+    );
+  }
+
+  if (primaryTournament) {
+    return (
+      <MainLayout>
+        <div className="mx-auto max-w-2xl">
+          <Card>
+            <CardHeader>
+              <CardTitle>Finish your primary tournament first</CardTitle>
+              <CardDescription>
+                Keep one active workspace at a time. Complete this event to move it to the archive,
+                then set up the next one.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button asChild>
+                <Link to={`/tournaments/${primaryTournament.id}`}>
+                  Continue {primaryTournament.name}
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      </MainLayout>
+    );
+  }
 
   return (
     <MainLayout>

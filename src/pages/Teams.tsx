@@ -23,22 +23,33 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { UsersRound, Plus, Search, Users } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useCreateTeam, useTeams } from "@/hooks/useTeams";
 import { useTournaments } from "@/hooks/useTournaments";
 import { useParticipants } from "@/hooks/useParticipants";
 
 export default function Teams() {
+  const [searchParams] = useSearchParams();
+  const scopedTournamentId = searchParams.get("tournamentId");
   const [search, setSearch] = useState("");
   const [createOpen, setCreateOpen] = useState(false);
   const [teamName, setTeamName] = useState("");
   const [tournamentId, setTournamentId] = useState("");
   const [captainId, setCaptainId] = useState("");
 
-  const { data: teams = [], isLoading } = useTeams();
+  const { data: teams = [], isLoading } = useTeams(scopedTournamentId ?? undefined);
   const { data: tournaments = [] } = useTournaments();
   const { data: participants = [] } = useParticipants();
   const createTeam = useCreateTeam();
+  const teamTournaments = tournaments.filter(
+    (tournament) =>
+      tournament.type === "teams" &&
+      !["completed", "cancelled"].includes(tournament.status)
+  );
+  const selectedTournamentId = scopedTournamentId || tournamentId;
+  const selectedTournament = tournaments.find(
+    (tournament) => tournament.id === scopedTournamentId
+  );
 
   const filteredTeams = teams.filter(
     (team) =>
@@ -47,10 +58,10 @@ export default function Teams() {
   );
 
   const handleCreateTeam = async () => {
-    if (!teamName.trim() || !tournamentId || !captainId) return;
+    if (!teamName.trim() || !selectedTournamentId || !captainId) return;
     await createTeam.mutateAsync({
       name: teamName.trim(),
-      tournament_id: tournamentId,
+      tournament_id: selectedTournamentId,
       captain_id: captainId,
     });
     setTeamName("");
@@ -67,7 +78,9 @@ export default function Teams() {
           <div>
             <h1 className="text-3xl font-bold tracking-tight">Teams</h1>
             <p className="text-muted-foreground">
-              Manage team compositions for team tournaments
+              {selectedTournament
+                ? `Manage teams for ${selectedTournament.name}`
+                : "Manage team compositions for team tournaments"}
             </p>
           </div>
           <Dialog open={createOpen} onOpenChange={setCreateOpen}>
@@ -96,12 +109,16 @@ export default function Teams() {
                 </div>
                 <div className="space-y-2">
                   <Label>Tournament</Label>
-                  <Select value={tournamentId} onValueChange={setTournamentId}>
+                  <Select
+                    value={selectedTournamentId}
+                    onValueChange={setTournamentId}
+                    disabled={Boolean(scopedTournamentId)}
+                  >
                     <SelectTrigger>
                       <SelectValue placeholder="Select tournament" />
                     </SelectTrigger>
                     <SelectContent>
-                      {tournaments.map((t) => (
+                      {teamTournaments.map((t) => (
                         <SelectItem key={t.id} value={t.id}>
                           {t.name} ({t.type})
                         </SelectItem>
@@ -132,7 +149,7 @@ export default function Teams() {
                 <Button
                   onClick={handleCreateTeam}
                   disabled={
-                    !teamName.trim() || !tournamentId || !captainId || createTeam.isPending
+                    !teamName.trim() || !selectedTournamentId || !captainId || createTeam.isPending
                   }
                 >
                   {createTeam.isPending ? "Creating..." : "Create Team"}

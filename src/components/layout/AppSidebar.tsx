@@ -1,10 +1,6 @@
 import { useLocation } from "react-router-dom";
 import {
-  LayoutDashboard,
   Trophy,
-  Users,
-  UsersRound,
-  BarChart3,
   Settings,
   Medal,
 } from "lucide-react";
@@ -24,15 +20,13 @@ import {
 } from "@/components/ui/sidebar";
 import { useAuth } from "@/contexts/AuthContext";
 
-// Navigation items with role restrictions
-const navItems = [
-  { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard, roles: ['organizer'] },
-  { title: "Tournaments", url: "/tournaments", icon: Trophy, roles: ['organizer'] },
-  { title: "Participants", url: "/participants", icon: Users, roles: ['organizer'] },
-  { title: "Teams", url: "/teams", icon: UsersRound, roles: ['organizer'] },
-  { title: "Leaderboards", url: "/leaderboards", icon: Medal, roles: ['organizer', 'participant'] },
-  { title: "Reports", url: "/reports", icon: BarChart3, roles: ['organizer'] },
-];
+const navItems = {
+  organizer: [{ title: "Tournament workspace", url: "/tournaments", icon: Trophy }],
+  participant: [
+    { title: "My tournament", url: "/participant", icon: Trophy },
+    { title: "Standings", url: "/leaderboards", icon: Medal },
+  ],
+};
 
 const settingsNavItems = [
   { title: "Settings", url: "/settings", icon: Settings, roles: ['organizer', 'participant'] },
@@ -47,9 +41,7 @@ export function AppSidebar() {
   const isActive = (path: string) => location.pathname.startsWith(path);
 
   // Filter nav items based on user role
-  const filteredNavItems = navItems.filter(item => 
-    !userRole || item.roles.includes(userRole)
-  );
+  const filteredNavItems = userRole ? navItems[userRole] : [];
   
   const filteredSettingsItems = settingsNavItems.filter(item =>
     !userRole || item.roles.includes(userRole)

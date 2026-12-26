@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { MainLayout } from "@/components/layout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -9,14 +9,14 @@ import {
   Trophy,
   Users,
   Calendar,
-  Settings,
   Play,
   ArrowLeft,
   MoreVertical,
   UserPlus,
+  ArrowRight,
   Trash2,
 } from "lucide-react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -40,8 +40,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 import {
-  useDeleteTournament,
   useTournamentWithParticipants,
   useUpdateTournament,
 } from "@/hooks/useTournaments";
@@ -49,24 +49,45 @@ import {
   useParticipants,
   useRegisterParticipant,
   useUnregisterParticipant,
+  useUpdateRegistrationStatus,
 } from "@/hooks/useParticipants";
 import { exportTournamentResults } from "@/lib/csvExport";
 import { useToast } from "@/hooks/use-toast";
+import { Progress } from "@/components/ui/progress";
+import { getNextTournamentAction, getTournamentStages } from "@/lib/tournamentJourney";
 
 export default function TournamentDetails() {
   const { id } = useParams();
-  const navigate = useNavigate();
+  const location = useLocation();
   const { toast } = useToast();
 
   const { data: tournament, isLoading } = useTournamentWithParticipants(id);
   const { data: allParticipants = [] } = useParticipants();
   const updateTournament = useUpdateTournament();
-  const deleteTournament = useDeleteTournament();
   const registerParticipant = useRegisterParticipant();
   const unregisterParticipant = useUnregisterParticipant();
+  const updateRegistrationStatus = useUpdateRegistrationStatus();
 
   const [registerOpen, setRegisterOpen] = useState(false);
   const [selectedParticipantId, setSelectedParticipantId] = useState("");
+  const [activeTab, setActiveTab] = useState("participants");
+  const [setupOpen, setSetupOpen] = useState(false);
+  const [setupValues, setSetupValues] = useState({
+    name: "",
+    type: "singles" as "singles" | "doubles" | "teams",
+    pointsPerSet: "11",
+    numberOfSets: "3",
+    maxParticipants: "16",
+    startDate: "",
+    endDate: "",
+  });
+
+  useEffect(() => {
+    const requestedTab = location.hash.slice(1);
+    if (["setup", "participants", "teams", "fixtures", "matches", "results"].includes(requestedTab)) {
+      setActiveTab(requestedTab);
+    }
+  }, [location.hash]);
 
   const availableParticipants = useMemo(() => {
     const registeredIds = new Set((tournament?.participants || []).map((p) => p.id));
@@ -120,6 +141,19 @@ export default function TournamentDetails() {
     return Array.from(statsMap.values()).sort((a, b) => b.wins - a.wins || a.losses - b.losses);
   }, [tournament]);
 
+  const stages = tournament
+    ? getTournamentStages({
+        tournament,
+        participants: tournament.participants.filter((participant) => participant.registrationStatus !== "withdrawn").length,
+        teams: tournament.teams.length,
+        matches: tournament.matches,
+      })
+    : [];
+  const nextAction =
+    tournament && id
+      ? getNextTournamentAction(id, stages, tournament.matches)
+      : null;
+
   const handleRegister = async () => {
     if (!id || !selectedParticipantId) return;
     await registerParticipant.mutateAsync({
@@ -137,17 +171,47 @@ export default function TournamentDetails() {
         ? "active"
         : tournament.status === "active"
           ? "completed"
-          : "active";
+          : tournament.status === "cancelled"
+            ? "active"
+            : null;
+    if (!nextStatus) return;
     await updateTournament.mutateAsync({
       id: tournament.id,
       updates: { status: nextStatus },
     });
   };
 
-  const handleDelete = async () => {
+  const openSetupEditor = () => {
     if (!tournament) return;
-    await deleteTournament.mutateAsync(tournament.id);
-    navigate("/tournaments");
+    setSetupValues({
+      name: tournament.name,
+      type: tournament.type,
+      pointsPerSet: String(tournament.points_per_set),
+      numberOfSets: String(tournament.number_of_sets),
+      maxParticipants: String(tournament.max_participants),
+      startDate: tournament.start_date.slice(0, 10),
+      endDate: tournament.end_date.slice(0, 10),
+    });
+    setSetupOpen(true);
+  };
+
+  const saveSetup = () => {
+    if (!tournament) return;
+    updateTournament.mutate(
+      {
+        id: tournament.id,
+        updates: {
+          name: setupValues.name.trim(),
+          type: setupValues.type,
+          points_per_set: Number(setupValues.pointsPerSet) as 11 | 21,
+          number_of_sets: Number(setupValues.numberOfSets) as 3 | 5 | 7,
+          max_participants: Number(setupValues.maxParticipants),
+          start_date: setupValues.startDate,
+          end_date: setupValues.endDate,
+        },
+      },
+      { onSuccess: () => setSetupOpen(false) }
+    );
   };
 
   const handleExport = () => {
@@ -229,12 +293,6 @@ export default function TournamentDetails() {
             </div>
           </div>
           <div className="flex gap-2">
-            <Button variant="outline" asChild>
-              <Link to={`/tournaments/${id}/fixtures`}>
-                <Settings className="mr-2 h-4 w-4" />
-                Manage Fixtures
-              </Link>
-            </Button>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon">
@@ -242,21 +300,79 @@ export default function TournamentDetails() {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={handleStatusToggle}>
-                  {tournament.status === "draft"
-                    ? "Activate Tournament"
-                    : tournament.status === "active"
-                      ? "Mark Completed"
-                      : "Reopen Tournament"}
-                </DropdownMenuItem>
+                {tournament.status !== "completed" && (
+                  <DropdownMenuItem onClick={handleStatusToggle}>
+                    {tournament.status === "draft"
+                      ? "Open registration"
+                      : tournament.status === "active"
+                        ? "Complete and archive"
+                        : "Reopen Tournament"}
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuItem onClick={handleExport}>Export Results</DropdownMenuItem>
-                <DropdownMenuItem className="text-destructive" onClick={handleDelete}>
-                  Delete Tournament
-                </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
         </div>
+
+        {nextAction && (
+          <section aria-label="Tournament progress" className="space-y-4 rounded-lg border p-4 sm:p-5">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+              <div>
+                <p className="text-sm font-semibold">Organizer guide</p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {stages.filter((stage) => stage.complete).length} of {stages.length} stages complete
+                </p>
+              </div>
+              <div className="w-full sm:max-w-xs">
+                <Progress
+                  value={
+                    stages.length
+                      ? (stages.filter((stage) => stage.complete).length / stages.length) * 100
+                      : 0
+                  }
+                  aria-label="Tournament workflow progress"
+                  className="h-2"
+                />
+              </div>
+            </div>
+            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {stages.map((stage, index) => (
+                <div
+                  key={stage.id}
+                  className="flex items-start gap-3 rounded-md bg-muted/40 p-3"
+                  aria-current={stages.find((item) => !item.complete)?.id === stage.id ? "step" : undefined}
+                >
+                  <span
+                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs ${
+                      stage.complete
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-background text-muted-foreground"
+                    }`}
+                  >
+                    {stage.complete ? "✓" : index + 1}
+                  </span>
+                  <div>
+                    <p className="text-sm font-medium">{stage.title}</p>
+                    <p className="text-xs text-muted-foreground">{stage.description}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="flex flex-col gap-3 rounded-md border bg-background p-3 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-primary">Next action</p>
+                <p className="mt-1 text-sm font-medium">{nextAction.title}</p>
+                <p className="text-xs text-muted-foreground">{nextAction.description}</p>
+              </div>
+              <Button asChild size="sm">
+                <Link to={nextAction.href}>
+                  Continue <ArrowRight className="ml-2 h-4 w-4" />
+                </Link>
+              </Button>
+            </div>
+          </section>
+        )}
 
         {/* Quick Stats */}
         <div className="grid gap-4 md:grid-cols-4">
@@ -314,27 +430,216 @@ export default function TournamentDetails() {
         </div>
 
         {/* Tabs */}
-        <Tabs defaultValue="participants" className="space-y-4">
-          <TabsList>
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
+          <TabsList className="h-auto w-full justify-start overflow-x-auto">
+            <TabsTrigger value="setup">Setup</TabsTrigger>
             <TabsTrigger value="participants">Participants</TabsTrigger>
-            <TabsTrigger value="matches">Matches</TabsTrigger>
-            <TabsTrigger value="standings">Standings</TabsTrigger>
+            <TabsTrigger value="teams">Teams</TabsTrigger>
+            <TabsTrigger value="fixtures">Fixtures</TabsTrigger>
+            <TabsTrigger value="matches">Live & results</TabsTrigger>
+            <TabsTrigger value="results">Leaderboard</TabsTrigger>
           </TabsList>
 
-          <TabsContent value="participants" className="space-y-4">
+          <TabsContent id="setup" value="setup" className="space-y-4">
+            <Card>
+              <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <CardTitle>Tournament setup</CardTitle>
+                  <CardDescription className="mt-1">
+                    Core format and match rules for this event.
+                  </CardDescription>
+                </div>
+                {tournament.status === "draft" && (
+                  <Dialog open={setupOpen} onOpenChange={setSetupOpen}>
+                    <DialogTrigger asChild>
+                      <Button variant="outline" onClick={openSetupEditor}>
+                        Edit settings
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="max-h-[90vh] overflow-y-auto">
+                      <DialogHeader>
+                        <DialogTitle>Configure tournament</DialogTitle>
+                        <DialogDescription>
+                          Confirm the event format, dates, capacity and match rules before opening registration.
+                        </DialogDescription>
+                      </DialogHeader>
+                      <div className="grid gap-4 py-2 sm:grid-cols-2">
+                        <div className="space-y-2 sm:col-span-2">
+                          <Label htmlFor="setup-name">Tournament name</Label>
+                          <Input
+                            id="setup-name"
+                            value={setupValues.name}
+                            onChange={(event) =>
+                              setSetupValues((current) => ({ ...current, name: event.target.value }))
+                            }
+                            minLength={3}
+                            maxLength={100}
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label>Format</Label>
+                          <Select
+                            value={setupValues.type}
+                            onValueChange={(value) =>
+                              setSetupValues((current) => ({
+                                ...current,
+                                type: value as typeof current.type,
+                              }))
+                            }
+                            disabled={tournament.participants.length > 0 || tournament.matches.length > 0}
+                          >
+                            <SelectTrigger><SelectValue /></SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="singles">Singles</SelectItem>
+                              <SelectItem value="doubles">Doubles</SelectItem>
+                              <SelectItem value="teams">Teams</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div className="space-y-2">
+                          <Label>Points per set</Label>
+                          <Select
+                            value={setupValues.pointsPerSet}
+                            onValueChange={(value) =>
+                              setSetupValues((current) => ({ ...current, pointsPerSet: value }))
+                            }
+                          >
+                            <SelectTrigger><SelectValue /></SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="11">11 points</SelectItem>
+                              <SelectItem value="21">21 points</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div className="space-y-2">
+                          <Label>Sets per match</Label>
+                          <Select
+                            value={setupValues.numberOfSets}
+                            onValueChange={(value) =>
+                              setSetupValues((current) => ({ ...current, numberOfSets: value }))
+                            }
+                          >
+                            <SelectTrigger><SelectValue /></SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="3">Best of 3</SelectItem>
+                              <SelectItem value="5">Best of 5</SelectItem>
+                              <SelectItem value="7">Best of 7</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="setup-capacity">Registration capacity</Label>
+                          <Input
+                            id="setup-capacity"
+                            type="number"
+                            min={Math.max(2, tournament.current_participants)}
+                            max={256}
+                            value={setupValues.maxParticipants}
+                            onChange={(event) =>
+                              setSetupValues((current) => ({
+                                ...current,
+                                maxParticipants: event.target.value,
+                              }))
+                            }
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="setup-start-date">Start date</Label>
+                          <Input
+                            id="setup-start-date"
+                            type="date"
+                            value={setupValues.startDate}
+                            onChange={(event) =>
+                              setSetupValues((current) => ({ ...current, startDate: event.target.value }))
+                            }
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="setup-end-date">End date</Label>
+                          <Input
+                            id="setup-end-date"
+                            type="date"
+                            min={setupValues.startDate}
+                            value={setupValues.endDate}
+                            onChange={(event) =>
+                              setSetupValues((current) => ({ ...current, endDate: event.target.value }))
+                            }
+                          />
+                        </div>
+                      </div>
+                      <DialogFooter>
+                        <Button variant="outline" onClick={() => setSetupOpen(false)}>
+                          Cancel
+                        </Button>
+                        <Button
+                          onClick={saveSetup}
+                          disabled={
+                            setupValues.name.trim().length < 3 ||
+                            !setupValues.startDate ||
+                            !setupValues.endDate ||
+                            setupValues.endDate < setupValues.startDate ||
+                            Number(setupValues.maxParticipants) < tournament.current_participants ||
+                            Number(setupValues.maxParticipants) > 256 ||
+                            updateTournament.isPending
+                          }
+                        >
+                          Save settings
+                        </Button>
+                      </DialogFooter>
+                    </DialogContent>
+                  </Dialog>
+                )}
+              </CardHeader>
+              <CardContent className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <div>
+                  <p className="text-xs text-muted-foreground">Format</p>
+                  <p className="mt-1 font-medium capitalize">{tournament.type}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">Dates</p>
+                  <p className="mt-1 font-medium">
+                    {new Date(tournament.start_date).toLocaleDateString()} –{" "}
+                    {new Date(tournament.end_date).toLocaleDateString()}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">Match rules</p>
+                  <p className="mt-1 font-medium">
+                    Best of {tournament.number_of_sets}, {tournament.points_per_set} points per set
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">Registration capacity</p>
+                  <p className="mt-1 font-medium">
+                    {tournament.current_participants} / {tournament.max_participants} participants
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">Registration</p>
+                  <p className="mt-1 font-medium capitalize">{tournament.status}</p>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent id="participants" value="participants" className="space-y-4">
             <Card>
               <CardHeader className="flex flex-row items-center justify-between">
                 <div>
                   <CardTitle>Tournament Participants</CardTitle>
                   <CardDescription>Players registered for this tournament</CardDescription>
                 </div>
-                <Dialog open={registerOpen} onOpenChange={setRegisterOpen}>
-                  <DialogTrigger asChild>
-                    <Button size="sm">
-                      <UserPlus className="mr-2 h-4 w-4" />
-                      Register Player
-                    </Button>
-                  </DialogTrigger>
+                <div className="flex flex-wrap gap-2">
+                  <Button asChild size="sm" variant="outline">
+                    <Link to="/participants">Participant directory</Link>
+                  </Button>
+                  <Dialog open={registerOpen} onOpenChange={setRegisterOpen}>
+                    <DialogTrigger asChild>
+                      <Button size="sm">
+                        <UserPlus className="mr-2 h-4 w-4" />
+                        Register Player
+                      </Button>
+                    </DialogTrigger>
                   <DialogContent>
                     <DialogHeader>
                       <DialogTitle>Register Participant</DialogTitle>
@@ -372,7 +677,8 @@ export default function TournamentDetails() {
                       </Button>
                     </DialogFooter>
                   </DialogContent>
-                </Dialog>
+                  </Dialog>
+                </div>
               </CardHeader>
               <CardContent>
                 {standings.length === 0 ? (
@@ -403,10 +709,78 @@ export default function TournamentDetails() {
                           </div>
                         </div>
                         <div className="flex items-center gap-2">
-                          <Badge variant="default">{participant.status}</Badge>
+                          <Badge variant={participant.status === "withdrawn" ? "secondary" : "default"}>
+                            {participant.status}
+                          </Badge>
+                          {participant.status === "registered" && (
+                            <>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                disabled={updateRegistrationStatus.isPending}
+                                onClick={() =>
+                                  updateRegistrationStatus.mutate({
+                                    tournamentId: tournament.id,
+                                    participantId: participant.id,
+                                    status: "confirmed",
+                                  })
+                                }
+                              >
+                                Confirm
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                disabled={updateRegistrationStatus.isPending}
+                                onClick={() =>
+                                  updateRegistrationStatus.mutate({
+                                    tournamentId: tournament.id,
+                                    participantId: participant.id,
+                                    status: "withdrawn",
+                                  })
+                                }
+                              >
+                                Reject
+                              </Button>
+                            </>
+                          )}
+                          {participant.status === "confirmed" && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              disabled={updateRegistrationStatus.isPending}
+                              onClick={() =>
+                                updateRegistrationStatus.mutate({
+                                  tournamentId: tournament.id,
+                                  participantId: participant.id,
+                                  status: "withdrawn",
+                                })
+                              }
+                            >
+                              Withdraw
+                            </Button>
+                          )}
+                          {participant.status === "withdrawn" && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              disabled={updateRegistrationStatus.isPending}
+                              onClick={() =>
+                                updateRegistrationStatus.mutate({
+                                  tournamentId: tournament.id,
+                                  participantId: participant.id,
+                                  status: "registered",
+                                })
+                              }
+                            >
+                              Reinstate
+                            </Button>
+                          )}
                           <Button
                             variant="ghost"
                             size="icon"
+                            aria-label={`Remove ${participant.name} from tournament`}
+                            title="Remove participant"
                             onClick={() =>
                               unregisterParticipant.mutate({
                                 tournamentId: tournament.id,
@@ -425,7 +799,75 @@ export default function TournamentDetails() {
             </Card>
           </TabsContent>
 
-          <TabsContent value="matches" className="space-y-4">
+          <TabsContent id="teams" value="teams" className="space-y-4">
+            <Card>
+              <CardHeader>
+                <CardTitle>Teams</CardTitle>
+                <CardDescription>
+                  {tournament.type === "teams"
+                    ? "Organize team entries and review team assignments."
+                    : "Team setup is available when the tournament format uses teams."}
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                {tournament.teams.length === 0 ? (
+                  <div className="rounded-md bg-muted/40 p-5">
+                    <p className="text-sm text-muted-foreground">
+                      {tournament.type === "teams"
+                        ? "No teams have been created yet. Confirm participants first, then organize them into teams."
+                        : "This tournament format does not require team assignments."}
+                    </p>
+                    {tournament.type === "teams" && (
+                      <Button asChild size="sm" className="mt-4" variant="outline">
+                        <Link to={`/teams?tournamentId=${tournament.id}`}>
+                          Manage teams <ArrowRight className="ml-2 h-4 w-4" />
+                        </Link>
+                      </Button>
+                    )}
+                  </div>
+                ) : (
+                  <div className="divide-y rounded-md border">
+                    {tournament.teams.map((team) => (
+                      <Link
+                        key={team.id}
+                        to={`/teams/${team.id}`}
+                        className="flex items-center justify-between p-3 transition-colors hover:bg-muted/40"
+                      >
+                        <span className="font-medium">{team.name}</span>
+                        <ArrowRight className="h-4 w-4 text-muted-foreground" />
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent id="fixtures" value="fixtures" className="space-y-4">
+            <Card>
+              <CardHeader>
+                <CardTitle>Fixtures and scheduling</CardTitle>
+                <CardDescription>
+                  Generate fixtures, assign match times and courts, then review the schedule before play begins.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-sm text-muted-foreground">
+                  {tournament.matches.length
+                    ? `${tournament.matches.length} matches are in the schedule.`
+                    : "Fixtures have not been generated yet."}
+                </p>
+                <Button asChild>
+                  <Link to={`/tournaments/${id}/fixtures`}>
+                    {tournament.matches.length ? "Review schedule" : "Build schedule"}
+                    <ArrowRight className="ml-2 h-4 w-4" />
+                  </Link>
+                </Button>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent id="matches" value="matches" className="space-y-4">
             <Card>
               <CardHeader>
                 <CardTitle>Match Schedule</CardTitle>
@@ -487,7 +929,7 @@ export default function TournamentDetails() {
             </Card>
           </TabsContent>
 
-          <TabsContent value="standings" className="space-y-4">
+          <TabsContent id="results" value="results" className="space-y-4">
             <Card>
               <CardHeader>
                 <CardTitle>Current Standings</CardTitle>

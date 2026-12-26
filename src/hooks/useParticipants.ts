@@ -7,6 +7,7 @@ import {
   DbTournament,
   ParticipantInsert,
   ParticipantUpdate,
+  RegistrationStatus,
 } from '@/types/database';
 import { useToast } from '@/hooks/use-toast';
 import { handleError } from '@/lib/errorSanitizer';
@@ -28,6 +29,13 @@ export function useParticipants() {
   return useQuery({
     queryKey: ['participants'],
     queryFn: () => apiFetch<DbParticipant[]>('/api/participants'),
+  });
+}
+
+export function useMyParticipant() {
+  return useQuery({
+    queryKey: ['participants', 'me'],
+    queryFn: () => apiFetch<DbParticipant | null>('/api/participants/me'),
   });
 }
 
@@ -256,6 +264,45 @@ export function useUnregisterParticipant() {
       const safeMessage = handleError(error, 'useUnregisterParticipant');
       toast({
         title: 'Error removing participant',
+        description: safeMessage,
+        variant: 'destructive',
+      });
+    },
+  });
+}
+
+export function useUpdateRegistrationStatus() {
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+
+  return useMutation({
+    mutationFn: ({
+      tournamentId,
+      participantId,
+      status,
+    }: {
+      tournamentId: string;
+      participantId: string;
+      status: RegistrationStatus;
+    }) =>
+      apiFetch(`/api/tournaments/${tournamentId}/participants/${participantId}`, {
+        method: 'PATCH',
+        body: { status },
+      }),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['tournaments'] });
+      queryClient.invalidateQueries({
+        queryKey: ['tournaments', variables.tournamentId, 'with-participants'],
+      });
+      toast({
+        title: 'Registration updated',
+        description: `Participant status changed to ${variables.status}.`,
+      });
+    },
+    onError: (error: Error) => {
+      const safeMessage = handleError(error, 'useUpdateRegistrationStatus');
+      toast({
+        title: 'Unable to update registration',
         description: safeMessage,
         variant: 'destructive',
       });

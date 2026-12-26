@@ -40,11 +40,11 @@ const participantSchema = z.object({
     .toLowerCase(),
   phone: z.string()
     .max(20, "Phone number must be less than 20 characters")
-    .regex(/^[0-9\s\-\(\)\+]*$/, "Phone number contains invalid characters")
+    .regex(/^[0-9\s()+-]*$/, "Phone number contains invalid characters")
     .optional()
     .or(z.literal("")),
   skillLevel: z.enum(["beginner", "intermediate", "advanced", "professional"], {
-    required_error: "Please select a skill level",
+    error: "Please select a skill level",
   }),
   preferredCategories: z.array(z.enum(["singles", "doubles", "teams"]))
     .min(1, "Please select at least one category"),
