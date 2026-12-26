@@ -1,6 +1,54 @@
 import { Prisma } from '@prisma/client';
+import { z } from 'zod';
 import { prisma } from '../config/database.js';
 import { AppError } from '../middleware/errorHandler.js';
+
+const recordPointResultSchema = z.object({
+  match_status: z.enum(['in_progress', 'completed']),
+  set_completed: z.boolean(),
+  match_completed: z.boolean(),
+  current_set_id: z.string(),
+  new_set_id: z.string().nullable(),
+  tournament_id: z.string(),
+});
+
+const undoPointResultSchema = z.object({
+  success: z.boolean(),
+  restored_set_id: z.string().nullable(),
+  previous_set_restored: z.boolean(),
+  tournament_id: z.string(),
+});
+
+async function lockMatch(tx: Prisma.TransactionClient, matchId: string): Promise<void> {
+  await tx.$queryRaw`SELECT "id" FROM "matches" WHERE "id" = ${matchId}::uuid FOR UPDATE`;
+}
+
+async function findCommandResult<T>(
+  tx: Prisma.TransactionClient,
+  matchId: string,
+  idempotencyKey: string,
+  commandType: string,
+  schema: z.ZodType<T>
+): Promise<T | null> {
+  const command = await tx.matchCommand.findUnique({
+    where: {
+      match_id_idempotency_key: {
+        match_id: matchId,
+        idempotency_key: idempotencyKey,
+      },
+    },
+  });
+  if (!command) return null;
+  if (command.command_type !== commandType) {
+    throw new AppError('Idempotency key was already used for a different action', 409, 'IDEMPOTENCY_KEY_REUSED');
+  }
+
+  const parsed = schema.safeParse(command.result);
+  if (!parsed.success) {
+    throw new Error('Stored match command result is invalid');
+  }
+  return parsed.data;
+}
 
 async function verifyMatchOrganizer(
   tx: Prisma.TransactionClient,
@@ -83,6 +131,7 @@ async function applyMatchCompletionStats(
 
 export async function startMatch(matchId: string, userId: string) {
   return prisma.$transaction(async (tx) => {
+    await lockMatch(tx, matchId);
     const existing = await verifyMatchOrganizer(tx, matchId, userId);
 
     if (existing.status !== 'scheduled') {
@@ -127,6 +176,7 @@ export async function startMatch(matchId: string, userId: string) {
 
 export async function toggleMatchPause(matchId: string, userId: string) {
   return prisma.$transaction(async (tx) => {
+    await lockMatch(tx, matchId);
     const match = await verifyMatchOrganizer(tx, matchId, userId);
 
     if (match.status === 'in_progress') {
@@ -155,11 +205,22 @@ export async function recordPoint(
   matchId: string,
   userId: string,
   scorer: 'player1' | 'player2',
+  idempotencyKey: string,
   pointsToWinOverride?: number,
   setsToWinOverride?: number
 ) {
   return prisma.$transaction(async (tx) => {
+    await lockMatch(tx, matchId);
     const match = await verifyMatchOrganizer(tx, matchId, userId);
+
+    const previousResult = await findCommandResult(
+      tx,
+      matchId,
+      idempotencyKey,
+      'record_point',
+      recordPointResultSchema
+    );
+    if (previousResult) return previousResult;
 
     if (match.status !== 'in_progress') {
       throw new AppError('Match is not currently in progress', 400, 'MATCH_NOT_IN_PROGRESS');
@@ -288,7 +349,7 @@ export async function recordPoint(
       }
     }
 
-    return {
+    const result = {
       match_status: matchStatus,
       set_completed: setCompleted,
       match_completed: matchCompleted,
@@ -296,12 +357,33 @@ export async function recordPoint(
       new_set_id: newSetId,
       tournament_id: match.tournament_id,
     };
+
+    await tx.matchCommand.create({
+      data: {
+        match_id: matchId,
+        idempotency_key: idempotencyKey,
+        command_type: 'record_point',
+        result,
+      },
+    });
+
+    return result;
   });
 }
 
-export async function undoLastPoint(matchId: string, userId: string) {
+export async function undoLastPoint(matchId: string, userId: string, idempotencyKey: string) {
   return prisma.$transaction(async (tx) => {
+    await lockMatch(tx, matchId);
     const match = await verifyMatchOrganizer(tx, matchId, userId);
+
+    const previousResult = await findCommandResult(
+      tx,
+      matchId,
+      idempotencyKey,
+      'undo_point',
+      undoPointResultSchema
+    );
+    if (previousResult) return previousResult;
 
     const currentSet = await tx.matchSet.findFirst({
       where: { match_id: matchId, winner_id: null },
@@ -314,12 +396,21 @@ export async function undoLastPoint(matchId: string, userId: string) {
     });
 
     if (!lastPoint) {
-      return {
+      const result = {
         success: false,
         restored_set_id: null,
         previous_set_restored: false,
         tournament_id: match.tournament_id,
       };
+      await tx.matchCommand.create({
+        data: {
+          match_id: matchId,
+          idempotency_key: idempotencyKey,
+          command_type: 'undo_point',
+          result,
+        },
+      });
+      return result;
     }
 
     let restoredSetId: string | null = null;
@@ -391,12 +482,23 @@ export async function undoLastPoint(matchId: string, userId: string) {
 
     await tx.matchPoint.delete({ where: { id: lastPoint.id } });
 
-    return {
+    const result = {
       success: true,
       restored_set_id: restoredSetId,
       previous_set_restored: previousSetRestored,
       tournament_id: match.tournament_id,
     };
+
+    await tx.matchCommand.create({
+      data: {
+        match_id: matchId,
+        idempotency_key: idempotencyKey,
+        command_type: 'undo_point',
+        result,
+      },
+    });
+
+    return result;
   });
 }
 
@@ -406,6 +508,7 @@ export async function endMatchEarly(
   explicitWinnerId?: string
 ) {
   return prisma.$transaction(async (tx) => {
+    await lockMatch(tx, matchId);
     const match = await verifyMatchOrganizer(tx, matchId, userId);
 
     if (match.status === 'completed') {

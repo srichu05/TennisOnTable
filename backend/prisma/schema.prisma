@@ -149,6 +149,7 @@ model Tournament {
   start_date           DateTime         @db.Date
   end_date             DateTime         @db.Date
   organizer_id         String
+  creation_key         String?          @db.Uuid
   created_at           DateTime         @default(now()) @db.Timestamptz(6)
   updated_at           DateTime         @updatedAt @db.Timestamptz(6)
 
@@ -161,7 +162,15 @@ model Tournament {
   @@index([organizer_id], map: "idx_tournaments_organizer")
   @@index([status], map: "idx_tournaments_status")
   @@index([start_date, end_date], map: "idx_tournaments_dates")
+  @@unique([organizer_id, creation_key], map: "idx_tournaments_organizer_creation_key")
   @@map("tournaments")
+}
+
+model TournamentCounter {
+  year        Int @id
+  last_number Int @default(0)
+
+  @@map("tournament_counters")
 }
 
 model TournamentParticipant {
@@ -245,6 +254,7 @@ model Match {
   team2      Team?        @relation("MatchTeam2", fields: [team2_id], references: [id], onDelete: SetNull)
   sets       MatchSet[]
   points     MatchPoint[]
+  commands          MatchCommand[]
   activities Activity[]
 
   @@index([tournament_id], map: "idx_matches_tournament")
@@ -252,6 +262,21 @@ model Match {
   @@index([scheduled_time], map: "idx_matches_scheduled")
   @@index([status, tournament_id], map: "idx_matches_status_tournament")
   @@map("matches")
+}
+
+model MatchCommand {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  match_id        String   @db.Uuid
+  idempotency_key String   @db.Uuid
+  command_type    String
+  result          Json
+  created_at      DateTime @default(now()) @db.Timestamptz(6)
+
+  match Match @relation(fields: [match_id], references: [id], onDelete: Cascade)
+
+  @@unique([match_id, idempotency_key], map: "idx_match_commands_match_idempotency")
+  @@index([match_id], map: "idx_match_commands_match")
+  @@map("match_commands")
 }
 
 model MatchSet {

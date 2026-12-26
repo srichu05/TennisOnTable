@@ -4,14 +4,17 @@ import {
   attachUserContext,
   requireAuth,
   requireOrganizer,
+  requireParticipant,
 } from '../middleware/auth.js';
 import { AppError, asyncHandler } from '../middleware/errorHandler.js';
 import { prisma } from '../config/database.js';
 import {
   createTournamentWithActivity,
   generateTournamentFixtures,
+  registerCurrentUserInTournament,
   registerParticipantInTournament,
   serializeTournament,
+  updateTournamentRegistrationStatus,
   unregisterParticipantFromTournament,
   verifyTournamentOwnership,
 } from '../services/tournamentService.js';
@@ -19,7 +22,9 @@ import { broadcastTournamentUpdate } from '../services/realtimeService.js';
 import {
   createTournamentSchema,
   registerParticipantSchema,
+  selfRegisterParticipantSchema,
   updateTournamentSchema,
+  updateRegistrationStatusSchema,
   uuidSchema,
 } from '../utils/validation.js';
 
@@ -30,8 +35,12 @@ router.use(requireAuth, attachUserContext);
 // GET /api/tournaments - List all tournaments
 router.get(
   '/',
-  asyncHandler(async (_req: AuthenticatedRequest, res: Response) => {
+  asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const tournaments = await prisma.tournament.findMany({
+      where:
+        req.userRole === 'organizer'
+          ? { organizer_id: req.userId! }
+          : { status: { in: ['active', 'completed'] } },
       orderBy: { created_at: 'desc' },
     });
     res.json(tournaments.map(serializeTournament));
@@ -141,6 +150,20 @@ router.post(
   })
 );
 
+// POST /api/tournaments/:id/register - Self-register the authenticated participant
+router.post(
+  '/:id/register',
+  requireParticipant,
+  asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+    const id = uuidSchema.parse(req.params.id);
+    const { name } = selfRegisterParticipantSchema.parse(req.body);
+    const registration = await registerCurrentUserInTournament(id, req.userId!, name);
+
+    broadcastTournamentUpdate(id, 'participant_registered', registration);
+    res.status(201).json(registration);
+  })
+);
+
 // PATCH /api/tournaments/:id - Update tournament (owner organizer only)
 router.patch(
   '/:id',
@@ -157,6 +180,16 @@ router.patch(
 
     if (nextEndDate < nextStartDate) {
       throw new AppError('End date must be on or after start date', 400, 'INVALID_DATES');
+    }
+    if (
+      parsed.max_participants !== undefined &&
+      parsed.max_participants < existing.current_participants
+    ) {
+      throw new AppError(
+        'Registration capacity cannot be lower than the current participant count',
+        400,
+        'CAPACITY_BELOW_REGISTRATIONS'
+      );
     }
 
     const updated = await prisma.tournament.update({
@@ -191,7 +224,14 @@ router.delete(
   requireOrganizer,
   asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const id = uuidSchema.parse(req.params.id);
-    await verifyTournamentOwnership(id, req.userId!);
+    const tournament = await verifyTournamentOwnership(id, req.userId!);
+    if (tournament.status === 'completed') {
+      throw new AppError(
+        'Completed tournaments are archived and cannot be deleted',
+        409,
+        'TOURNAMENT_ARCHIVED'
+      );
+    }
 
     await prisma.tournament.delete({ where: { id } });
     broadcastTournamentUpdate(id, 'tournament_deleted');
@@ -216,6 +256,26 @@ router.post(
 
     broadcastTournamentUpdate(id, 'participant_registered', registration);
     res.status(201).json(registration);
+  })
+);
+
+// PATCH /api/tournaments/:id/participants/:participantId - Confirm or withdraw a registration
+router.patch(
+  '/:id/participants/:participantId',
+  requireOrganizer,
+  asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+    const id = uuidSchema.parse(req.params.id);
+    const participantId = uuidSchema.parse(req.params.participantId);
+    const { status } = updateRegistrationStatusSchema.parse(req.body);
+
+    const registration = await updateTournamentRegistrationStatus(
+      id,
+      req.userId!,
+      participantId,
+      status
+    );
+    broadcastTournamentUpdate(id, 'registration_status_updated', registration);
+    res.json(registration);
   })
 );
 

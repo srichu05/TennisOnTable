@@ -20,6 +20,7 @@ import {
   createMatchSchema,
   recordPointSchema,
   updateMatchSchema,
+  undoPointSchema,
   uuidSchema,
 } from '../utils/validation.js';
 
@@ -230,6 +231,7 @@ router.post(
       id,
       req.userId!,
       parsed.scorer,
+      parsed.idempotency_key,
       parsed.pointsToWin,
       parsed.setsToWin
     );
@@ -244,7 +246,8 @@ router.post(
   requireOrganizer,
   asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const id = uuidSchema.parse(req.params.id);
-    const result = await undoLastPoint(id, req.userId!);
+    const parsed = undoPointSchema.parse(req.body);
+    const result = await undoLastPoint(id, req.userId!, parsed.idempotency_key);
     broadcastMatchUpdate(id, result.tournament_id, 'point_undone', result);
     res.json(result);
   })

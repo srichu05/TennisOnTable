@@ -19,6 +19,18 @@ const router = Router();
 
 router.use(requireAuth, attachUserContext);
 
+// GET /api/participants/me - Get only the authenticated participant's linked record
+router.get(
+  '/me',
+  asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+    const participant = await prisma.participant.findFirst({
+      where: { user_id: req.userId! },
+      orderBy: { created_at: 'asc' },
+    });
+    res.json(participant);
+  })
+);
+
 // GET /api/participants - Organizers see full participant records; participants see non-PII (and own PII)
 router.get(
   '/',

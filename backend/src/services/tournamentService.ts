@@ -1,38 +1,37 @@
-import { Prisma, Tournament } from '@prisma/client';
+import { Prisma, RegistrationStatus, Tournament } from '@prisma/client';
 import { prisma } from '../config/database.js';
 import { AppError } from '../middleware/errorHandler.js';
 
 export function serializeTournament(t: Tournament) {
+  const { creation_key: _creationKey, ...publicTournament } = t;
   return {
-    ...t,
+    ...publicTournament,
     start_date: t.start_date.toISOString().split('T')[0],
     end_date: t.end_date.toISOString().split('T')[0],
   };
 }
 
-/**
- * Generates the next YYYY-0001 sequence number matching the original Postgres trigger.
- */
 async function generateTournamentNumber(tx: Prisma.TransactionClient): Promise<string> {
-  const yearPrefix = new Date().getFullYear().toString();
-  const existing = await tx.tournament.findMany({
-    where: {
-      tournament_number: {
-        startsWith: `${yearPrefix}-`,
-      },
-    },
-    select: { tournament_number: true },
-  });
-
-  let maxSeq = 0;
-  for (const row of existing) {
-    const num = Number.parseInt(row.tournament_number.slice(5), 10);
-    if (!Number.isNaN(num) && num > maxSeq) {
-      maxSeq = num;
-    }
+  const year = new Date().getFullYear();
+  const rows = await tx.$queryRaw<Array<{ last_number: number }>>`
+    INSERT INTO "tournament_counters" ("year", "last_number")
+    VALUES (${year}, 1)
+    ON CONFLICT ("year")
+    DO UPDATE SET "last_number" = "tournament_counters"."last_number" + 1
+    RETURNING "last_number"
+  `;
+  const nextNumber = rows[0]?.last_number;
+  if (nextNumber === undefined) {
+    throw new Error('Unable to allocate tournament number');
   }
+  return `${year}-${String(nextNumber).padStart(4, '0')}`;
+}
 
-  return `${yearPrefix}-${String(maxSeq + 1).padStart(4, '0')}`;
+async function lockTournament(
+  tx: Prisma.TransactionClient,
+  tournamentId: string
+): Promise<void> {
+  await tx.$queryRaw`SELECT "id" FROM "tournaments" WHERE "id" = ${tournamentId}::uuid FOR UPDATE`;
 }
 
 export async function createTournamentWithActivity(
@@ -46,37 +45,56 @@ export async function createTournamentWithActivity(
     max_participants: number;
     start_date: string;
     end_date: string;
+    idempotency_key: string;
   }
 ) {
-  return prisma.$transaction(async (tx) => {
-    const tournamentNumber = await generateTournamentNumber(tx);
+  const idempotencyWhere = {
+    organizer_id_creation_key: {
+      organizer_id: organizerId,
+      creation_key: input.idempotency_key,
+    },
+  };
+  const existing = await prisma.tournament.findUnique({ where: idempotencyWhere });
+  if (existing) return serializeTournament(existing);
 
-    const created = await tx.tournament.create({
-      data: {
-        name: input.name,
-        tournament_number: tournamentNumber,
-        type: input.type,
-        status: input.status ?? 'draft',
-        points_per_set: input.points_per_set,
-        number_of_sets: input.number_of_sets,
-        max_participants: input.max_participants,
-        start_date: new Date(input.start_date),
-        end_date: new Date(input.end_date),
-        organizer_id: organizerId,
-      },
+  try {
+    return await prisma.$transaction(async (tx) => {
+      const tournamentNumber = await generateTournamentNumber(tx);
+
+      const created = await tx.tournament.create({
+        data: {
+          name: input.name,
+          tournament_number: tournamentNumber,
+          creation_key: input.idempotency_key,
+          type: input.type,
+          status: input.status ?? 'draft',
+          points_per_set: input.points_per_set,
+          number_of_sets: input.number_of_sets,
+          max_participants: input.max_participants,
+          start_date: new Date(input.start_date),
+          end_date: new Date(input.end_date),
+          organizer_id: organizerId,
+        },
+      });
+
+      await tx.activity.create({
+        data: {
+          type: 'tournament_created',
+          description: `Tournament "${created.name}" was created`,
+          tournament_id: created.id,
+          created_by: organizerId,
+        },
+      });
+
+      return serializeTournament(created);
     });
-
-    await tx.activity.create({
-      data: {
-        type: 'tournament_created',
-        description: `Tournament "${created.name}" was created`,
-        tournament_id: created.id,
-        created_by: organizerId,
-      },
-    });
-
-    return serializeTournament(created);
-  });
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+      const idempotentResult = await prisma.tournament.findUnique({ where: idempotencyWhere });
+      if (idempotentResult) return serializeTournament(idempotentResult);
+    }
+    throw error;
+  }
 }
 
 export async function verifyTournamentOwnership(
@@ -109,6 +127,7 @@ export async function registerParticipantInTournament(
   seedNumber?: number | null
 ) {
   return prisma.$transaction(async (tx) => {
+    await lockTournament(tx, tournamentId);
     const tournament = await tx.tournament.findUnique({
       where: { id: tournamentId },
     });
@@ -125,9 +144,15 @@ export async function registerParticipantInTournament(
       );
     }
 
-    if (tournament.current_participants >= tournament.max_participants) {
-      throw new AppError('Tournament has reached maximum participants', 400, 'CAPACITY_REACHED');
-    }
+    const existingRegistration = await tx.tournamentParticipant.findUnique({
+      where: {
+        tournament_id_participant_id: {
+          tournament_id: tournamentId,
+          participant_id: participantId,
+        },
+      },
+    });
+    if (existingRegistration) return existingRegistration;
 
     const participant = await tx.participant.findUnique({
       where: { id: participantId },
@@ -137,19 +162,23 @@ export async function registerParticipantInTournament(
       throw new AppError('Participant not found', 404, 'NOT_FOUND');
     }
 
+    const capacityUpdate = await tx.tournament.updateMany({
+      where: {
+        id: tournamentId,
+        current_participants: { lt: tournament.max_participants },
+      },
+      data: { current_participants: { increment: 1 } },
+    });
+    if (capacityUpdate.count !== 1) {
+      throw new AppError('Tournament has reached maximum participants', 400, 'CAPACITY_REACHED');
+    }
+
     const registration = await tx.tournamentParticipant.create({
       data: {
         tournament_id: tournamentId,
         participant_id: participantId,
         seed_number: seedNumber ?? null,
         status: 'registered',
-      },
-    });
-
-    await tx.tournament.update({
-      where: { id: tournamentId },
-      data: {
-        current_participants: { increment: 1 },
       },
     });
 
@@ -166,12 +195,176 @@ export async function registerParticipantInTournament(
   });
 }
 
+export async function registerCurrentUserInTournament(
+  tournamentId: string,
+  userId: string,
+  name: string
+) {
+  return prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${userId}))`;
+    await lockTournament(tx, tournamentId);
+    const tournament = await tx.tournament.findUnique({
+      where: { id: tournamentId },
+    });
+
+    if (!tournament) {
+      throw new AppError('Tournament not found', 404, 'NOT_FOUND');
+    }
+    if (tournament.status !== 'active') {
+      throw new AppError('Registration is not open for this tournament', 409, 'REGISTRATION_CLOSED');
+    }
+
+    const profile = await tx.profile.findUnique({ where: { user_id: userId } });
+    if (!profile?.email) {
+      throw new AppError(
+        'Add a verified email address to your account before registering',
+        400,
+        'PROFILE_EMAIL_REQUIRED'
+      );
+    }
+
+    let participant = await tx.participant.findFirst({
+      where: { user_id: userId },
+      orderBy: { created_at: 'asc' },
+    });
+    if (!participant) {
+      participant = await tx.participant.create({
+        data: {
+          user_id: userId,
+          name,
+          email: profile.email,
+          phone: profile.phone,
+          avatar_url: profile.avatar_url,
+          preferred_categories: [tournament.type],
+        },
+      });
+    }
+
+    const existingRegistration = await tx.tournamentParticipant.findUnique({
+      where: {
+        tournament_id_participant_id: {
+          tournament_id: tournamentId,
+          participant_id: participant.id,
+        },
+      },
+    });
+    if (existingRegistration) {
+      if (existingRegistration.status !== 'withdrawn') return existingRegistration;
+      const restoredCapacity = await tx.tournament.updateMany({
+        where: {
+          id: tournamentId,
+          current_participants: { lt: tournament.max_participants },
+        },
+        data: { current_participants: { increment: 1 } },
+      });
+      if (restoredCapacity.count !== 1) {
+        throw new AppError('Tournament has reached maximum participants', 400, 'CAPACITY_REACHED');
+      }
+      return tx.tournamentParticipant.update({
+        where: { id: existingRegistration.id },
+        data: { status: 'registered' },
+      });
+    }
+
+    const capacityUpdate = await tx.tournament.updateMany({
+      where: {
+        id: tournamentId,
+        current_participants: { lt: tournament.max_participants },
+      },
+      data: { current_participants: { increment: 1 } },
+    });
+    if (capacityUpdate.count !== 1) {
+      throw new AppError('Tournament has reached maximum participants', 400, 'CAPACITY_REACHED');
+    }
+
+    const registration = await tx.tournamentParticipant.create({
+      data: {
+        tournament_id: tournamentId,
+        participant_id: participant.id,
+        status: 'registered',
+      },
+    });
+    await tx.activity.create({
+      data: {
+        type: 'participant_registered',
+        description: `${participant.name} registered for the tournament`,
+        tournament_id: tournamentId,
+        created_by: userId,
+      },
+    });
+
+    return registration;
+  });
+}
+
+export async function updateTournamentRegistrationStatus(
+  tournamentId: string,
+  organizerId: string,
+  participantId: string,
+  status: RegistrationStatus
+) {
+  return prisma.$transaction(async (tx) => {
+    await lockTournament(tx, tournamentId);
+    const tournament = await tx.tournament.findUnique({ where: { id: tournamentId } });
+    if (!tournament) {
+      throw new AppError('Tournament not found', 404, 'NOT_FOUND');
+    }
+    if (tournament.organizer_id !== organizerId) {
+      throw new AppError(
+        'Forbidden: Only the tournament organizer can manage participants',
+        403,
+        'FORBIDDEN'
+      );
+    }
+
+    const registration = await tx.tournamentParticipant.findUnique({
+      where: {
+        tournament_id_participant_id: {
+          tournament_id: tournamentId,
+          participant_id: participantId,
+        },
+      },
+    });
+    if (!registration) {
+      throw new AppError('Participant registration not found', 404, 'NOT_FOUND');
+    }
+    if (registration.status === status) return registration;
+
+    if (status === 'withdrawn' && registration.status !== 'withdrawn') {
+      const result = await tx.tournament.updateMany({
+        where: { id: tournamentId, current_participants: { gt: 0 } },
+        data: { current_participants: { decrement: 1 } },
+      });
+      if (result.count !== 1) {
+        throw new AppError('Tournament registration count is inconsistent', 409, 'COUNT_INCONSISTENT');
+      }
+    } else if (registration.status === 'withdrawn' && status !== 'withdrawn') {
+      const result = await tx.tournament.updateMany({
+        where: {
+          id: tournamentId,
+          current_participants: { lt: tournament.max_participants },
+        },
+        data: { current_participants: { increment: 1 } },
+      });
+      if (result.count !== 1) {
+        throw new AppError('Tournament has reached maximum participants', 400, 'CAPACITY_REACHED');
+      }
+    }
+
+    return tx.tournamentParticipant.update({
+      where: { id: registration.id },
+      data: { status },
+    });
+  });
+}
+
 export async function unregisterParticipantFromTournament(
   tournamentId: string,
   organizerId: string,
   participantId: string
 ) {
   return prisma.$transaction(async (tx) => {
+    await lockTournament(tx, tournamentId);
     const tournament = await tx.tournament.findUnique({
       where: { id: tournamentId },
     });
@@ -205,12 +398,13 @@ export async function unregisterParticipantFromTournament(
       where: { id: existing.id },
     });
 
-    await tx.tournament.update({
-      where: { id: tournamentId },
-      data: {
-        current_participants: Math.max(0, tournament.current_participants - 1),
-      },
+    const countUpdate = await tx.tournament.updateMany({
+      where: { id: tournamentId, current_participants: { gt: 0 } },
+      data: { current_participants: { decrement: 1 } },
     });
+    if (countUpdate.count !== 1) {
+      throw new AppError('Tournament registration count is inconsistent', 409, 'COUNT_INCONSISTENT');
+    }
   });
 }
 
@@ -231,6 +425,7 @@ export async function generateTournamentFixtures(
   organizerId: string
 ) {
   return prisma.$transaction(async (tx) => {
+    await lockTournament(tx, tournamentId);
     const tournament = await tx.tournament.findUnique({
       where: { id: tournamentId },
       include: {

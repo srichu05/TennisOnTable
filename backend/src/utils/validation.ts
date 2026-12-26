@@ -3,12 +3,11 @@ import { z } from 'zod';
 export const uuidSchema = z.string().uuid('Invalid ID format');
 
 export const syncAuthSchema = z.object({
-  role: z.enum(['organizer', 'participant']).optional(),
   full_name: z.string().max(120).optional(),
   email: z.string().email().max(255).optional(),
   avatar_url: z.string().url().optional().nullable(),
   phone: z.string().max(20).optional().nullable(),
-});
+}).strict();
 
 export const updateProfileSchema = z.object({
   full_name: z.string().min(1, 'Name is required').max(120).optional(),
@@ -60,6 +59,7 @@ export const updateSettingsSchema = z.object({
 
 export const createTournamentSchema = z
   .object({
+    idempotency_key: z.string().uuid(),
     name: z
       .string()
       .trim()
@@ -145,6 +145,18 @@ export const registerParticipantSchema = z.object({
   seed_number: z.number().int().min(1).optional().nullable(),
 });
 
+export const selfRegisterParticipantSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2, 'Participant name must be at least 2 characters')
+    .max(100, 'Participant name must be less than 100 characters'),
+});
+
+export const updateRegistrationStatusSchema = z.object({
+  status: z.enum(['registered', 'confirmed', 'withdrawn']),
+});
+
 export const createTeamSchema = z.object({
   name: z.string().trim().min(2, 'Team name must be at least 2 characters').max(100),
   tournament_id: z.string().uuid('Invalid tournament ID'),
@@ -197,6 +209,11 @@ export const updateMatchSchema = z.object({
 
 export const recordPointSchema = z.object({
   scorer: z.enum(['player1', 'player2']),
+  idempotency_key: z.string().uuid(),
   pointsToWin: z.number().int().min(1).max(50).optional(),
   setsToWin: z.number().int().min(1).max(10).optional(),
+});
+
+export const undoPointSchema = z.object({
+  idempotency_key: z.string().uuid(),
 });
