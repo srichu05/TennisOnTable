@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
-import { clerkMiddleware, getAuth, verifyToken } from '@clerk/express';
+import { clerkMiddleware, getAuth } from '@clerk/express';
 import { AppRole } from '@prisma/client';
 import { env } from '../config/env.js';
 import { AppError, asyncHandler } from './errorHandler.js';
@@ -25,8 +25,8 @@ export function clerkAuthMiddleware(
 }
 
 /**
- * Verifies Clerk authentication via Authorization header / session cookie
- * (or ?token= query param for EventSource SSE connections).
+ * Verifies Clerk authentication from the request's Authorization header or
+ * Clerk session cookie. SSE uses fetch streaming so it can send the header.
  */
 export const requireAuth = asyncHandler(
   async (req: AuthenticatedRequest, _res: Response, next: NextFunction) => {
@@ -39,18 +39,7 @@ export const requireAuth = asyncHandler(
     }
 
     const auth = getAuth(req);
-    let userId = auth?.userId ?? null;
-
-    if (!userId && typeof req.query.token === 'string' && req.query.token.trim()) {
-      try {
-        const verified = await verifyToken(req.query.token.trim(), {
-          secretKey: env.clerkSecretKey,
-        });
-        userId = verified.sub || null;
-      } catch {
-        throw new AppError('Unauthorized: Invalid or expired session token', 401, 'UNAUTHORIZED');
-      }
-    }
+    const userId = auth?.userId ?? null;
 
     if (!userId) {
       throw new AppError('Unauthorized: Authentication required', 401, 'UNAUTHORIZED');
@@ -86,12 +75,29 @@ export const requireOrganizer = asyncHandler(
       throw new AppError('Unauthorized: Authentication required', 401, 'UNAUTHORIZED');
     }
 
-    const role = req.userRole ?? (await getUserRole(req.userId));
-    req.userRole = role;
+    const role = req.userRole ?? 'participant';
 
     if (role !== 'organizer') {
       throw new AppError(
         'Forbidden: Only organizers can perform this action',
+        403,
+        'FORBIDDEN'
+      );
+    }
+
+    next();
+  }
+);
+
+export const requireParticipant = asyncHandler(
+  async (req: AuthenticatedRequest, _res: Response, next: NextFunction) => {
+    if (!req.userId) {
+      throw new AppError('Unauthorized: Authentication required', 401, 'UNAUTHORIZED');
+    }
+
+    if ((req.userRole ?? 'participant') !== 'participant') {
+      throw new AppError(
+        'Forbidden: Participant accounts only',
         403,
         'FORBIDDEN'
       );

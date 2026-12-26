@@ -4,7 +4,7 @@ import helmet from 'helmet';
 import { env } from './config/env.js';
 import { checkDatabaseConnection } from './config/database.js';
 import { clerkAuthMiddleware } from './middleware/auth.js';
-import { errorHandler } from './middleware/errorHandler.js';
+import { AppError, errorHandler } from './middleware/errorHandler.js';
 
 import authRoutes from './routes/authRoutes.js';
 import settingsRoutes from './routes/settingsRoutes.js';
@@ -23,6 +23,10 @@ export function createApp() {
   app.use(
     helmet({
       crossOriginResourcePolicy: { policy: 'cross-origin' },
+      referrerPolicy: { policy: 'no-referrer' },
+      hsts: env.isProduction
+        ? { maxAge: 31_536_000, includeSubDomains: true }
+        : false,
     })
   );
 
@@ -33,7 +37,7 @@ export function createApp() {
         if (env.frontendOrigins.includes(origin)) {
           return callback(null, true);
         }
-        return callback(new Error(`Origin ${origin} not allowed by CORS`));
+        return callback(new AppError('Origin not allowed by CORS', 403, 'CORS_ORIGIN_DENIED'));
       },
       credentials: true,
       methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
@@ -43,8 +47,11 @@ export function createApp() {
 
   app.use(express.json({ limit: '1mb' }));
 
-  // Public health check (before Clerk auth middleware so health probes never depend on auth keys)
-  app.get('/api/health', async (_req, res) => {
+  app.get('/api/health/live', (_req, res) => {
+    res.status(200).json({ status: 'ok', timestamp: new Date().toISOString() });
+  });
+
+  const readinessHandler = async (_req: express.Request, res: express.Response) => {
     const db = await checkDatabaseConnection();
     res.status(db.ok ? 200 : 503).json({
       status: db.ok ? 'ok' : 'degraded',
@@ -52,7 +59,9 @@ export function createApp() {
       ...(db.error && !env.isProduction ? { error: db.error } : {}),
       timestamp: new Date().toISOString(),
     });
-  });
+  };
+  app.get('/api/health/ready', readinessHandler);
+  app.get('/api/health', readinessHandler);
 
   app.use(clerkAuthMiddleware);
 

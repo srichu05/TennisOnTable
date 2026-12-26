@@ -35,7 +35,6 @@ router.post(
 
     const result = await syncUserRecord({
       userId,
-      role: parsed.role,
       fullName: parsed.full_name,
       email: parsed.email,
       avatarUrl: parsed.avatar_url ?? undefined,

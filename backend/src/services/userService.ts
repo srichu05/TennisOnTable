@@ -1,10 +1,10 @@
 import { clerkClient } from '@clerk/express';
 import { AppRole, Profile } from '@prisma/client';
 import { prisma } from '../config/database.js';
+import { resolveClerkRole } from './clerkRole.js';
 
 interface SyncUserInput {
   userId: string;
-  role?: AppRole;
   fullName?: string;
   email?: string;
   avatarUrl?: string;
@@ -12,84 +12,42 @@ interface SyncUserInput {
 }
 
 /**
- * Fetches user details from Clerk when available, falling back gracefully
- * to request metadata if Clerk API is unreachable.
+ * Reads profile data and the server-managed Clerk role. unsafeMetadata is
+ * deliberately excluded because it can be changed by the signed-in user.
  */
 async function fetchClerkUserDetails(userId: string): Promise<{
   email: string | null;
   fullName: string | null;
   avatarUrl: string | null;
-  metadataRole: AppRole | null;
+  role: AppRole;
 }> {
-  try {
-    const clerkUser = await clerkClient.users.getUser(userId);
-    const primaryEmail =
-      clerkUser.emailAddresses.find((e) => e.id === clerkUser.primaryEmailAddressId)
-        ?.emailAddress ??
-      clerkUser.emailAddresses[0]?.emailAddress ??
-      null;
+  const clerkUser = await clerkClient.users.getUser(userId);
+  const primaryEmail =
+    clerkUser.emailAddresses.find((e) => e.id === clerkUser.primaryEmailAddressId)
+      ?.emailAddress ??
+    clerkUser.emailAddresses[0]?.emailAddress ??
+    null;
 
-    const fullName =
-      [clerkUser.firstName, clerkUser.lastName].filter(Boolean).join(' ').trim() ||
-      clerkUser.username ||
-      null;
+  const fullName =
+    [clerkUser.firstName, clerkUser.lastName].filter(Boolean).join(' ').trim() ||
+    clerkUser.username ||
+    null;
 
-    const rawRole =
-      (clerkUser.publicMetadata?.role as string | undefined) ||
-      (clerkUser.unsafeMetadata?.role as string | undefined);
+  const role = resolveClerkRole(clerkUser.privateMetadata, clerkUser.publicMetadata);
 
-    const metadataRole: AppRole | null =
-      rawRole === 'organizer' || rawRole === 'participant' ? rawRole : null;
-
-    return {
-      email: primaryEmail,
-      fullName,
-      avatarUrl: clerkUser.imageUrl || null,
-      metadataRole,
-    };
-  } catch {
-    return {
-      email: null,
-      fullName: null,
-      avatarUrl: null,
-      metadataRole: null,
-    };
-  }
+  return {
+    email: primaryEmail,
+    fullName,
+    avatarUrl: clerkUser.imageUrl || null,
+    role,
+  };
 }
 
 /**
- * Lazily ensures a Profile record exists in NeonDB for the given Clerk userId.
- * Also assigns an initial UserRole if the user has no role yet.
+ * Ensures the local profile and role mirror Clerk's server-managed metadata.
  */
-export async function ensureUserProfile(
-  userId: string,
-  preferredRole?: AppRole
-): Promise<Profile> {
-  const existing = await prisma.profile.findUnique({
-    where: { user_id: userId },
-  });
-
-  if (existing) {
-    // Ensure at least one role exists even if profile was created separately
-    const existingRole = await prisma.userRole.findFirst({
-      where: { user_id: userId },
-    });
-
-    if (!existingRole) {
-      const details = await fetchClerkUserDetails(userId);
-      await prisma.userRole.create({
-        data: {
-          user_id: userId,
-          role: preferredRole || details.metadataRole || 'participant',
-        },
-      });
-    }
-
-    return existing;
-  }
-
+export async function ensureUserProfile(userId: string): Promise<Profile> {
   const details = await fetchClerkUserDetails(userId);
-  const initialRole: AppRole = preferredRole || details.metadataRole || 'participant';
 
   return prisma.$transaction(async (tx) => {
     const profile = await tx.profile.upsert({
@@ -103,17 +61,20 @@ export async function ensureUserProfile(
       },
     });
 
+    await tx.userRole.deleteMany({
+      where: { user_id: userId, role: { not: details.role } },
+    });
     await tx.userRole.upsert({
       where: {
         user_id_role: {
           user_id: userId,
-          role: initialRole,
+          role: details.role,
         },
       },
       update: {},
       create: {
         user_id: userId,
-        role: initialRole,
+        role: details.role,
       },
     });
 
@@ -137,11 +98,8 @@ export async function getUserRole(userId: string): Promise<AppRole> {
   return 'participant';
 }
 
-/**
- * Synchronizes profile fields and assigns initial role if none exists yet.
- */
 export async function syncUserRecord(input: SyncUserInput) {
-  const profile = await ensureUserProfile(input.userId, input.role);
+  await ensureUserProfile(input.userId);
 
   const updatedProfile = await prisma.profile.update({
     where: { user_id: input.userId },
@@ -152,31 +110,6 @@ export async function syncUserRecord(input: SyncUserInput) {
       ...(input.phone !== undefined ? { phone: input.phone } : {}),
     },
   });
-
-  // Allow setting initial role during onboarding if user only has default role and explicitly passes one on first sync
-  const roleCount = await prisma.userRole.count({
-    where: { user_id: input.userId },
-  });
-
-  if (input.role && roleCount === 0) {
-    await prisma.userRole.create({
-      data: {
-        user_id: input.userId,
-        role: input.role,
-      },
-    });
-  } else if (input.role && profile.created_at.getTime() > Date.now() - 60_000) {
-    // Allow initial role selection within 60s of first profile creation if onboarding completes right after Clerk signup
-    await prisma.userRole.deleteMany({
-      where: { user_id: input.userId },
-    });
-    await prisma.userRole.create({
-      data: {
-        user_id: input.userId,
-        role: input.role,
-      },
-    });
-  }
 
   const role = await getUserRole(input.userId);
 
