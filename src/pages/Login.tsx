@@ -8,6 +8,30 @@ import { Label } from "@/components/ui/label";
 import { Trophy, Loader2, User, Shield } from "lucide-react";
 import { useAuth, UserRole } from '@/contexts/AuthContext';
 
+const clerkAppearance = {
+  variables: {
+    colorPrimary: "hsl(221, 83%, 40%)",
+    borderRadius: "0.5rem",
+    fontFamily: "Inter, system-ui, sans-serif",
+  },
+  elements: {
+    rootBox: "!w-full",
+    cardBox: "!w-full !max-w-none !shadow-none !border-0 !rounded-none !bg-transparent !overflow-visible",
+    card: "!w-full !max-w-none !shadow-none !border-0 !rounded-none !bg-transparent !p-0 !gap-4",
+    header: "!hidden",
+    headerTitle: "!hidden",
+    headerSubtitle: "!hidden",
+    main: "!w-full !gap-4",
+    form: "!w-full !gap-4",
+    socialButtonsRoot: "!w-full",
+    socialButtons: "!w-full",
+    socialButtonsBlockButton: "!w-full",
+    dividerRow: "!w-full !my-1",
+    formButtonPrimary: "!w-full",
+    footer: "!hidden",
+  },
+};
+
 export default function Login() {
   const [activeTab, setActiveTab] = useState<'login' | 'signup'>('login');
   const [selectedRole, setSelectedRole] = useState<UserRole>('participant');
@@ -39,7 +63,7 @@ export default function Login() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background to-primary/5 p-4">
-      <div className="w-full max-w-md space-y-6 animate-fade-in">
+      <div className="w-full max-w-[460px] space-y-6 animate-fade-in">
         {/* Logo */}
         <div className="text-center">
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary mb-4">
@@ -67,32 +91,24 @@ export default function Login() {
               </TabsList>
 
               {/* Login Tab */}
-              <TabsContent value="login" className="flex justify-center">
+              <TabsContent value="login" className="mt-0 pt-1 w-full">
                 <SignIn
                   routing="hash"
                   fallbackRedirectUrl="/dashboard"
-                  appearance={{
-                    elements: {
-                      rootBox: "w-full",
-                      card: "shadow-none border-0 p-0 bg-transparent w-full",
-                      headerTitle: "hidden",
-                      headerSubtitle: "hidden",
-                      footer: "hidden",
-                    },
-                  }}
+                  appearance={clerkAppearance}
                 />
               </TabsContent>
 
               {/* Sign Up Tab */}
-              <TabsContent value="signup" className="space-y-4">
+              <TabsContent value="signup" className="mt-0 space-y-5 w-full">
                 <div className="space-y-3">
                   <Label>Account Type</Label>
                   <RadioGroup
                     value={selectedRole}
                     onValueChange={(value) => setSelectedRole(value as UserRole)}
-                    className="grid grid-cols-2 gap-4"
+                    className="grid grid-cols-2 gap-3"
                   >
-                    <div>
+                    <div className="flex">
                       <RadioGroupItem
                         value="organizer"
                         id="role-organizer"
@@ -100,16 +116,16 @@ export default function Login() {
                       />
                       <Label
                         htmlFor="role-organizer"
-                        className="flex flex-col items-center justify-between rounded-lg border-2 border-muted bg-popover p-4 hover:bg-accent/50 hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary cursor-pointer"
+                        className="flex flex-1 flex-col items-center justify-start rounded-lg border-2 border-muted bg-popover p-4 hover:bg-accent/50 hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary cursor-pointer transition-colors"
                       >
-                        <Shield className="mb-2 h-6 w-6" />
+                        <Shield className="mb-2 h-5 w-5 shrink-0" />
                         <span className="text-sm font-medium">Organizer</span>
-                        <span className="text-xs text-muted-foreground text-center mt-1">
+                        <span className="text-xs text-muted-foreground text-center mt-1 leading-relaxed">
                           Tournament access requires administrator approval
                         </span>
                       </Label>
                     </div>
-                    <div>
+                    <div className="flex">
                       <RadioGroupItem
                         value="participant"
                         id="role-participant"
@@ -117,11 +133,11 @@ export default function Login() {
                       />
                       <Label
                         htmlFor="role-participant"
-                        className="flex flex-col items-center justify-between rounded-lg border-2 border-muted bg-popover p-4 hover:bg-accent/50 hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary cursor-pointer"
+                        className="flex flex-1 flex-col items-center justify-start rounded-lg border-2 border-muted bg-popover p-4 hover:bg-accent/50 hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary cursor-pointer transition-colors"
                       >
-                        <User className="mb-2 h-6 w-6" />
+                        <User className="mb-2 h-5 w-5 shrink-0" />
                         <span className="text-sm font-medium">Participant</span>
-                        <span className="text-xs text-muted-foreground text-center mt-1">
+                        <span className="text-xs text-muted-foreground text-center mt-1 leading-relaxed">
                           Join &amp; compete in tournaments
                         </span>
                       </Label>
@@ -129,19 +145,11 @@ export default function Login() {
                   </RadioGroup>
                 </div>
 
-                <div className="flex justify-center">
+                <div className="w-full pt-1">
                   <SignUp
                     routing="hash"
                     fallbackRedirectUrl={selectedRole === 'organizer' ? '/dashboard' : '/participant'}
-                    appearance={{
-                      elements: {
-                        rootBox: "w-full",
-                        card: "shadow-none border-0 p-0 bg-transparent w-full",
-                        headerTitle: "hidden",
-                        headerSubtitle: "hidden",
-                        footer: "hidden",
-                      },
-                    }}
+                    appearance={clerkAppearance}
                   />
                 </div>
               </TabsContent>
