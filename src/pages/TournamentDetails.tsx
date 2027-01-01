@@ -15,6 +15,8 @@ import {
   UserPlus,
   ArrowRight,
   Trash2,
+  Eye,
+  Tv,
 } from "lucide-react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import {
@@ -55,6 +57,7 @@ import { exportTournamentResults } from "@/lib/csvExport";
 import { useToast } from "@/hooks/use-toast";
 import { Progress } from "@/components/ui/progress";
 import { getNextTournamentAction, getTournamentStages } from "@/lib/tournamentJourney";
+import { SpectatorStreamCard } from "@/components/tournament/SpectatorStreamCard";
 
 export default function TournamentDetails() {
   const { id } = useParams();
@@ -292,7 +295,23 @@ export default function TournamentDetails() {
               </div>
             </div>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {tournament.is_public_spectator_enabled !== false && (
+              <>
+                <Button variant="outline" size="sm" asChild>
+                  <Link to={`/watch/${tournament.id}`}>
+                    <Eye className="mr-1.5 h-4 w-4" />
+                    Watch
+                  </Link>
+                </Button>
+                <Button variant="outline" size="sm" asChild>
+                  <Link to={`/tv/${tournament.id}`}>
+                    <Tv className="mr-1.5 h-4 w-4" />
+                    TV Mode
+                  </Link>
+                </Button>
+              </>
+            )}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon">
@@ -620,6 +639,7 @@ export default function TournamentDetails() {
                 </div>
               </CardContent>
             </Card>
+            <SpectatorStreamCard tournament={tournament} />
           </TabsContent>
 
           <TabsContent id="participants" value="participants" className="space-y-4">
