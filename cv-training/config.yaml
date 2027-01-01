@@ -1,0 +1,55 @@
+# TennisOnTable YOLO Fine-Tuning Pipeline Configuration
+# All paths are resolved relative to cv-training/ unless absolute.
+
+playlist_url: "https://youtube.com/playlist?list=PLLDd0LbXdF1Q&si=cFTOYulj7DmkRa5w"
+sample_video_url: "https://youtu.be/5aeiYZNKECg?si=gFT4Shb4CLPG9AUf"
+max_videos: 5
+
+# Target detection classes. Switch to ["ball", "bat"] to train both ball & racket/bat.
+classes:
+  - "ball"
+
+# Optional custom or RacketVision .pt weights path/URL.
+# Leave empty ("") to auto-detect any .pt file inside models/, or fall back to yolo11n.pt.
+pretrained_weights: ""
+
+paths:
+  work_dir: "work"
+  models_dir: "models"
+  runs_dir: "runs"
+
+baseline:
+  clip_seconds: 30
+  conf_threshold: 0.25
+  imgsz: 960
+
+extraction:
+  sample_fps: 1.5
+  max_frames_per_video: 200
+  motion_threshold: 0.015       # Fraction of changed pixels to classify active rally vs dead time
+  min_frame_diff_hist: 0.08     # Skip frames whose HSV hist correlation exceeds (1 - value)
+  negative_frame_ratio: 0.12    # ~12% empty/idle hard-negative background frames
+  val_match_count: 1            # Reserve last N FULL videos strictly for validation
+  jpeg_quality: 95
+
+autolabel:
+  conf_threshold: 0.15              # Low threshold for human QA in Roboflow/CVAT
+  high_conf_pseudo_threshold: 0.45  # Higher threshold when training directly without manual QA
+  max_ball_area_ratio: 0.01         # Drop implausibly huge false-positive boxes (>1% of frame area)
+  qa_grid_size: 16                  # 4x4 montage in qa_preview.jpg
+
+training:
+  base_model: "yolo11n.pt"
+  imgsz: 960
+  epochs: 60
+  batch: 16
+  patience: 15
+  flipud: 0.0
+  fliplr: 0.5
+  mosaic: 1.0
+  close_mosaic: 10
+  hsv_v: 0.4
+  export_imgsz_cpu: 640
+  export_imgsz_hq: 960
+  comparison_clip_seconds: 15
+  save_period: 10

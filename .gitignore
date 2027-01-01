@@ -27,3 +27,14 @@ backend/dist
 *.njsproj
 *.sln
 *.sw?
+
+# CV training artifacts & model weights
+cv-training/work/
+cv-training/runs/
+cv-training/models/
+*.mp4
+*.pt
+*.onnx
+*_openvino_model/
+tennisontable_yolo_bundle.zip
+roboflow_upload.zip
