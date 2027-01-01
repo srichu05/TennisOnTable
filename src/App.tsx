@@ -11,6 +11,9 @@ import { useAuth } from "@/contexts/AuthContext";
 
 // Lazy load pages for better code splitting
 const Login = lazy(() => import("./pages/Login"));
+const WatchHub = lazy(() => import("./pages/WatchHub"));
+const SpectatorView = lazy(() => import("./pages/SpectatorView"));
+const TvMode = lazy(() => import("./pages/TvMode"));
 const Tournaments = lazy(() => import("./pages/Tournaments"));
 const ParticipantDashboard = lazy(() => import("./pages/ParticipantDashboard"));
 const CreateTournament = lazy(() => import("./pages/CreateTournament"));
@@ -64,6 +67,9 @@ const App = () => (
               {/* Public routes */}
               <Route path="/" element={<Navigate to="/dashboard" replace />} />
               <Route path="/login" element={<Login />} />
+              <Route path="/watch" element={<WatchHub />} />
+              <Route path="/watch/:tournamentId" element={<SpectatorView />} />
+              <Route path="/tv/:tournamentId" element={<TvMode />} />
               
               {/* Shared entry routes, routed to the user's role-specific workspace */}
               <Route path="/dashboard" element={

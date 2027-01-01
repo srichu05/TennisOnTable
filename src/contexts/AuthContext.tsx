@@ -3,6 +3,7 @@ import { useAuth as useClerkAuth, useClerk, useUser } from '@clerk/react';
 import { apiFetch, registerTokenGetter } from '@/lib/apiClient';
 
 export type UserRole = 'organizer' | 'participant';
+export type OrganizerRequestStatus = 'NONE' | 'PENDING' | 'APPROVED' | 'REJECTED' | 'REVOKED';
 
 export interface AuthUser {
   id: string;
@@ -23,6 +24,8 @@ export interface Profile {
 interface AuthContextType {
   user: AuthUser | null;
   userRole: UserRole | null;
+  isMasterOrganizer: boolean;
+  organizerRequestStatus: OrganizerRequestStatus;
   profile: Profile | null;
   loading: boolean;
   signOut: () => Promise<void>;
@@ -35,7 +38,11 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 interface AuthMeResponse {
   userId: string;
+  email?: string | null;
+  name?: string | null;
   role: UserRole;
+  isMasterOrganizer?: boolean;
+  organizerRequestStatus?: OrganizerRequestStatus;
   profile: Profile;
 }
 
@@ -45,6 +52,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const { signOut: clerkSignOut } = useClerk();
 
   const [userRole, setUserRole] = useState<UserRole | null>(null);
+  const [isMasterOrganizer, setIsMasterOrganizer] = useState<boolean>(false);
+  const [organizerRequestStatus, setOrganizerRequestStatus] =
+    useState<OrganizerRequestStatus>('NONE');
   const [profile, setProfile] = useState<Profile | null>(null);
   const [syncLoading, setSyncLoading] = useState<boolean>(true);
 
@@ -60,6 +70,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     if (!isSignedIn || !clerkUser) {
       setUserRole(null);
+      setIsMasterOrganizer(false);
+      setOrganizerRequestStatus('NONE');
       setProfile(null);
       setSyncLoading(false);
       return;
@@ -87,11 +99,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       });
 
       setUserRole(data.role);
+      setIsMasterOrganizer(Boolean(data.isMasterOrganizer));
+      setOrganizerRequestStatus(data.organizerRequestStatus ?? 'NONE');
       setProfile(data.profile);
     } catch (error) {
       console.error('Error syncing user with backend:', error);
-      // Fallback to basic user state if backend is temporarily unreachable
+      // Fallback safely to least-privilege participant state if backend is unreachable
       setUserRole((prev) => prev ?? 'participant');
+      setIsMasterOrganizer(false);
     } finally {
       setSyncLoading(false);
     }
@@ -104,6 +119,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signOut = async () => {
     await clerkSignOut({ redirectUrl: '/login' });
     setUserRole(null);
+    setIsMasterOrganizer(false);
+    setOrganizerRequestStatus('NONE');
     setProfile(null);
   };
 
@@ -126,6 +143,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const value: AuthContextType = {
     user: authUser,
     userRole,
+    isMasterOrganizer,
+    organizerRequestStatus,
     profile,
     loading,
     signOut,
