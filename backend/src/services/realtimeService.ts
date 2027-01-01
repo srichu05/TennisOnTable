@@ -23,11 +23,12 @@ class RealtimeBroadcaster {
 
     const keepAlive = setInterval(() => {
       try {
-        res.write(': keepalive\n\n');
+        res.write(': ping\n\n');
       } catch {
         clearInterval(keepAlive);
       }
     }, 25_000);
+    keepAlive.unref?.();
 
     return () => {
       clearInterval(keepAlive);
@@ -72,12 +73,13 @@ export function broadcastMatchUpdate(
   reason: string,
   payload?: unknown
 ): void {
+  const timestamp = Date.now();
   const data = {
     matchId,
     tournamentId,
     reason,
     payload: payload ?? null,
-    timestamp: Date.now(),
+    timestamp,
   };
 
   realtimeBroadcaster.publish(`match:${matchId}`, 'update', data);
@@ -85,6 +87,18 @@ export function broadcastMatchUpdate(
     realtimeBroadcaster.publish(`tournament:${tournamentId}`, 'update', data);
   }
   broadcastDashboardUpdate(reason, { matchId, tournamentId });
+
+  // Strictly sanitized notification-only event for unauthenticated spectator streams
+  const publicEvent = {
+    matchId,
+    tournamentId: tournamentId ?? null,
+    reason,
+    timestamp,
+  };
+  realtimeBroadcaster.publish(`public:match:${matchId}`, 'update', publicEvent);
+  if (tournamentId) {
+    realtimeBroadcaster.publish(`public:tournament:${tournamentId}`, 'update', publicEvent);
+  }
 }
 
 export function broadcastTournamentUpdate(
@@ -92,12 +106,30 @@ export function broadcastTournamentUpdate(
   reason: string,
   payload?: unknown
 ): void {
+  const timestamp = Date.now();
   const data = {
     tournamentId,
     reason,
     payload: payload ?? null,
-    timestamp: Date.now(),
+    timestamp,
   };
   realtimeBroadcaster.publish(`tournament:${tournamentId}`, 'update', data);
   broadcastDashboardUpdate(reason, { tournamentId });
+
+  // Strictly sanitized notification-only event for unauthenticated spectator streams
+  realtimeBroadcaster.publish(`public:tournament:${tournamentId}`, 'update', {
+    tournamentId,
+    reason,
+    timestamp,
+  });
+}
+
+export function broadcastSpectatorPresence(
+  tournamentId: string,
+  snapshot: { count: number; viewers: Array<{ label: string }> }
+): void {
+  realtimeBroadcaster.publish(`public:tournament:${tournamentId}`, 'spectators', {
+    ...snapshot,
+    timestamp: Date.now(),
+  });
 }

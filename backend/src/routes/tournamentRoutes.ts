@@ -209,6 +209,11 @@ router.patch(
           : {}),
         ...(parsed.start_date !== undefined ? { start_date: nextStartDate } : {}),
         ...(parsed.end_date !== undefined ? { end_date: nextEndDate } : {}),
+        ...(parsed.stream_url !== undefined ? { stream_url: parsed.stream_url } : {}),
+        ...(parsed.stream_title !== undefined ? { stream_title: parsed.stream_title } : {}),
+        ...(parsed.is_public_spectator_enabled !== undefined
+          ? { is_public_spectator_enabled: parsed.is_public_spectator_enabled }
+          : {}),
       },
     });
 
