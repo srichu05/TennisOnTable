@@ -1,7 +1,13 @@
 import { clerkClient } from '@clerk/express';
 import { AppRole, Profile } from '@prisma/client';
 import { prisma } from '../config/database.js';
-import { resolveClerkRole } from './clerkRole.js';
+import { getVerifiedPrimaryEmail } from './clerkRole.js';
+import {
+  OrganizerRequestStatus,
+  findOrganizerAccessForUser,
+  linkPreapprovedOrganizerRecord,
+  resolveOrganizerAccessFromRecord,
+} from './organizerAccessService.js';
 
 interface SyncUserInput {
   userId: string;
@@ -11,15 +17,26 @@ interface SyncUserInput {
   phone?: string;
 }
 
+export interface ResolvedUserAccess {
+  userId: string;
+  email: string | null;
+  verifiedEmail: string | null;
+  name: string | null;
+  role: AppRole;
+  isMasterOrganizer: boolean;
+  organizerRequestStatus: OrganizerRequestStatus;
+}
+
 /**
- * Reads profile data and the server-managed Clerk role. unsafeMetadata is
- * deliberately excluded because it can be changed by the signed-in user.
+ * Reads profile data, verified primary email, and server-managed privateMetadata
+ * directly from Clerk. unsafeMetadata and client-supplied roles are never trusted.
  */
 async function fetchClerkUserDetails(userId: string): Promise<{
   email: string | null;
+  verifiedEmail: string | null;
   fullName: string | null;
   avatarUrl: string | null;
-  role: AppRole;
+  privateMetadata: unknown;
 }> {
   const clerkUser = await clerkClient.users.getUser(userId);
   const primaryEmail =
@@ -28,29 +45,49 @@ async function fetchClerkUserDetails(userId: string): Promise<{
     clerkUser.emailAddresses[0]?.emailAddress ??
     null;
 
+  const verifiedEmail = getVerifiedPrimaryEmail(clerkUser);
+
   const fullName =
     [clerkUser.firstName, clerkUser.lastName].filter(Boolean).join(' ').trim() ||
     clerkUser.username ||
     null;
 
-  const role = resolveClerkRole(clerkUser.privateMetadata, clerkUser.publicMetadata);
-
   return {
-    email: primaryEmail,
+    email: primaryEmail ? primaryEmail.trim().toLowerCase() : null,
+    verifiedEmail,
     fullName,
     avatarUrl: clerkUser.imageUrl || null,
-    role,
+    privateMetadata: clerkUser.privateMetadata,
   };
 }
 
 /**
- * Ensures the local profile and role mirror Clerk's server-managed metadata.
+ * Ensures the local profile and UserRole mirror the authoritative access
+ * resolution (Master Organizer -> OrganizerAccess DB -> Clerk privateMetadata -> participant).
  */
-export async function ensureUserProfile(userId: string): Promise<Profile> {
+export async function ensureUserProfileWithAccess(userId: string): Promise<{
+  profile: Profile;
+  access: ResolvedUserAccess;
+}> {
   const details = await fetchClerkUserDetails(userId);
+  const accessRecord = await findOrganizerAccessForUser(userId, details.verifiedEmail);
 
-  return prisma.$transaction(async (tx) => {
-    const profile = await tx.profile.upsert({
+  const resolved = resolveOrganizerAccessFromRecord({
+    verifiedEmail: details.verifiedEmail,
+    privateMetadata: details.privateMetadata,
+    record: accessRecord,
+  });
+
+  if (resolved.shouldLinkClerkUserId && resolved.matchedRecordId) {
+    try {
+      await linkPreapprovedOrganizerRecord(resolved.matchedRecordId, userId, details.fullName);
+    } catch (error) {
+      console.warn('[ORGANIZER_ACCESS] Unable to link pre-approved record:', error);
+    }
+  }
+
+  const profile = await prisma.$transaction(async (tx) => {
+    const upsertedProfile = await tx.profile.upsert({
       where: { user_id: userId },
       update: {},
       create: {
@@ -62,29 +99,45 @@ export async function ensureUserProfile(userId: string): Promise<Profile> {
     });
 
     await tx.userRole.deleteMany({
-      where: { user_id: userId, role: { not: details.role } },
+      where: { user_id: userId, role: { not: resolved.role } },
     });
     await tx.userRole.upsert({
       where: {
         user_id_role: {
           user_id: userId,
-          role: details.role,
+          role: resolved.role,
         },
       },
       update: {},
       create: {
         user_id: userId,
-        role: details.role,
+        role: resolved.role,
       },
     });
 
-    return profile;
+    return upsertedProfile;
   });
+
+  const access: ResolvedUserAccess = {
+    userId,
+    email: details.verifiedEmail ?? details.email ?? profile.email ?? null,
+    verifiedEmail: details.verifiedEmail,
+    name: profile.full_name ?? details.fullName ?? null,
+    role: resolved.role,
+    isMasterOrganizer: resolved.isMasterOrganizer,
+    organizerRequestStatus: resolved.organizerRequestStatus,
+  };
+
+  return { profile, access };
+}
+
+export async function ensureUserProfile(userId: string): Promise<Profile> {
+  const { profile } = await ensureUserProfileWithAccess(userId);
+  return profile;
 }
 
 /**
- * Returns the primary role for a user ('organizer' takes precedence over 'participant'),
- * matching the original SQL get_user_role() function.
+ * Returns the primary role for a user ('organizer' takes precedence over 'participant').
  */
 export async function getUserRole(userId: string): Promise<AppRole> {
   const roles = await prisma.userRole.findMany({
@@ -99,7 +152,7 @@ export async function getUserRole(userId: string): Promise<AppRole> {
 }
 
 export async function syncUserRecord(input: SyncUserInput) {
-  await ensureUserProfile(input.userId);
+  const { access } = await ensureUserProfileWithAccess(input.userId);
 
   const updatedProfile = await prisma.profile.update({
     where: { user_id: input.userId },
@@ -111,10 +164,12 @@ export async function syncUserRecord(input: SyncUserInput) {
     },
   });
 
-  const role = await getUserRole(input.userId);
-
   return {
     profile: updatedProfile,
-    role,
+    role: access.role,
+    access: {
+      ...access,
+      name: updatedProfile.full_name ?? access.name,
+    },
   };
 }

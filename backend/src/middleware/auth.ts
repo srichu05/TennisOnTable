@@ -3,11 +3,12 @@ import { clerkMiddleware, getAuth } from '@clerk/express';
 import { AppRole } from '@prisma/client';
 import { env } from '../config/env.js';
 import { AppError, asyncHandler } from './errorHandler.js';
-import { ensureUserProfile, getUserRole } from '../services/userService.js';
+import { ensureUserProfileWithAccess, ResolvedUserAccess } from '../services/userService.js';
 
 export interface AuthenticatedRequest extends Request {
   userId?: string;
   userRole?: AppRole;
+  user?: ResolvedUserAccess;
 }
 
 const rawClerkMiddleware = clerkMiddleware();
@@ -52,7 +53,7 @@ export const requireAuth = asyncHandler(
 
 /**
  * Lazily ensures a local NeonDB profile exists for the verified Clerk user
- * and loads their application role ('organizer' or 'participant').
+ * and resolves their authoritative role, master-organizer flag, and request status.
  */
 export const attachUserContext = asyncHandler(
   async (req: AuthenticatedRequest, _res: Response, next: NextFunction) => {
@@ -60,8 +61,9 @@ export const attachUserContext = asyncHandler(
       throw new AppError('Unauthorized: Authentication required', 401, 'UNAUTHORIZED');
     }
 
-    await ensureUserProfile(req.userId);
-    req.userRole = await getUserRole(req.userId);
+    const { access } = await ensureUserProfileWithAccess(req.userId);
+    req.userRole = access.role;
+    req.user = access;
     next();
   }
 );
@@ -75,11 +77,32 @@ export const requireOrganizer = asyncHandler(
       throw new AppError('Unauthorized: Authentication required', 401, 'UNAUTHORIZED');
     }
 
-    const role = req.userRole ?? 'participant';
+    const role = req.user?.role ?? req.userRole ?? 'participant';
 
     if (role !== 'organizer') {
       throw new AppError(
         'Forbidden: Only organizers can perform this action',
+        403,
+        'FORBIDDEN'
+      );
+    }
+
+    next();
+  }
+);
+
+/**
+ * Enforces Master Organizer access exclusively (e.g., approving/revoking organizers).
+ */
+export const requireMasterOrganizer = asyncHandler(
+  async (req: AuthenticatedRequest, _res: Response, next: NextFunction) => {
+    if (!req.userId) {
+      throw new AppError('Unauthorized: Authentication required', 401, 'UNAUTHORIZED');
+    }
+
+    if (!req.user?.isMasterOrganizer) {
+      throw new AppError(
+        'Forbidden: Only the Master Organizer can manage organizer approvals',
         403,
         'FORBIDDEN'
       );

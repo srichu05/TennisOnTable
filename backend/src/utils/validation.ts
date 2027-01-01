@@ -95,6 +95,55 @@ export const createTournamentSchema = z
     { message: 'End date must be on or after start date', path: ['end_date'] }
   );
 
+export const streamUrlSchema = z
+  .string()
+  .trim()
+  .max(2048, 'Stream URL must be less than 2048 characters')
+  .refine(
+    (value) => {
+      if (!value) return true;
+      try {
+        const parsed = new URL(value);
+        return (
+          ['http:', 'https:'].includes(parsed.protocol) &&
+          !parsed.username &&
+          !parsed.password
+        );
+      } catch {
+        return false;
+      }
+    },
+    { message: 'Stream URL must be a valid http:// or https:// URL without embedded credentials' }
+  )
+  .transform((value) => (value === '' ? null : value));
+
+export function sanitizeSpectatorText(value: unknown, maxLength = 32): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  // eslint-disable-next-line no-control-regex
+  const cleaned = value.replace(/[\u0000-\u001F\u007F<>]/g, '').trim();
+  if (!cleaned) return undefined;
+  return cleaned.slice(0, maxLength);
+}
+
+const spectatorPlainTextSchema = z
+  .string()
+  // eslint-disable-next-line no-control-regex
+  .transform((value) => value.replace(/[\u0000-\u001F\u007F<>]/g, '').trim())
+  .pipe(z.string().max(32, 'Must be 32 characters or less'))
+  .transform((value) => (value === '' ? undefined : value));
+
+export const spectatorPingSchema = z.object({
+  viewerId: z
+    .string()
+    .trim()
+    .min(1)
+    .max(64)
+    .regex(/^[a-zA-Z0-9_-]+$/, 'Invalid viewer ID')
+    .optional(),
+  name: spectatorPlainTextSchema.optional(),
+  unit: spectatorPlainTextSchema.optional(),
+});
+
 export const updateTournamentSchema = z.object({
   name: z
     .string()
@@ -109,6 +158,15 @@ export const updateTournamentSchema = z.object({
   max_participants: z.number().int().min(2).max(256).optional(),
   start_date: z.string().optional(),
   end_date: z.string().optional(),
+  stream_url: streamUrlSchema.nullable().optional(),
+  stream_title: z
+    .string()
+    .trim()
+    .max(120, 'Stream title must be less than 120 characters')
+    .transform((value) => (value === '' ? null : value))
+    .nullable()
+    .optional(),
+  is_public_spectator_enabled: z.boolean().optional(),
 });
 
 export const createParticipantSchema = z.object({
@@ -216,4 +274,30 @@ export const recordPointSchema = z.object({
 
 export const undoPointSchema = z.object({
   idempotency_key: z.string().uuid(),
+});
+
+export const organizerRequestSchema = z.object({
+  note: z
+    .string()
+    // eslint-disable-next-line no-control-regex
+    .transform((value) => value.replace(/[\u0000-\u001F\u007F<>]/g, '').trim())
+    .pipe(z.string().max(200, 'Note must be 200 characters or less'))
+    .transform((value) => (value === '' ? undefined : value))
+    .optional(),
+});
+
+export const preapproveOrganizerSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .email('Please enter a valid email address')
+    .max(255, 'Email must be less than 255 characters'),
+  displayName: z
+    .string()
+    // eslint-disable-next-line no-control-regex
+    .transform((value) => value.replace(/[\u0000-\u001F\u007F<>]/g, '').trim())
+    .pipe(z.string().max(120, 'Name must be 120 characters or less'))
+    .transform((value) => (value === '' ? undefined : value))
+    .optional(),
 });
