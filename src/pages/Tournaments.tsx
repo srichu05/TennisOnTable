@@ -9,6 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useTournaments, useTournamentWithParticipants } from "@/hooks/useTournaments";
 import { getNextTournamentAction, getTournamentStages } from "@/lib/tournamentJourney";
+import { PendingOrganizerRequestsBanner } from "@/components/dashboard/PendingOrganizerRequestsBanner";
 import type { DbTournament } from "@/types/database";
 
 function getTournamentDate(tournament: DbTournament) {
@@ -74,6 +75,8 @@ export default function Tournaments() {
             </Button>
           )}
         </header>
+
+        <PendingOrganizerRequestsBanner />
 
         {isError && (
           <Card>

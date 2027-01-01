@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useClerk } from "@clerk/react";
+import { useLocation } from "react-router-dom";
 import { MainLayout } from "@/components/layout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -50,14 +51,34 @@ import {
 } from "@/hooks/useSettings";
 import { apiFetch } from "@/lib/apiClient";
 import { SkillLevel } from "@/types/database";
+import { OrganizerApprovalsPanel } from "@/components/settings/OrganizerApprovalsPanel";
+import { OrganizerAccessRequestCard } from "@/components/settings/OrganizerAccessRequestCard";
+import { useOrganizerApprovalsList } from "@/hooks/useOrganizerApprovals";
 
 export default function Settings() {
   const { toast } = useToast();
-  const { user, userRole } = useAuth();
+  const { user, userRole, isMasterOrganizer, isOrganizer } = useAuth();
   const { openUserProfile } = useClerk();
+  const location = useLocation();
   const { data, isLoading } = useSettings();
+  const { data: approvalsData } = useOrganizerApprovalsList(isMasterOrganizer);
   const updateSettings = useUpdateSettings();
   const deleteAccount = useDeleteAccount();
+
+  const [activeTab, setActiveTab] = useState(() => {
+    const params = new URLSearchParams(location.search);
+    if (params.get("tab") === "approvals" || location.hash === "#approvals") {
+      return isMasterOrganizer ? "approvals" : "profile";
+    }
+    return "profile";
+  });
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    if ((params.get("tab") === "approvals" || location.hash === "#approvals") && isMasterOrganizer) {
+      setActiveTab("approvals");
+    }
+  }, [location.search, location.hash, isMasterOrganizer]);
 
   const [profileForm, setProfileForm] = useState({
     full_name: "",
@@ -166,22 +187,43 @@ export default function Settings() {
               Manage your account and application preferences
             </p>
           </div>
-          {userRole && (
-            <Badge variant={userRole === "organizer" ? "default" : "secondary"}>
-              {userRole.charAt(0).toUpperCase() + userRole.slice(1)}
-            </Badge>
-          )}
+          <div className="flex items-center gap-2">
+            {isMasterOrganizer && (
+              <Badge className="bg-primary text-primary-foreground">
+                Master Organizer
+              </Badge>
+            )}
+            {userRole && !isMasterOrganizer && (
+              <Badge variant={userRole === "organizer" ? "default" : "secondary"}>
+                {userRole.charAt(0).toUpperCase() + userRole.slice(1)}
+              </Badge>
+            )}
+          </div>
         </div>
 
         {isLoading ? (
           <Skeleton className="h-96 w-full" />
         ) : (
-          <Tabs defaultValue="profile" className="w-full">
-            <TabsList className="grid w-full grid-cols-4">
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+            <TabsList
+              className={`grid w-full ${
+                isMasterOrganizer ? "grid-cols-5" : "grid-cols-4"
+              }`}
+            >
               <TabsTrigger value="profile">Profile</TabsTrigger>
               <TabsTrigger value="notifications">Notifications</TabsTrigger>
               <TabsTrigger value="preferences">Preferences</TabsTrigger>
               <TabsTrigger value="account">Account</TabsTrigger>
+              {isMasterOrganizer && (
+                <TabsTrigger value="approvals" className="gap-1.5">
+                  <span>Approvals</span>
+                  {approvalsData && approvalsData.pendingCount > 0 && (
+                    <Badge className="h-5 px-1.5 text-[10px] bg-amber-600 text-white hover:bg-amber-600">
+                      {approvalsData.pendingCount}
+                    </Badge>
+                  )}
+                </TabsTrigger>
+              )}
             </TabsList>
 
             {/* Profile Tab */}
@@ -542,6 +584,7 @@ export default function Settings() {
 
             {/* Account Tab */}
             <TabsContent value="account" className="space-y-6">
+              {!isOrganizer && !isMasterOrganizer && <OrganizerAccessRequestCard />}
               <Card>
                 <CardHeader>
                   <div className="flex items-center gap-3">
@@ -630,22 +673,31 @@ export default function Settings() {
                 </CardContent>
               </Card>
             </TabsContent>
+
+            {/* Master Organizer Approvals Tab */}
+            {isMasterOrganizer && (
+              <TabsContent value="approvals" className="space-y-6">
+                <OrganizerApprovalsPanel />
+              </TabsContent>
+            )}
           </Tabs>
         )}
 
         {/* Save Button */}
-        <div className="flex justify-end">
-          <Button onClick={handleSave} disabled={updateSettings.isPending || isLoading}>
-            {updateSettings.isPending ? (
-              <>Saving...</>
-            ) : (
-              <>
-                <Check className="mr-2 h-4 w-4" />
-                Save Changes
-              </>
-            )}
-          </Button>
-        </div>
+        {activeTab !== "approvals" && (
+          <div className="flex justify-end">
+            <Button onClick={handleSave} disabled={updateSettings.isPending || isLoading}>
+              {updateSettings.isPending ? (
+                <>Saving...</>
+              ) : (
+                <>
+                  <Check className="mr-2 h-4 w-4" />
+                  Save Changes
+                </>
+              )}
+            </Button>
+          </div>
+        )}
       </div>
     </MainLayout>
   );

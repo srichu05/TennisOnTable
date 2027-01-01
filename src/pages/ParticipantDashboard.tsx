@@ -32,16 +32,30 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useMyParticipant, useParticipantWithMatches } from "@/hooks/useParticipants";
 import { useEnrollInTournament, useTournamentWithParticipants, useTournaments } from "@/hooks/useTournaments";
 import { getTournamentStages } from "@/lib/tournamentJourney";
+import {
+  clearOrganizerRequestIntent,
+  getOrganizerRequestIntent,
+} from "@/hooks/useOrganizerApprovals";
+import { OrganizerAccessRequestCard } from "@/components/settings/OrganizerAccessRequestCard";
 
 export default function ParticipantDashboard() {
-  const { user } = useAuth();
+  const { user, isOrganizer, organizerRequestStatus } = useAuth();
   const { data: tournaments = [], isLoading: tournamentsLoading } = useTournaments();
   const { data: participant, isLoading: participantLoading } = useMyParticipant();
   const { data: participantDetails, isLoading: participantDetailsLoading } =
     useParticipantWithMatches(participant?.id);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [displayName, setDisplayName] = useState(user?.fullName ?? "");
+  const [requestIntentPrompt, setRequestIntentPrompt] = useState<boolean>(() =>
+    getOrganizerRequestIntent()
+  );
   const enroll = useEnrollInTournament();
+
+  const showHighlightedRequest =
+    requestIntentPrompt &&
+    !isOrganizer &&
+    organizerRequestStatus !== "PENDING" &&
+    organizerRequestStatus !== "APPROVED";
 
   const activeTournament = useMemo(
     () =>
@@ -141,6 +155,14 @@ export default function ParticipantDashboard() {
             Find your next step, keep track of your matches and review your results here.
           </p>
         </header>
+
+        <OrganizerAccessRequestCard
+          highlightedFromLogin={showHighlightedRequest}
+          onDismissHighlight={() => {
+            clearOrganizerRequestIntent();
+            setRequestIntentPrompt(false);
+          }}
+        />
 
         {!selectedTournament ? (
           <Card>

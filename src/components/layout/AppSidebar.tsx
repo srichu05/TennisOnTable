@@ -3,8 +3,10 @@ import {
   Trophy,
   Settings,
   Medal,
+  ShieldCheck,
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
+import { Badge } from "@/components/ui/badge";
 import {
   Sidebar,
   SidebarContent,
@@ -19,6 +21,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { useAuth } from "@/contexts/AuthContext";
+import { useOrganizerApprovalsList } from "@/hooks/useOrganizerApprovals";
 
 const navItems = {
   organizer: [{ title: "Tournament workspace", url: "/tournaments", icon: Trophy }],
@@ -35,10 +38,15 @@ const settingsNavItems = [
 export function AppSidebar() {
   const { state } = useSidebar();
   const location = useLocation();
-  const { userRole } = useAuth();
+  const { userRole, isMasterOrganizer } = useAuth();
+  const { data: approvalsData } = useOrganizerApprovalsList(isMasterOrganizer);
   const collapsed = state === "collapsed";
+  const pendingCount = approvalsData?.pendingCount ?? 0;
 
   const isActive = (path: string) => location.pathname.startsWith(path);
+  const isApprovalsActive =
+    location.pathname === "/settings" &&
+    new URLSearchParams(location.search).get("tab") === "approvals";
 
   // Filter nav items based on user role
   const filteredNavItems = userRole ? navItems[userRole] : [];
@@ -102,11 +110,36 @@ export function AppSidebar() {
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
+              {isMasterOrganizer && (
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    asChild
+                    isActive={isApprovalsActive}
+                    tooltip="Organizer Approvals"
+                  >
+                    <NavLink
+                      to="/settings?tab=approvals"
+                      className="flex items-center justify-between gap-2 w-full"
+                      activeClassName="bg-sidebar-accent text-sidebar-accent-foreground"
+                    >
+                      <span className="flex items-center gap-3">
+                        <ShieldCheck className="h-4 w-4" />
+                        <span>Approvals</span>
+                      </span>
+                      {!collapsed && pendingCount > 0 && (
+                        <Badge className="h-5 px-1.5 text-[10px] bg-amber-500 text-slate-950 hover:bg-amber-500">
+                          {pendingCount}
+                        </Badge>
+                      )}
+                    </NavLink>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              )}
               {filteredSettingsItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton
                     asChild
-                    isActive={isActive(item.url)}
+                    isActive={isActive(item.url) && !isApprovalsActive}
                     tooltip={item.title}
                   >
                     <NavLink

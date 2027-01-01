@@ -16,6 +16,7 @@ import {
 import { Link } from "react-router-dom";
 import { useRealtimeDashboard } from "@/hooks/useRealtimeDashboard";
 import { LiveMatchesWidget } from "@/components/dashboard";
+import { PendingOrganizerRequestsBanner } from "@/components/dashboard/PendingOrganizerRequestsBanner";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatDistanceToNow } from "date-fns";
 
@@ -54,6 +55,8 @@ export default function Dashboard() {
             </Button>
           </div>
         </div>
+
+        <PendingOrganizerRequestsBanner />
 
         {/* Stats Cards */}
         <div className="grid gap-4 md:grid-cols-4">
