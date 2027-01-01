@@ -2,30 +2,33 @@ import { Router, Response } from 'express';
 import { clerkClient } from '@clerk/express';
 import { AuthenticatedRequest, requireAuth } from '../middleware/auth.js';
 import { asyncHandler, AppError } from '../middleware/errorHandler.js';
-import { ensureUserProfile, getUserRole, syncUserRecord } from '../services/userService.js';
+import { ensureUserProfile, ensureUserProfileWithAccess, syncUserRecord } from '../services/userService.js';
 import { syncAuthSchema, updateProfileSchema } from '../utils/validation.js';
 import { prisma } from '../config/database.js';
 
 const router = Router();
 
-// GET /api/auth/me - Return verified Clerk user's NeonDB profile & role
+// GET /api/auth/me - Return verified Clerk user's NeonDB profile, role & organizer approval status
 router.get(
   '/me',
   requireAuth,
   asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const userId = req.userId!;
-    const profile = await ensureUserProfile(userId);
-    const role = await getUserRole(userId);
+    const { profile, access } = await ensureUserProfileWithAccess(userId);
 
     res.json({
       userId,
-      role,
+      email: access.email,
+      name: access.name,
+      role: access.role,
+      isMasterOrganizer: access.isMasterOrganizer,
+      organizerRequestStatus: access.organizerRequestStatus,
       profile,
     });
   })
 );
 
-// POST /api/auth/sync - Sync user profile & initial role from onboarding/login
+// POST /api/auth/sync - Sync user profile & authoritative role from login
 router.post(
   '/sync',
   requireAuth,
@@ -43,7 +46,11 @@ router.post(
 
     res.json({
       userId,
+      email: result.access.email,
+      name: result.access.name,
       role: result.role,
+      isMasterOrganizer: result.access.isMasterOrganizer,
+      organizerRequestStatus: result.access.organizerRequestStatus,
       profile: result.profile,
     });
   })

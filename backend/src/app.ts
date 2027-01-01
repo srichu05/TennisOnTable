@@ -7,6 +7,11 @@ import { clerkAuthMiddleware } from './middleware/auth.js';
 import { AppError, errorHandler } from './middleware/errorHandler.js';
 
 import authRoutes from './routes/authRoutes.js';
+import organizerApprovalRoutes, {
+  createOrganizerApprovalRouter,
+  OrganizerApprovalRouterDependencies,
+} from './routes/organizerApprovalRoutes.js';
+import publicRoutes, { createPublicRouter, PublicRouterDependencies } from './routes/publicRoutes.js';
 import settingsRoutes from './routes/settingsRoutes.js';
 import tournamentRoutes from './routes/tournamentRoutes.js';
 import participantRoutes from './routes/participantRoutes.js';
@@ -17,7 +22,12 @@ import leaderboardRoutes from './routes/leaderboardRoutes.js';
 import reportRoutes from './routes/reportRoutes.js';
 import eventRoutes from './routes/eventRoutes.js';
 
-export function createApp() {
+export function createApp(
+  options: {
+    publicRoutesDeps?: PublicRouterDependencies;
+    organizerApprovalDeps?: OrganizerApprovalRouterDependencies;
+  } = {}
+) {
   const app = express();
 
   app.use(
@@ -63,10 +73,22 @@ export function createApp() {
   app.get('/api/health/ready', readinessHandler);
   app.get('/api/health', readinessHandler);
 
+  // Public unauthenticated spectator routes (mounted BEFORE Clerk auth middleware)
+  app.use(
+    '/api/public',
+    options.publicRoutesDeps ? createPublicRouter(options.publicRoutesDeps) : publicRoutes
+  );
+
   app.use(clerkAuthMiddleware);
 
   // Protected API routes
   app.use('/api/auth', authRoutes);
+  app.use(
+    '/api/organizer-approvals',
+    options.organizerApprovalDeps
+      ? createOrganizerApprovalRouter(options.organizerApprovalDeps)
+      : organizerApprovalRoutes
+  );
   app.use('/api/settings', settingsRoutes);
   app.use('/api/tournaments', tournamentRoutes);
   app.use('/api/participants', participantRoutes);
