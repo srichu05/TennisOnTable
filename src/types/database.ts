@@ -35,6 +35,9 @@ export interface DbTournament {
   start_date: string;
   end_date: string;
   organizer_id: string;
+  stream_url?: string | null;
+  stream_title?: string | null;
+  is_public_spectator_enabled?: boolean;
   created_at: string;
   updated_at: string;
 }
