@@ -4,6 +4,7 @@ import {
   Settings,
   Medal,
   ShieldCheck,
+  BarChart3,
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { Badge } from "@/components/ui/badge";
@@ -24,9 +25,14 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useOrganizerApprovalsList } from "@/hooks/useOrganizerApprovals";
 
 const navItems = {
-  organizer: [{ title: "Tournament workspace", url: "/tournaments", icon: Trophy }],
+  organizer: [
+    { title: "Tournament workspace", url: "/tournaments", icon: Trophy },
+    { title: "Standings", url: "/leaderboards", icon: Medal },
+    { title: "My Analytics", url: "/my-analytics", icon: BarChart3 },
+  ],
   participant: [
     { title: "My tournament", url: "/participant", icon: Trophy },
+    { title: "My Analytics", url: "/my-analytics", icon: BarChart3 },
     { title: "Standings", url: "/leaderboards", icon: Medal },
   ],
 };

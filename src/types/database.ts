@@ -11,13 +11,25 @@ export interface DbParticipant {
   id: string;
   user_id: string | null;
   name: string;
+  aliases?: string[];
   email: string;
   phone: string | null;
   avatar_url: string | null;
+  flat?: string | null;
+  age?: number | null;
+  ageCategories?: string[];
+  skillTier?: string | null;
+  eloRating?: number;
+  peakElo?: number;
   skill_level: SkillLevel;
   preferred_categories: TournamentType[];
   matches_played: number;
   matches_won: number;
+  tournamentsPlayed?: Array<{
+    tournamentId: string;
+    tournamentNumber: number | null;
+    shortName: string;
+  }>;
   created_at: string;
   updated_at: string;
 }
@@ -26,6 +38,9 @@ export interface DbTournament {
   id: string;
   name: string;
   tournament_number: string;
+  tournamentNumber?: number | null;
+  slug?: string | null;
+  shortName?: string | null;
   type: TournamentType;
   status: TournamentStatus;
   points_per_set: number;
@@ -77,6 +92,7 @@ export interface DbMatch {
   tournament_id: string;
   round: string;
   match_order: number;
+  isWalkover?: boolean;
   player1_id: string | null;
   player2_id: string | null;
   team1_id: string | null;

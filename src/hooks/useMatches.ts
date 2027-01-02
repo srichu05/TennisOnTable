@@ -11,7 +11,14 @@ import { useToast } from '@/hooks/use-toast';
 import { handleError } from '@/lib/errorSanitizer';
 
 export interface MatchWithDetails extends DbMatch {
-  tournament: { id?: string; name: string; points_per_set: number; number_of_sets: number };
+  tournament: {
+    id?: string;
+    name: string;
+    shortName?: string | null;
+    tournamentNumber?: number | null;
+    points_per_set: number;
+    number_of_sets: number;
+  };
   player1: { id: string; name: string; avatar_url: string | null } | null;
   player2: { id: string; name: string; avatar_url: string | null } | null;
   team1: { id: string; name: string } | null;

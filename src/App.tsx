@@ -13,6 +13,8 @@ import { useAuth } from "@/contexts/AuthContext";
 const Login = lazy(() => import("./pages/Login"));
 const WatchHub = lazy(() => import("./pages/WatchHub"));
 const SpectatorView = lazy(() => import("./pages/SpectatorView"));
+const PublicPlayerProfile = lazy(() => import("./pages/PublicPlayerProfile"));
+const MyAnalytics = lazy(() => import("./pages/MyAnalytics"));
 const TvMode = lazy(() => import("./pages/TvMode"));
 const Tournaments = lazy(() => import("./pages/Tournaments"));
 const ParticipantDashboard = lazy(() => import("./pages/ParticipantDashboard"));
@@ -69,6 +71,7 @@ const App = () => (
               <Route path="/login" element={<Login />} />
               <Route path="/watch" element={<WatchHub />} />
               <Route path="/watch/:tournamentId" element={<SpectatorView />} />
+              <Route path="/watch/players/:id" element={<PublicPlayerProfile />} />
               <Route path="/tv/:tournamentId" element={<TvMode />} />
               
               {/* Shared entry routes, routed to the user's role-specific workspace */}
@@ -149,6 +152,11 @@ const App = () => (
               <Route path="/leaderboards" element={
                 <ProtectedRoute>
                   <Leaderboards />
+                </ProtectedRoute>
+              } />
+              <Route path="/my-analytics" element={
+                <ProtectedRoute>
+                  <MyAnalytics />
                 </ProtectedRoute>
               } />
               <Route path="/settings" element={
