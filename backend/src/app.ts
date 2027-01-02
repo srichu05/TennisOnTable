@@ -7,6 +7,7 @@ import { clerkAuthMiddleware } from './middleware/auth.js';
 import { AppError, errorHandler } from './middleware/errorHandler.js';
 
 import authRoutes from './routes/authRoutes.js';
+import adminRoutes from './routes/adminRoutes.js';
 import organizerApprovalRoutes, {
   createOrganizerApprovalRouter,
   OrganizerApprovalRouterDependencies,
@@ -29,6 +30,7 @@ export function createApp(
   } = {}
 ) {
   const app = express();
+  app.set('trust proxy', 1);
 
   app.use(
     helmet({
@@ -83,6 +85,7 @@ export function createApp(
 
   // Protected API routes
   app.use('/api/auth', authRoutes);
+  app.use('/api/admin', adminRoutes);
   app.use(
     '/api/organizer-approvals',
     options.organizerApprovalDeps

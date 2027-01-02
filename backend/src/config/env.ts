@@ -21,14 +21,22 @@ interface RuntimeConfig {
 
 export function parseFrontendOrigins(
   raw: string | undefined,
-  isProduction: boolean
+  isProduction: boolean,
+  extraRaw?: string
 ): string[] {
-  if (!raw?.trim()) {
+  const combined = [raw, extraRaw]
+    .filter((v): v is string => Boolean(v?.trim()))
+    .join(',');
+
+  if (!combined.trim()) {
     return isProduction ? [] : ['http://localhost:8080', 'http://localhost:5173'];
   }
 
-  return raw.split(',').map((value) => {
+  const seen = new Set<string>();
+  const origins: string[] = [];
+  for (const value of combined.split(',')) {
     const candidate = value.trim();
+    if (!candidate) continue;
     let url: URL;
     try {
       url = new URL(candidate);
@@ -50,8 +58,12 @@ export function parseFrontendOrigins(
     if (isProduction && url.protocol !== 'https:') {
       throw new Error('FRONTEND_URL must use HTTPS in production');
     }
-    return url.origin;
-  });
+    if (!seen.has(url.origin)) {
+      seen.add(url.origin);
+      origins.push(url.origin);
+    }
+  }
+  return origins;
 }
 
 function requirePostgresUrl(name: string, value: string): void {
@@ -86,7 +98,11 @@ export function parseEnvironment(source: EnvironmentSource): RuntimeConfig {
     port,
     nodeEnv,
     isProduction,
-    frontendOrigins: parseFrontendOrigins(source.FRONTEND_URL, isProduction),
+    frontendOrigins: parseFrontendOrigins(
+      source.FRONTEND_URL,
+      isProduction,
+      source.ALLOWED_ORIGINS
+    ),
     databaseUrl: source.DATABASE_URL || '',
     directUrl: source.DIRECT_URL || '',
     clerkSecretKey: source.CLERK_SECRET_KEY || '',
@@ -99,7 +115,7 @@ export function parseEnvironment(source: EnvironmentSource): RuntimeConfig {
       ['DIRECT_URL', config.directUrl],
       ['CLERK_SECRET_KEY', config.clerkSecretKey],
       ['CLERK_PUBLISHABLE_KEY', config.clerkPublishableKey],
-      ['FRONTEND_URL', source.FRONTEND_URL],
+      ['FRONTEND_URL', source.FRONTEND_URL?.trim() || source.ALLOWED_ORIGINS?.trim()],
     ]
       .filter(([, value]) => !value?.trim())
       .map(([name]) => name);
