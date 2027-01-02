@@ -8,6 +8,7 @@ await import('./environment.test.js');
 await import('./httpSecurity.test.js');
 await import('./publicSpectator.test.js');
 await import('./organizerApproval.test.js');
+await import('./playerAnalytics.test.js');
 
 if (process.env.TEST_DATABASE_URL) {
   await import('./criticalWorkflows.test.js');
