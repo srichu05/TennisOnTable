@@ -1,0 +1,2888 @@
+{
+  "tournament": {
+    "tournamentNumber": 2,
+    "slug": "bmtt-2-jan-2026",
+    "name": "BM Table Tennis Tournament \u2014 Jan 2026 (BMTT 2)",
+    "shortName": "Tournament 2 (Jan 2026)",
+    "startDate": "2026-01-17",
+    "endDate": "2026-01-18",
+    "events": [
+      "Senior Singles",
+      "Open Singles",
+      "Teams"
+    ],
+    "champions": {
+      "Senior Singles": [
+        "Balaji G"
+      ],
+      "Open Singles": [
+        "Gopi Bhattacharya"
+      ],
+      "Teams": [
+        "Team C"
+      ]
+    },
+    "runnersUp": {
+      "Senior Singles": [
+        "Gowri G"
+      ],
+      "Open Singles": [
+        "Pranav Kamath"
+      ],
+      "Teams": [
+        "Team A"
+      ]
+    },
+    "secondRunnersUp": {
+      "Open Singles": [
+        "Gaurav Rawal"
+      ]
+    },
+    "teams": {
+      "Team A": {
+        "captain": "Pranav Kamath",
+        "members": [
+          "Pranav Kamath",
+          "Sricharan",
+          "V Patil",
+          "Balaji G"
+        ]
+      },
+      "Team B": {
+        "captain": "Gaurav Rawal",
+        "members": [
+          "Gaurav Rawal",
+          "Umesh",
+          "Gowri G",
+          "Tanmayi G R",
+          "Pranit Sigdel"
+        ]
+      },
+      "Team C": {
+        "captain": "Gopi Bhattacharya",
+        "members": [
+          "Gopi Bhattacharya",
+          "Suraj",
+          "Nikhil Prabhu Bheeman",
+          "Shyamanna",
+          "Sathish Karanth"
+        ]
+      },
+      "Team D": {
+        "captain": "Amalendu Panda",
+        "members": [
+          "Amalendu Panda",
+          "Shailaja",
+          "Jayaprakash",
+          "Janardhan",
+          "Gautam Gilhotra"
+        ]
+      }
+    }
+  },
+  "players": [
+    {
+      "name": "Amalendu Panda",
+      "isReturningFromT1": true,
+      "age": 60,
+      "flat": "C1832",
+      "email": "amalendukumarpanda@gmail.com",
+      "ageCategories": [
+        "50+"
+      ],
+      "skillTier": "Intermediate",
+      "registeredEvents": [
+        "Teams"
+      ]
+    },
+    {
+      "name": "Balaji G",
+      "isReturningFromT1": true,
+      "age": 50,
+      "flat": "A-0911",
+      "email": "gbalaji019@gmail.com",
+      "ageCategories": [
+        "18+"
+      ],
+      "skillTier": "Amateur",
+      "registeredEvents": [
+        "Open Singles",
+        "Senior Singles",
+        "Teams"
+      ]
+    },
+    {
+      "name": "Darshan",
+      "isReturningFromT1": false,
+      "age": null,
+      "flat": null,
+      "email": null,
+      "ageCategories": [
+        "18+"
+      ],
+      "skillTier": null,
+      "registeredEvents": [
+        "Open Singles"
+      ]
+    },
+    {
+      "name": "Gaurav Rawal",
+      "isReturningFromT1": true,
+      "age": 37,
+      "flat": "B4534",
+      "email": "gaurav.rawal123@gmail.com",
+      "ageCategories": [
+        "18+"
+      ],
+      "skillTier": "Intermediate",
+      "registeredEvents": [
+        "Open Singles",
+        "Teams"
+      ]
+    },
+    {
+      "name": "Gautam Gilhotra",
+      "isReturningFromT1": true,
+      "age": 54,
+      "flat": "C2501",
+      "email": "gautam.gilhotra@yahoo.co.in",
+      "ageCategories": [
+        "18+",
+        "50+"
+      ],
+      "skillTier": "Intermediate",
+      "registeredEvents": [
+        "Open Singles",
+        "Teams"
+      ]
+    },
+    {
+      "name": "Gopi Bhattacharya",
+      "isReturningFromT1": true,
+      "age": 35,
+      "flat": "B-2913",
+      "email": "gopi.bhattacharya@gmail.com",
+      "ageCategories": [
+        "18+"
+      ],
+      "skillTier": "Intermediate",
+      "registeredEvents": [
+        "Open Singles",
+        "Teams"
+      ]
+    },
+    {
+      "name": "Gowri G",
+      "isReturningFromT1": true,
+      "age": 58,
+      "flat": "C-2823",
+      "email": "gowri.gopal@rediffmail.com",
+      "ageCategories": [
+        "50+"
+      ],
+      "skillTier": null,
+      "registeredEvents": [
+        "Open Singles",
+        "Senior Singles",
+        "Teams"
+      ]
+    },
+    {
+      "name": "Guruprasad Krishnan",
+      "isReturningFromT1": true,
+      "age": 41,
+      "flat": "B5001",
+      "email": "guruprasad.krishnan@gmail.com",
+      "ageCategories": [
+        "18+"
+      ],
+      "skillTier": "Intermediate",
+      "registeredEvents": [
+        "Open Singles"
+      ]
+    },
+    {
+      "name": "Janardhan",
+      "isReturningFromT1": true,
+      "age": null,
+      "flat": null,
+      "email": "kmshekee@yahoo.com",
+      "ageCategories": [],
+      "skillTier": null,
+      "registeredEvents": [
+        "Open Singles",
+        "Senior Singles",
+        "Teams"
+      ]
+    },
+    {
+      "name": "Jayaprakash",
+      "isReturningFromT1": true,
+      "age": 72,
+      "flat": "B3303",
+      "email": "jayaprakashgdavid@gmail.com",
+      "ageCategories": [
+        "50+"
+      ],
+      "skillTier": null,
+      "registeredEvents": [
+        "Senior Singles",
+        "Teams"
+      ]
+    },
+    {
+      "name": "Nikhil Prabhu Bheeman",
+      "isReturningFromT1": true,
+      "age": 35,
+      "flat": "B2304",
+      "email": "prabhuonb@gmail.com",
+      "ageCategories": [
+        "18+"
+      ],
+      "skillTier": "Amateur",
+      "registeredEvents": [
+        "Open Singles",
+        "Teams"
+      ]
+    },
+    {
+      "name": "Pranav Kamath",
+      "isReturningFromT1": true,
+      "age": 19,
+      "flat": "B 3302",
+      "email": "pranavpkamath7@gmail.com",
+      "ageCategories": [
+        "18+"
+      ],
+      "skillTier": "Intermediate",
+      "registeredEvents": [
+        "Open Singles",
+        "Teams"
+      ]
+    },
+    {
+      "name": "Pranit Sigdel",
+      "isReturningFromT1": true,
+      "age": 32,
+      "flat": "C0823",
+      "email": "pranitsigdel@gmail.com",
+      "ageCategories": [
+        "18+"
+      ],
+      "skillTier": "Advanced",
+      "registeredEvents": [
+        "Open Singles",
+        "Teams"
+      ]
+    },
+    {
+      "name": "Sathish Karanth",
+      "isReturningFromT1": true,
+      "age": 41,
+      "flat": "C3933",
+      "email": "satkarinca@yahoo.com",
+      "ageCategories": [
+        "18+"
+      ],
+      "skillTier": "Amateur",
+      "registeredEvents": [
+        "Open Singles",
+        "Senior Singles",
+        "Teams"
+      ]
+    },
+    {
+      "name": "Shailaja",
+      "isReturningFromT1": true,
+      "age": 62,
+      "flat": "B4714",
+      "email": "pranavpkamath7@gmail.com",
+      "ageCategories": [
+        "50+"
+      ],
+      "skillTier": "Intermediate",
+      "registeredEvents": [
+        "Open Singles",
+        "Senior Singles",
+        "Teams"
+      ]
+    },
+    {
+      "name": "Shyamanna",
+      "isReturningFromT1": true,
+      "age": 70,
+      "flat": "B1514",
+      "email": "kmshekee@yahoo.com",
+      "ageCategories": [
+        "50+"
+      ],
+      "skillTier": "Amateur",
+      "registeredEvents": [
+        "Senior Singles",
+        "Teams"
+      ]
+    },
+    {
+      "name": "Sricharan",
+      "isReturningFromT1": true,
+      "age": 19,
+      "flat": "B0934",
+      "email": "rsricharanrao@gmail.com",
+      "ageCategories": [
+        "18+"
+      ],
+      "skillTier": "Amateur",
+      "registeredEvents": [
+        "Open Singles",
+        "Teams"
+      ]
+    },
+    {
+      "name": "Suraj",
+      "isReturningFromT1": true,
+      "age": 34,
+      "flat": "C2731",
+      "email": "surajsd238@gmail.com",
+      "ageCategories": [
+        "18+"
+      ],
+      "skillTier": "Amateur",
+      "registeredEvents": [
+        "Teams"
+      ]
+    },
+    {
+      "name": "Tanmayi G R",
+      "isReturningFromT1": true,
+      "age": 15,
+      "flat": "B 4101",
+      "email": "grtanmayi08@gmail.com",
+      "ageCategories": [
+        "U18"
+      ],
+      "skillTier": "Amateur",
+      "registeredEvents": [
+        "Open Singles",
+        "Teams"
+      ]
+    },
+    {
+      "name": "Umesh",
+      "isReturningFromT1": false,
+      "age": null,
+      "flat": null,
+      "email": null,
+      "ageCategories": [
+        "50+"
+      ],
+      "skillTier": null,
+      "registeredEvents": [
+        "Open Singles",
+        "Senior Singles",
+        "Teams"
+      ]
+    },
+    {
+      "name": "V Patil",
+      "isReturningFromT1": false,
+      "age": null,
+      "flat": null,
+      "email": null,
+      "ageCategories": [
+        "50+"
+      ],
+      "skillTier": null,
+      "registeredEvents": [
+        "Open Singles",
+        "Senior Singles",
+        "Teams"
+      ]
+    }
+  ],
+  "matches": [
+    {
+      "matchIndex": 1,
+      "event": "Senior Singles",
+      "format": "Singles",
+      "stage": "Group-A",
+      "date": "2026-01-18",
+      "side1": [
+        "Gowri G"
+      ],
+      "side2": [
+        "Jayaprakash"
+      ],
+      "sets": [
+        [
+          11,
+          8
+        ],
+        [
+          11,
+          6
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Gowri G"
+      ],
+      "losers": [
+        "Jayaprakash"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 2,
+      "event": "Senior Singles",
+      "format": "Singles",
+      "stage": "Group-A",
+      "date": "2026-01-18",
+      "side1": [
+        "Janardhan"
+      ],
+      "side2": [
+        "Gowri G"
+      ],
+      "sets": [
+        [
+          8,
+          11
+        ],
+        [
+          11,
+          9
+        ],
+        [
+          10,
+          12
+        ]
+      ],
+      "side1SetsWon": 1,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "Gowri G"
+      ],
+      "losers": [
+        "Janardhan"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 3,
+      "event": "Senior Singles",
+      "format": "Singles",
+      "stage": "Group-A",
+      "date": "2026-01-18",
+      "side1": [
+        "Janardhan"
+      ],
+      "side2": [
+        "Jayaprakash"
+      ],
+      "sets": [
+        [
+          11,
+          8
+        ],
+        [
+          11,
+          5
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Janardhan"
+      ],
+      "losers": [
+        "Jayaprakash"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 4,
+      "event": "Senior Singles",
+      "format": "Singles",
+      "stage": "Group-B",
+      "date": "2026-01-18",
+      "side1": [
+        "Umesh"
+      ],
+      "side2": [
+        "Shailaja"
+      ],
+      "sets": [
+        [
+          3,
+          11
+        ],
+        [
+          5,
+          11
+        ]
+      ],
+      "side1SetsWon": 0,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "Shailaja"
+      ],
+      "losers": [
+        "Umesh"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 5,
+      "event": "Senior Singles",
+      "format": "Singles",
+      "stage": "Group-B",
+      "date": "2026-01-18",
+      "side1": [
+        "Shailaja"
+      ],
+      "side2": [
+        "V Patil"
+      ],
+      "sets": [
+        [
+          11,
+          5
+        ],
+        [
+          11,
+          0
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Shailaja"
+      ],
+      "losers": [
+        "V Patil"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 6,
+      "event": "Senior Singles",
+      "format": "Singles",
+      "stage": "Group-B",
+      "date": "2026-01-18",
+      "side1": [
+        "Umesh"
+      ],
+      "side2": [
+        "V Patil"
+      ],
+      "sets": [
+        [
+          8,
+          11
+        ],
+        [
+          11,
+          4
+        ],
+        [
+          7,
+          11
+        ]
+      ],
+      "side1SetsWon": 1,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "V Patil"
+      ],
+      "losers": [
+        "Umesh"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 7,
+      "event": "Senior Singles",
+      "format": "Singles",
+      "stage": "Group-C",
+      "date": "2026-01-18",
+      "side1": [
+        "Sathish Karanth"
+      ],
+      "side2": [
+        "Shyamanna"
+      ],
+      "sets": [
+        [
+          11,
+          7
+        ],
+        [
+          11,
+          1
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Sathish Karanth"
+      ],
+      "losers": [
+        "Shyamanna"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 8,
+      "event": "Senior Singles",
+      "format": "Singles",
+      "stage": "Group-C",
+      "date": "2026-01-18",
+      "side1": [
+        "Balaji G"
+      ],
+      "side2": [
+        "Shyamanna"
+      ],
+      "sets": [
+        [
+          11,
+          5
+        ],
+        [
+          11,
+          3
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Balaji G"
+      ],
+      "losers": [
+        "Shyamanna"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 9,
+      "event": "Senior Singles",
+      "format": "Singles",
+      "stage": "Group-C",
+      "date": "2026-01-18",
+      "side1": [
+        "Balaji G"
+      ],
+      "side2": [
+        "Sathish Karanth"
+      ],
+      "sets": [
+        [
+          11,
+          8
+        ],
+        [
+          11,
+          8
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Balaji G"
+      ],
+      "losers": [
+        "Sathish Karanth"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 10,
+      "event": "Senior Singles",
+      "format": "Singles",
+      "stage": "Finals",
+      "date": "2026-01-18",
+      "side1": [
+        "Shailaja"
+      ],
+      "side2": [
+        "Balaji G"
+      ],
+      "sets": [
+        [
+          6,
+          11
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          4,
+          11
+        ]
+      ],
+      "side1SetsWon": 0,
+      "side2SetsWon": 3,
+      "winnerSide": 2,
+      "winners": [
+        "Balaji G"
+      ],
+      "losers": [
+        "Shailaja"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 11,
+      "event": "Senior Singles",
+      "format": "Singles",
+      "stage": "Finals",
+      "date": "2026-01-18",
+      "side1": [
+        "Balaji G"
+      ],
+      "side2": [
+        "Gowri G"
+      ],
+      "sets": [
+        [
+          11,
+          5
+        ],
+        [
+          11,
+          5
+        ],
+        [
+          12,
+          10
+        ]
+      ],
+      "side1SetsWon": 3,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Balaji G"
+      ],
+      "losers": [
+        "Gowri G"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 12,
+      "event": "Senior Singles",
+      "format": "Singles",
+      "stage": "Finals",
+      "date": "2026-01-18",
+      "side1": [
+        "Gowri G"
+      ],
+      "side2": [
+        "Shailaja"
+      ],
+      "sets": [
+        [
+          11,
+          4
+        ],
+        [
+          14,
+          12
+        ],
+        [
+          9,
+          11
+        ],
+        [
+          11,
+          6
+        ]
+      ],
+      "side1SetsWon": 3,
+      "side2SetsWon": 1,
+      "winnerSide": 1,
+      "winners": [
+        "Gowri G"
+      ],
+      "losers": [
+        "Shailaja"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 13,
+      "event": "Open Singles",
+      "format": "Singles",
+      "stage": "Group-A",
+      "date": "2026-01-18",
+      "side1": [
+        "Nikhil Prabhu Bheeman"
+      ],
+      "side2": [
+        "Gaurav Rawal"
+      ],
+      "sets": [
+        [
+          11,
+          9
+        ],
+        [
+          4,
+          11
+        ],
+        [
+          11,
+          9
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 1,
+      "winnerSide": 1,
+      "winners": [
+        "Nikhil Prabhu Bheeman"
+      ],
+      "losers": [
+        "Gaurav Rawal"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 14,
+      "event": "Open Singles",
+      "format": "Singles",
+      "stage": "Group-A",
+      "date": "2026-01-18",
+      "side1": [
+        "Sathish Karanth"
+      ],
+      "side2": [
+        "Janardhan"
+      ],
+      "sets": [
+        [
+          11,
+          8
+        ],
+        [
+          11,
+          5
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Sathish Karanth"
+      ],
+      "losers": [
+        "Janardhan"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 15,
+      "event": "Open Singles",
+      "format": "Singles",
+      "stage": "Group-A",
+      "date": "2026-01-18",
+      "side1": [
+        "Nikhil Prabhu Bheeman"
+      ],
+      "side2": [
+        "Sathish Karanth"
+      ],
+      "sets": [
+        [
+          11,
+          6
+        ],
+        [
+          5,
+          11
+        ],
+        [
+          9,
+          11
+        ]
+      ],
+      "side1SetsWon": 1,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "Sathish Karanth"
+      ],
+      "losers": [
+        "Nikhil Prabhu Bheeman"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 16,
+      "event": "Open Singles",
+      "format": "Singles",
+      "stage": "Group-A",
+      "date": "2026-01-18",
+      "side1": [
+        "Janardhan"
+      ],
+      "side2": [
+        "Gaurav Rawal"
+      ],
+      "sets": [
+        [
+          3,
+          11
+        ],
+        [
+          6,
+          11
+        ]
+      ],
+      "side1SetsWon": 0,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "Gaurav Rawal"
+      ],
+      "losers": [
+        "Janardhan"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 17,
+      "event": "Open Singles",
+      "format": "Singles",
+      "stage": "Group-A",
+      "date": "2026-01-18",
+      "side1": [
+        "Gaurav Rawal"
+      ],
+      "side2": [
+        "Sathish Karanth"
+      ],
+      "sets": [
+        [
+          12,
+          10
+        ],
+        [
+          11,
+          7
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Gaurav Rawal"
+      ],
+      "losers": [
+        "Sathish Karanth"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 18,
+      "event": "Open Singles",
+      "format": "Singles",
+      "stage": "Group-A",
+      "date": "2026-01-18",
+      "side1": [
+        "Nikhil Prabhu Bheeman"
+      ],
+      "side2": [
+        "Janardhan"
+      ],
+      "sets": [
+        [
+          11,
+          9
+        ],
+        [
+          11,
+          4
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Nikhil Prabhu Bheeman"
+      ],
+      "losers": [
+        "Janardhan"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 19,
+      "event": "Open Singles",
+      "format": "Singles",
+      "stage": "Group-B",
+      "date": "2026-01-18",
+      "side1": [
+        "V Patil"
+      ],
+      "side2": [
+        "Shailaja"
+      ],
+      "sets": [
+        [
+          4,
+          11
+        ],
+        [
+          4,
+          11
+        ]
+      ],
+      "side1SetsWon": 0,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "Shailaja"
+      ],
+      "losers": [
+        "V Patil"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 20,
+      "event": "Open Singles",
+      "format": "Singles",
+      "stage": "Group-B",
+      "date": "2026-01-18",
+      "side1": [
+        "Guruprasad Krishnan"
+      ],
+      "side2": [
+        "Gautam Gilhotra"
+      ],
+      "sets": [],
+      "side1SetsWon": 0,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Guruprasad Krishnan"
+      ],
+      "losers": [
+        "Gautam Gilhotra"
+      ],
+      "isWalkover": true
+    },
+    {
+      "matchIndex": 21,
+      "event": "Open Singles",
+      "format": "Singles",
+      "stage": "Group-B",
+      "date": "2026-01-18",
+      "side1": [
+        "V Patil"
+      ],
+      "side2": [
+        "Guruprasad Krishnan"
+      ],
+      "sets": [
+        [
+          12,
+          10
+        ],
+        [
+          4,
+          11
+        ],
+        [
+          6,
+          11
+        ]
+      ],
+      "side1SetsWon": 1,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "Guruprasad Krishnan"
+      ],
+      "losers": [
+        "V Patil"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 22,
+      "event": "Open Singles",
+      "format": "Singles",
+      "stage": "Group-B",
+      "date": "2026-01-18",
+      "side1": [
+        "Shailaja"
+      ],
+      "side2": [
+        "Gautam Gilhotra"
+      ],
+      "sets": [],
+      "side1SetsWon": 0,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Shailaja"
+      ],
+      "losers": [
+        "Gautam Gilhotra"
+      ],
+      "isWalkover": true
+    },
+    {
+      "matchIndex": 23,
+      "event": "Open Singles",
+      "format": "Singles",
+      "stage": "Group-B",
+      "date": "2026-01-18",
+      "side1": [
+        "Shailaja"
+      ],
+      "side2": [
+        "Guruprasad Krishnan"
+      ],
+      "sets": [
+        [
+          11,
+          3
+        ],
+        [
+          11,
+          1
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Shailaja"
+      ],
+      "losers": [
+        "Guruprasad Krishnan"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 24,
+      "event": "Open Singles",
+      "format": "Singles",
+      "stage": "Group-B",
+      "date": "2026-01-18",
+      "side1": [
+        "V Patil"
+      ],
+      "side2": [
+        "Gautam Gilhotra"
+      ],
+      "sets": [],
+      "side1SetsWon": 0,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "V Patil"
+      ],
+      "losers": [
+        "Gautam Gilhotra"
+      ],
+      "isWalkover": true
+    },
+    {
+      "matchIndex": 25,
+      "event": "Open Singles",
+      "format": "Singles",
+      "stage": "Group-C",
+      "date": "2026-01-18",
+      "side1": [
+        "Sricharan"
+      ],
+      "side2": [
+        "Pranav Kamath"
+      ],
+      "sets": [
+        [
+          4,
+          11
+        ],
+        [
+          10,
+          12
+        ]
+      ],
+      "side1SetsWon": 0,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "Pranav Kamath"
+      ],
+      "losers": [
+        "Sricharan"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 26,
+      "event": "Open Singles",
+      "format": "Singles",
+      "stage": "Group-C",
+      "date": "2026-01-18",
+      "side1": [
+        "Pranit Sigdel"
+      ],
+      "side2": [
+        "Gowri G"
+      ],
+      "sets": [
+        [
+          11,
+          9
+        ],
+        [
+          10,
+          12
+        ],
+        [
+          11,
+          7
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 1,
+      "winnerSide": 1,
+      "winners": [
+        "Pranit Sigdel"
+      ],
+      "losers": [
+        "Gowri G"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 27,
+      "event": "Open Singles",
+      "format": "Singles",
+      "stage": "Group-C",
+      "date": "2026-01-18",
+      "side1": [
+        "Sricharan"
+      ],
+      "side2": [
+        "Pranit Sigdel"
+      ],
+      "sets": [
+        [
+          12,
+          10
+        ],
+        [
+          6,
+          11
+        ],
+        [
+          12,
+          14
+        ]
+      ],
+      "side1SetsWon": 1,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "Pranit Sigdel"
+      ],
+      "losers": [
+        "Sricharan"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 28,
+      "event": "Open Singles",
+      "format": "Singles",
+      "stage": "Group-C",
+      "date": "2026-01-18",
+      "side1": [
+        "Pranav Kamath"
+      ],
+      "side2": [
+        "Gowri G"
+      ],
+      "sets": [
+        [
+          11,
+          7
+        ],
+        [
+          8,
+          11
+        ],
+        [
+          11,
+          7
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 1,
+      "winnerSide": 1,
+      "winners": [
+        "Pranav Kamath"
+      ],
+      "losers": [
+        "Gowri G"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 29,
+      "event": "Open Singles",
+      "format": "Singles",
+      "stage": "Group-C",
+      "date": "2026-01-18",
+      "side1": [
+        "Sricharan"
+      ],
+      "side2": [
+        "Gowri G"
+      ],
+      "sets": [
+        [
+          9,
+          11
+        ],
+        [
+          11,
+          7
+        ],
+        [
+          11,
+          4
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 1,
+      "winnerSide": 1,
+      "winners": [
+        "Sricharan"
+      ],
+      "losers": [
+        "Gowri G"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 30,
+      "event": "Open Singles",
+      "format": "Singles",
+      "stage": "Group-C",
+      "date": "2026-01-18",
+      "side1": [
+        "Pranav Kamath"
+      ],
+      "side2": [
+        "Pranit Sigdel"
+      ],
+      "sets": [
+        [
+          11,
+          4
+        ],
+        [
+          11,
+          8
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Pranav Kamath"
+      ],
+      "losers": [
+        "Pranit Sigdel"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 31,
+      "event": "Open Singles",
+      "format": "Singles",
+      "stage": "Group-C",
+      "date": "2026-01-18",
+      "side1": [
+        "Darshan"
+      ],
+      "side2": [
+        "Pranav Kamath"
+      ],
+      "sets": [
+        [
+          11,
+          8
+        ],
+        [
+          5,
+          11
+        ],
+        [
+          9,
+          11
+        ]
+      ],
+      "side1SetsWon": 1,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "Pranav Kamath"
+      ],
+      "losers": [
+        "Darshan"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 32,
+      "event": "Open Singles",
+      "format": "Singles",
+      "stage": "Group-C",
+      "date": "2026-01-18",
+      "side1": [
+        "Darshan"
+      ],
+      "side2": [
+        "Sricharan"
+      ],
+      "sets": [
+        [
+          7,
+          11
+        ],
+        [
+          11,
+          9
+        ],
+        [
+          14,
+          12
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 1,
+      "winnerSide": 1,
+      "winners": [
+        "Darshan"
+      ],
+      "losers": [
+        "Sricharan"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 33,
+      "event": "Open Singles",
+      "format": "Singles",
+      "stage": "Group-C",
+      "date": "2026-01-18",
+      "side1": [
+        "Darshan"
+      ],
+      "side2": [
+        "Pranit Sigdel"
+      ],
+      "sets": [
+        [
+          9,
+          11
+        ],
+        [
+          5,
+          11
+        ]
+      ],
+      "side1SetsWon": 0,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "Pranit Sigdel"
+      ],
+      "losers": [
+        "Darshan"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 34,
+      "event": "Open Singles",
+      "format": "Singles",
+      "stage": "Group-C",
+      "date": "2026-01-18",
+      "side1": [
+        "Darshan"
+      ],
+      "side2": [
+        "Gowri G"
+      ],
+      "sets": [
+        [
+          11,
+          9
+        ],
+        [
+          11,
+          4
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Darshan"
+      ],
+      "losers": [
+        "Gowri G"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 35,
+      "event": "Open Singles",
+      "format": "Singles",
+      "stage": "Group-D",
+      "date": "2026-01-18",
+      "side1": [
+        "Gopi Bhattacharya"
+      ],
+      "side2": [
+        "Tanmayi G R"
+      ],
+      "sets": [
+        [
+          11,
+          7
+        ],
+        [
+          14,
+          12
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Gopi Bhattacharya"
+      ],
+      "losers": [
+        "Tanmayi G R"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 36,
+      "event": "Open Singles",
+      "format": "Singles",
+      "stage": "Group-D",
+      "date": "2026-01-18",
+      "side1": [
+        "Balaji G"
+      ],
+      "side2": [
+        "Umesh"
+      ],
+      "sets": [
+        [
+          11,
+          8
+        ],
+        [
+          13,
+          11
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Balaji G"
+      ],
+      "losers": [
+        "Umesh"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 37,
+      "event": "Open Singles",
+      "format": "Singles",
+      "stage": "Group-D",
+      "date": "2026-01-18",
+      "side1": [
+        "Gopi Bhattacharya"
+      ],
+      "side2": [
+        "Balaji G"
+      ],
+      "sets": [
+        [
+          11,
+          2
+        ],
+        [
+          13,
+          11
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Gopi Bhattacharya"
+      ],
+      "losers": [
+        "Balaji G"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 38,
+      "event": "Open Singles",
+      "format": "Singles",
+      "stage": "Group-D",
+      "date": "2026-01-18",
+      "side1": [
+        "Tanmayi G R"
+      ],
+      "side2": [
+        "Umesh"
+      ],
+      "sets": [
+        [
+          11,
+          2
+        ],
+        [
+          11,
+          5
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Tanmayi G R"
+      ],
+      "losers": [
+        "Umesh"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 39,
+      "event": "Open Singles",
+      "format": "Singles",
+      "stage": "Group-D",
+      "date": "2026-01-18",
+      "side1": [
+        "Gopi Bhattacharya"
+      ],
+      "side2": [
+        "Umesh"
+      ],
+      "sets": [
+        [
+          11,
+          1
+        ],
+        [
+          11,
+          6
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Gopi Bhattacharya"
+      ],
+      "losers": [
+        "Umesh"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 40,
+      "event": "Open Singles",
+      "format": "Singles",
+      "stage": "Group-D",
+      "date": "2026-01-18",
+      "side1": [
+        "Tanmayi G R"
+      ],
+      "side2": [
+        "Balaji G"
+      ],
+      "sets": [
+        [
+          8,
+          11
+        ],
+        [
+          9,
+          11
+        ]
+      ],
+      "side1SetsWon": 0,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "Balaji G"
+      ],
+      "losers": [
+        "Tanmayi G R"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 41,
+      "event": "Open Singles",
+      "format": "Singles",
+      "stage": "QF",
+      "date": "2026-01-18",
+      "side1": [
+        "Pranav Kamath"
+      ],
+      "side2": [
+        "Balaji G"
+      ],
+      "sets": [
+        [
+          11,
+          7
+        ],
+        [
+          11,
+          8
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Pranav Kamath"
+      ],
+      "losers": [
+        "Balaji G"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 42,
+      "event": "Open Singles",
+      "format": "Singles",
+      "stage": "QF",
+      "date": "2026-01-18",
+      "side1": [
+        "Pranit Sigdel"
+      ],
+      "side2": [
+        "Gopi Bhattacharya"
+      ],
+      "sets": [
+        [
+          4,
+          11
+        ],
+        [
+          10,
+          12
+        ]
+      ],
+      "side1SetsWon": 0,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "Gopi Bhattacharya"
+      ],
+      "losers": [
+        "Pranit Sigdel"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 43,
+      "event": "Open Singles",
+      "format": "Singles",
+      "stage": "QF",
+      "date": "2026-01-18",
+      "side1": [
+        "Gaurav Rawal"
+      ],
+      "side2": [
+        "Guruprasad Krishnan"
+      ],
+      "sets": [
+        [
+          11,
+          3
+        ],
+        [
+          11,
+          1
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Gaurav Rawal"
+      ],
+      "losers": [
+        "Guruprasad Krishnan"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 44,
+      "event": "Open Singles",
+      "format": "Singles",
+      "stage": "QF",
+      "date": "2026-01-18",
+      "side1": [
+        "Nikhil Prabhu Bheeman"
+      ],
+      "side2": [
+        "Shailaja"
+      ],
+      "sets": [
+        [
+          11,
+          5
+        ],
+        [
+          11,
+          6
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Nikhil Prabhu Bheeman"
+      ],
+      "losers": [
+        "Shailaja"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 45,
+      "event": "Open Singles",
+      "format": "Singles",
+      "stage": "SF",
+      "date": "2026-01-18",
+      "side1": [
+        "Pranav Kamath"
+      ],
+      "side2": [
+        "Nikhil Prabhu Bheeman"
+      ],
+      "sets": [
+        [
+          11,
+          6
+        ],
+        [
+          6,
+          11
+        ],
+        [
+          11,
+          5
+        ],
+        [
+          16,
+          14
+        ]
+      ],
+      "side1SetsWon": 3,
+      "side2SetsWon": 1,
+      "winnerSide": 1,
+      "winners": [
+        "Pranav Kamath"
+      ],
+      "losers": [
+        "Nikhil Prabhu Bheeman"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 46,
+      "event": "Open Singles",
+      "format": "Singles",
+      "stage": "SF",
+      "date": "2026-01-18",
+      "side1": [
+        "Gaurav Rawal"
+      ],
+      "side2": [
+        "Gopi Bhattacharya"
+      ],
+      "sets": [
+        [
+          11,
+          6
+        ],
+        [
+          9,
+          11
+        ],
+        [
+          10,
+          12
+        ],
+        [
+          9,
+          11
+        ]
+      ],
+      "side1SetsWon": 1,
+      "side2SetsWon": 3,
+      "winnerSide": 2,
+      "winners": [
+        "Gopi Bhattacharya"
+      ],
+      "losers": [
+        "Gaurav Rawal"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 47,
+      "event": "Open Singles",
+      "format": "Singles",
+      "stage": "Third Place",
+      "date": "2026-01-18",
+      "side1": [
+        "Nikhil Prabhu Bheeman"
+      ],
+      "side2": [
+        "Gaurav Rawal"
+      ],
+      "sets": [
+        [
+          7,
+          11
+        ],
+        [
+          7,
+          11
+        ]
+      ],
+      "side1SetsWon": 0,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "Gaurav Rawal"
+      ],
+      "losers": [
+        "Nikhil Prabhu Bheeman"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 48,
+      "event": "Open Singles",
+      "format": "Singles",
+      "stage": "Final",
+      "date": "2026-01-18",
+      "side1": [
+        "Gopi Bhattacharya"
+      ],
+      "side2": [
+        "Pranav Kamath"
+      ],
+      "sets": [
+        [
+          9,
+          11
+        ],
+        [
+          9,
+          11
+        ],
+        [
+          11,
+          5
+        ],
+        [
+          13,
+          11
+        ],
+        [
+          11,
+          8
+        ]
+      ],
+      "side1SetsWon": 3,
+      "side2SetsWon": 2,
+      "winnerSide": 1,
+      "winners": [
+        "Gopi Bhattacharya"
+      ],
+      "losers": [
+        "Pranav Kamath"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 49,
+      "event": "Teams",
+      "format": "Teams",
+      "stage": "Team A vs B",
+      "date": "2026-01-18",
+      "side1": [
+        "Pranav Kamath"
+      ],
+      "side2": [
+        "Umesh"
+      ],
+      "sets": [
+        [
+          11,
+          8
+        ],
+        [
+          11,
+          3
+        ],
+        [
+          13,
+          11
+        ]
+      ],
+      "side1SetsWon": 3,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Pranav Kamath"
+      ],
+      "losers": [
+        "Umesh"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 50,
+      "event": "Teams",
+      "format": "Teams",
+      "stage": "Team A vs B",
+      "date": "2026-01-18",
+      "side1": [
+        "V Patil"
+      ],
+      "side2": [
+        "Gaurav Rawal"
+      ],
+      "sets": [
+        [
+          2,
+          11
+        ],
+        [
+          3,
+          11
+        ],
+        [
+          5,
+          11
+        ]
+      ],
+      "side1SetsWon": 0,
+      "side2SetsWon": 3,
+      "winnerSide": 2,
+      "winners": [
+        "Gaurav Rawal"
+      ],
+      "losers": [
+        "V Patil"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 51,
+      "event": "Teams",
+      "format": "Teams",
+      "stage": "Team A vs B",
+      "date": "2026-01-18",
+      "side1": [
+        "Sricharan",
+        "Balaji G"
+      ],
+      "side2": [
+        "Pranit Sigdel",
+        "Tanmayi G R"
+      ],
+      "sets": [
+        [
+          11,
+          7
+        ],
+        [
+          6,
+          11
+        ],
+        [
+          11,
+          9
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 1,
+      "winnerSide": 1,
+      "winners": [
+        "Sricharan",
+        "Balaji G"
+      ],
+      "losers": [
+        "Pranit Sigdel",
+        "Tanmayi G R"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 52,
+      "event": "Teams",
+      "format": "Teams",
+      "stage": "Team A vs B",
+      "date": "2026-01-18",
+      "side1": [
+        "Pranav Kamath",
+        "Balaji G"
+      ],
+      "side2": [
+        "Gowri G",
+        "Gaurav Rawal"
+      ],
+      "sets": [
+        [
+          11,
+          3
+        ],
+        [
+          11,
+          6
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Pranav Kamath",
+        "Balaji G"
+      ],
+      "losers": [
+        "Gowri G",
+        "Gaurav Rawal"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 53,
+      "event": "Teams",
+      "format": "Teams",
+      "stage": "Team B vs C",
+      "date": "2026-01-18",
+      "side1": [
+        "Umesh"
+      ],
+      "side2": [
+        "Gopi Bhattacharya"
+      ],
+      "sets": [
+        [
+          4,
+          11
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          4,
+          11
+        ]
+      ],
+      "side1SetsWon": 0,
+      "side2SetsWon": 3,
+      "winnerSide": 2,
+      "winners": [
+        "Gopi Bhattacharya"
+      ],
+      "losers": [
+        "Umesh"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 54,
+      "event": "Teams",
+      "format": "Teams",
+      "stage": "Team B vs C",
+      "date": "2026-01-18",
+      "side1": [
+        "Tanmayi G R",
+        "Gowri G"
+      ],
+      "side2": [
+        "Suraj",
+        "Nikhil Prabhu Bheeman"
+      ],
+      "sets": [
+        [
+          9,
+          11
+        ],
+        [
+          9,
+          11
+        ],
+        [
+          11,
+          13
+        ]
+      ],
+      "side1SetsWon": 0,
+      "side2SetsWon": 3,
+      "winnerSide": 2,
+      "winners": [
+        "Suraj",
+        "Nikhil Prabhu Bheeman"
+      ],
+      "losers": [
+        "Tanmayi G R",
+        "Gowri G"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 55,
+      "event": "Teams",
+      "format": "Teams",
+      "stage": "Team B vs C",
+      "date": "2026-01-18",
+      "side1": [
+        "Gaurav Rawal"
+      ],
+      "side2": [
+        "Sathish Karanth"
+      ],
+      "sets": [
+        [
+          11,
+          3
+        ],
+        [
+          13,
+          15
+        ],
+        [
+          11,
+          9
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 1,
+      "winnerSide": 1,
+      "winners": [
+        "Gaurav Rawal"
+      ],
+      "losers": [
+        "Sathish Karanth"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 56,
+      "event": "Teams",
+      "format": "Teams",
+      "stage": "Team A vs C",
+      "date": "2026-01-18",
+      "side1": [
+        "V Patil"
+      ],
+      "side2": [
+        "Sathish Karanth"
+      ],
+      "sets": [
+        [
+          3,
+          11
+        ],
+        [
+          2,
+          11
+        ],
+        [
+          6,
+          11
+        ]
+      ],
+      "side1SetsWon": 0,
+      "side2SetsWon": 3,
+      "winnerSide": 2,
+      "winners": [
+        "Sathish Karanth"
+      ],
+      "losers": [
+        "V Patil"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 57,
+      "event": "Teams",
+      "format": "Teams",
+      "stage": "Team A vs C",
+      "date": "2026-01-18",
+      "side1": [
+        "Pranav Kamath"
+      ],
+      "side2": [
+        "Gopi Bhattacharya"
+      ],
+      "sets": [
+        [
+          11,
+          8
+        ],
+        [
+          5,
+          11
+        ],
+        [
+          8,
+          11
+        ]
+      ],
+      "side1SetsWon": 1,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "Gopi Bhattacharya"
+      ],
+      "losers": [
+        "Pranav Kamath"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 58,
+      "event": "Teams",
+      "format": "Teams",
+      "stage": "Team A vs C",
+      "date": "2026-01-18",
+      "side1": [
+        "Sricharan",
+        "Balaji G"
+      ],
+      "side2": [
+        "Nikhil Prabhu Bheeman",
+        "Gopi Bhattacharya"
+      ],
+      "sets": [
+        [
+          11,
+          9
+        ],
+        [
+          5,
+          11
+        ],
+        [
+          9,
+          11
+        ]
+      ],
+      "side1SetsWon": 1,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "Nikhil Prabhu Bheeman",
+        "Gopi Bhattacharya"
+      ],
+      "losers": [
+        "Sricharan",
+        "Balaji G"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 59,
+      "event": "Teams",
+      "format": "Teams",
+      "stage": "Team A vs D",
+      "date": "2026-01-18",
+      "side1": [
+        "V Patil"
+      ],
+      "side2": [
+        "Janardhan"
+      ],
+      "sets": [
+        [
+          4,
+          11
+        ],
+        [
+          4,
+          11
+        ],
+        [
+          8,
+          11
+        ]
+      ],
+      "side1SetsWon": 0,
+      "side2SetsWon": 3,
+      "winnerSide": 2,
+      "winners": [
+        "Janardhan"
+      ],
+      "losers": [
+        "V Patil"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 60,
+      "event": "Teams",
+      "format": "Teams",
+      "stage": "Team A vs D",
+      "date": "2026-01-18",
+      "side1": [
+        "Balaji G"
+      ],
+      "side2": [
+        "Jayaprakash"
+      ],
+      "sets": [
+        [
+          11,
+          3
+        ],
+        [
+          11,
+          3
+        ],
+        [
+          11,
+          3
+        ]
+      ],
+      "side1SetsWon": 3,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Balaji G"
+      ],
+      "losers": [
+        "Jayaprakash"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 61,
+      "event": "Teams",
+      "format": "Teams",
+      "stage": "Team A vs D",
+      "date": "2026-01-18",
+      "side1": [
+        "Pranav Kamath",
+        "Balaji G"
+      ],
+      "side2": [
+        "Shailaja",
+        "Gautam Gilhotra"
+      ],
+      "sets": [
+        [
+          13,
+          11
+        ],
+        [
+          11,
+          5
+        ],
+        [
+          12,
+          10
+        ]
+      ],
+      "side1SetsWon": 3,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Pranav Kamath",
+        "Balaji G"
+      ],
+      "losers": [
+        "Shailaja",
+        "Gautam Gilhotra"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 62,
+      "event": "Teams",
+      "format": "Teams",
+      "stage": "Team A vs D",
+      "date": "2026-01-18",
+      "side1": [
+        "Pranav Kamath",
+        "Sricharan"
+      ],
+      "side2": [
+        "Amalendu Panda",
+        "Gautam Gilhotra"
+      ],
+      "sets": [
+        [
+          8,
+          11
+        ],
+        [
+          5,
+          11
+        ],
+        [
+          5,
+          11
+        ]
+      ],
+      "side1SetsWon": 0,
+      "side2SetsWon": 3,
+      "winnerSide": 2,
+      "winners": [
+        "Amalendu Panda",
+        "Gautam Gilhotra"
+      ],
+      "losers": [
+        "Pranav Kamath",
+        "Sricharan"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 63,
+      "event": "Teams",
+      "format": "Teams",
+      "stage": "Team A vs D (Tie-Breaker)",
+      "date": "2026-01-18",
+      "side1": [
+        "Pranav Kamath"
+      ],
+      "side2": [
+        "Gautam Gilhotra"
+      ],
+      "sets": [
+        [
+          11,
+          8
+        ]
+      ],
+      "side1SetsWon": 1,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Pranav Kamath"
+      ],
+      "losers": [
+        "Gautam Gilhotra"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 64,
+      "event": "Teams",
+      "format": "Teams",
+      "stage": "Team B vs D",
+      "date": "2026-01-18",
+      "side1": [
+        "Tanmayi G R"
+      ],
+      "side2": [
+        "Janardhan"
+      ],
+      "sets": [
+        [
+          11,
+          3
+        ],
+        [
+          11,
+          6
+        ],
+        [
+          11,
+          7
+        ]
+      ],
+      "side1SetsWon": 3,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Tanmayi G R"
+      ],
+      "losers": [
+        "Janardhan"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 65,
+      "event": "Teams",
+      "format": "Teams",
+      "stage": "Team B vs D",
+      "date": "2026-01-18",
+      "side1": [
+        "Gaurav Rawal"
+      ],
+      "side2": [
+        "Shailaja"
+      ],
+      "sets": [
+        [
+          11,
+          3
+        ],
+        [
+          11,
+          8
+        ],
+        [
+          13,
+          11
+        ]
+      ],
+      "side1SetsWon": 3,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Gaurav Rawal"
+      ],
+      "losers": [
+        "Shailaja"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 66,
+      "event": "Teams",
+      "format": "Teams",
+      "stage": "Team B vs D",
+      "date": "2026-01-18",
+      "side1": [
+        "Umesh",
+        "Gowri G"
+      ],
+      "side2": [
+        "Jayaprakash",
+        "Janardhan"
+      ],
+      "sets": [
+        [
+          11,
+          7
+        ],
+        [
+          6,
+          11
+        ],
+        [
+          11,
+          4
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 1,
+      "winnerSide": 1,
+      "winners": [
+        "Umesh",
+        "Gowri G"
+      ],
+      "losers": [
+        "Jayaprakash",
+        "Janardhan"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 67,
+      "event": "Teams",
+      "format": "Teams",
+      "stage": "Team C vs D",
+      "date": "2026-01-18",
+      "side1": [
+        "Nikhil Prabhu Bheeman"
+      ],
+      "side2": [
+        "Amalendu Panda"
+      ],
+      "sets": [
+        [
+          3,
+          11
+        ],
+        [
+          5,
+          11
+        ],
+        [
+          11,
+          4
+        ]
+      ],
+      "side1SetsWon": 1,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "Amalendu Panda"
+      ],
+      "losers": [
+        "Nikhil Prabhu Bheeman"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 68,
+      "event": "Teams",
+      "format": "Teams",
+      "stage": "Team C vs D",
+      "date": "2026-01-18",
+      "side1": [
+        "Gopi Bhattacharya"
+      ],
+      "side2": [
+        "Shailaja"
+      ],
+      "sets": [
+        [
+          11,
+          5
+        ],
+        [
+          11,
+          6
+        ],
+        [
+          11,
+          4
+        ]
+      ],
+      "side1SetsWon": 3,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Gopi Bhattacharya"
+      ],
+      "losers": [
+        "Shailaja"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 69,
+      "event": "Teams",
+      "format": "Teams",
+      "stage": "Team C vs D",
+      "date": "2026-01-18",
+      "side1": [
+        "Nikhil Prabhu Bheeman",
+        "Sathish Karanth"
+      ],
+      "side2": [
+        "Amalendu Panda",
+        "Gautam Gilhotra"
+      ],
+      "sets": [
+        [
+          7,
+          11
+        ],
+        [
+          11,
+          8
+        ],
+        [
+          7,
+          11
+        ]
+      ],
+      "side1SetsWon": 1,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "Amalendu Panda",
+        "Gautam Gilhotra"
+      ],
+      "losers": [
+        "Nikhil Prabhu Bheeman",
+        "Sathish Karanth"
+      ],
+      "isWalkover": false
+    },
+    {
+      "matchIndex": 70,
+      "event": "Teams",
+      "format": "Teams",
+      "stage": "Team C vs D",
+      "date": "2026-01-18",
+      "side1": [
+        "Suraj",
+        "Shyamanna"
+      ],
+      "side2": [
+        "Jayaprakash",
+        "Janardhan"
+      ],
+      "sets": [
+        [
+          11,
+          4
+        ],
+        [
+          11,
+          9
+        ],
+        [
+          9,
+          11
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 1,
+      "winnerSide": 1,
+      "winners": [
+        "Suraj",
+        "Shyamanna"
+      ],
+      "losers": [
+        "Jayaprakash",
+        "Janardhan"
+      ],
+      "isWalkover": false
+    }
+  ],
+  "rallyChallenge": []
+}

@@ -1,0 +1,4481 @@
+{
+  "tournament": {
+    "name": "Apartment TT Tournament \u2014 July 2025",
+    "startDate": "2025-07-25",
+    "endDate": "2025-07-27",
+    "events": [
+      "Singles 18+",
+      "Singles 50+",
+      "Singles U18",
+      "Doubles",
+      "Mixed Doubles",
+      "Teams",
+      "Rally Challenge"
+    ],
+    "champions": {
+      "Singles 18+": [
+        "Pranav Kamath"
+      ],
+      "Singles 50+": [
+        "Amalendu Panda"
+      ],
+      "Singles U18": [
+        "Tanmayi G R"
+      ],
+      "Doubles": [
+        "Gautam Gilhotra",
+        "Vijesh Shetty"
+      ],
+      "Mixed Doubles": [
+        "Gopi Bhattacharya",
+        "Ushas K K"
+      ],
+      "Teams": [
+        "TEAM A"
+      ],
+      "Rally Challenge": [
+        "Gopi Bhattacharya",
+        "Pranav Kamath"
+      ]
+    }
+  },
+  "players": [
+    {
+      "name": "Akilesh",
+      "age": 20,
+      "flat": "C0901",
+      "email": "akileshsankar04@gmail.com",
+      "ageCategories": [
+        "18+"
+      ],
+      "skillTier": null,
+      "registeredEvents": [
+        "Doubles"
+      ]
+    },
+    {
+      "name": "Amalendu Panda",
+      "age": 60,
+      "flat": "C1832",
+      "email": "amalendukumarpanda@gmail.com",
+      "ageCategories": [
+        "50+"
+      ],
+      "skillTier": "Intermediate",
+      "registeredEvents": [
+        "Singles",
+        "Teams"
+      ]
+    },
+    {
+      "name": "B Prarthana Bhat",
+      "age": 16,
+      "flat": "B 4004",
+      "email": "bprarthanabhat@gmail.com",
+      "ageCategories": [
+        "U18"
+      ],
+      "skillTier": null,
+      "registeredEvents": [
+        "Singles"
+      ]
+    },
+    {
+      "name": "Balaji G",
+      "age": 50,
+      "flat": "A-0911",
+      "email": "gbalaji019@gmail.com",
+      "ageCategories": [
+        "18+"
+      ],
+      "skillTier": "Amateur",
+      "registeredEvents": [
+        "Singles"
+      ]
+    },
+    {
+      "name": "Dipika Modi",
+      "age": 67,
+      "flat": "A21 G1",
+      "email": "dipika.modi26@gmail.com",
+      "ageCategories": [
+        "18+"
+      ],
+      "skillTier": "Amateur",
+      "registeredEvents": [
+        "Singles",
+        "Rally Challenge"
+      ]
+    },
+    {
+      "name": "Gaurav Rawal",
+      "age": 37,
+      "flat": "B4534",
+      "email": "gaurav.rawal123@gmail.com",
+      "ageCategories": [
+        "18+"
+      ],
+      "skillTier": "Intermediate",
+      "registeredEvents": [
+        "Singles",
+        "Doubles",
+        "Mixed Doubles",
+        "Teams"
+      ]
+    },
+    {
+      "name": "Gautam Gilhotra",
+      "age": 54,
+      "flat": "C2501",
+      "email": "gautam.gilhotra@yahoo.co.in",
+      "ageCategories": [
+        "18+",
+        "50+"
+      ],
+      "skillTier": "Intermediate",
+      "registeredEvents": [
+        "Singles",
+        "Doubles",
+        "Mixed Doubles",
+        "Teams"
+      ]
+    },
+    {
+      "name": "Giridharan",
+      "age": null,
+      "flat": null,
+      "email": null,
+      "ageCategories": [],
+      "skillTier": null,
+      "registeredEvents": []
+    },
+    {
+      "name": "Gopi Bhattacharya",
+      "age": 35,
+      "flat": "B-2913",
+      "email": "gopi.bhattacharya@gmail.com",
+      "ageCategories": [
+        "18+"
+      ],
+      "skillTier": "Intermediate",
+      "registeredEvents": [
+        "Singles",
+        "Doubles",
+        "Mixed Doubles",
+        "Teams",
+        "Rally Challenge"
+      ]
+    },
+    {
+      "name": "Gowri G",
+      "age": 58,
+      "flat": "C-2823",
+      "email": "gowri.gopal@rediffmail.com",
+      "ageCategories": [
+        "50+"
+      ],
+      "skillTier": null,
+      "registeredEvents": [
+        "Singles",
+        "Rally Challenge"
+      ]
+    },
+    {
+      "name": "Guruprasad Krishnan",
+      "age": 41,
+      "flat": "B5001",
+      "email": "guruprasad.krishnan@gmail.com",
+      "ageCategories": [
+        "18+"
+      ],
+      "skillTier": "Intermediate",
+      "registeredEvents": [
+        "Doubles"
+      ]
+    },
+    {
+      "name": "Janardhan",
+      "age": null,
+      "flat": null,
+      "email": "kmshekee@yahoo.com",
+      "ageCategories": [],
+      "skillTier": null,
+      "registeredEvents": []
+    },
+    {
+      "name": "Jayaprakash",
+      "age": 72,
+      "flat": "B3303",
+      "email": "jayaprakashgdavid@gmail.com",
+      "ageCategories": [
+        "50+"
+      ],
+      "skillTier": null,
+      "registeredEvents": [
+        "Singles",
+        "Doubles"
+      ]
+    },
+    {
+      "name": "K M Chandra Shekar",
+      "age": 62,
+      "flat": "B2501",
+      "email": "kmshekee@yahoo.com",
+      "ageCategories": [
+        "50+"
+      ],
+      "skillTier": null,
+      "registeredEvents": [
+        "Singles",
+        "Doubles"
+      ]
+    },
+    {
+      "name": "Karan Aggarwal",
+      "age": 40,
+      "flat": "B-4604",
+      "email": "karanaggarwal21@gmail.com",
+      "ageCategories": [
+        "18+"
+      ],
+      "skillTier": "Beginner",
+      "registeredEvents": [
+        "Singles"
+      ]
+    },
+    {
+      "name": "Karthikeya Rao",
+      "age": 15,
+      "flat": "B 3023",
+      "email": "karthikeyagem2@gmail.com",
+      "ageCategories": [
+        "U18"
+      ],
+      "skillTier": "Amateur",
+      "registeredEvents": [
+        "Singles",
+        "Doubles",
+        "Teams"
+      ]
+    },
+    {
+      "name": "KeKe",
+      "age": 47,
+      "flat": "A1731",
+      "email": "ontimekeke@gmail.com",
+      "ageCategories": [
+        "18+"
+      ],
+      "skillTier": "Amateur",
+      "registeredEvents": [
+        "Singles",
+        "Doubles",
+        "Mixed Doubles",
+        "Teams"
+      ]
+    },
+    {
+      "name": "Khazi Nawaz Ahamed",
+      "age": 29,
+      "flat": "B1234",
+      "email": "khazinawaz@gmail.com",
+      "ageCategories": [
+        "18+"
+      ],
+      "skillTier": "Intermediate",
+      "registeredEvents": [
+        "Singles",
+        "Doubles",
+        "Teams"
+      ]
+    },
+    {
+      "name": "Lavit Shetty",
+      "age": 12,
+      "flat": "B2613",
+      "email": "edifyknp.lavit.gra314@gmail.com",
+      "ageCategories": [
+        "U18"
+      ],
+      "skillTier": null,
+      "registeredEvents": [
+        "Singles"
+      ]
+    },
+    {
+      "name": "Manas",
+      "age": 11,
+      "flat": "B2104",
+      "email": "praveensinha07@gmail.com",
+      "ageCategories": [
+        "U18"
+      ],
+      "skillTier": null,
+      "registeredEvents": [
+        "Singles"
+      ]
+    },
+    {
+      "name": "Mrudula",
+      "age": null,
+      "flat": null,
+      "email": null,
+      "ageCategories": [],
+      "skillTier": null,
+      "registeredEvents": []
+    },
+    {
+      "name": "Nikhil Prabhu Bheeman",
+      "age": 35,
+      "flat": "B2304",
+      "email": "prabhuonb@gmail.com",
+      "ageCategories": [
+        "18+"
+      ],
+      "skillTier": "Amateur",
+      "registeredEvents": [
+        "Singles",
+        "Doubles",
+        "Mixed Doubles",
+        "Teams",
+        "Rally Challenge"
+      ]
+    },
+    {
+      "name": "Prajith",
+      "age": null,
+      "flat": null,
+      "email": "sthandayankattil@gmail.com",
+      "ageCategories": [],
+      "skillTier": null,
+      "registeredEvents": []
+    },
+    {
+      "name": "Pranav Kamath",
+      "age": 19,
+      "flat": "B 3302",
+      "email": "pranavpkamath7@gmail.com",
+      "ageCategories": [
+        "18+"
+      ],
+      "skillTier": "Intermediate",
+      "registeredEvents": [
+        "Singles",
+        "Doubles",
+        "Teams"
+      ]
+    },
+    {
+      "name": "Pranit Sigdel",
+      "age": 32,
+      "flat": "C0823",
+      "email": "pranitsigdel@gmail.com",
+      "ageCategories": [
+        "18+"
+      ],
+      "skillTier": "Advanced",
+      "registeredEvents": [
+        "Singles"
+      ]
+    },
+    {
+      "name": "Samyak",
+      "age": 11,
+      "flat": "B1434",
+      "email": "psoumyapaike@gmail.com",
+      "ageCategories": [
+        "U18"
+      ],
+      "skillTier": null,
+      "registeredEvents": [
+        "Singles"
+      ]
+    },
+    {
+      "name": "Sathish Karanth",
+      "age": 41,
+      "flat": "C3933",
+      "email": "satkarinca@yahoo.com",
+      "ageCategories": [
+        "18+"
+      ],
+      "skillTier": "Amateur",
+      "registeredEvents": [
+        "Singles",
+        "Doubles"
+      ]
+    },
+    {
+      "name": "Shailaja",
+      "age": 62,
+      "flat": "B4714",
+      "email": "pranavpkamath7@gmail.com",
+      "ageCategories": [
+        "50+"
+      ],
+      "skillTier": "Intermediate",
+      "registeredEvents": [
+        "Singles",
+        "Doubles",
+        "Mixed Doubles",
+        "Teams",
+        "Rally Challenge"
+      ]
+    },
+    {
+      "name": "Shyam Prasad T",
+      "age": 43,
+      "flat": "B3014",
+      "email": "sthandayankattil@gmail.com",
+      "ageCategories": [
+        "18+"
+      ],
+      "skillTier": "Amateur",
+      "registeredEvents": [
+        "Singles",
+        "Doubles",
+        "Teams"
+      ]
+    },
+    {
+      "name": "Shyamanna",
+      "age": 70,
+      "flat": "B1514",
+      "email": "kmshekee@yahoo.com",
+      "ageCategories": [
+        "50+"
+      ],
+      "skillTier": "Amateur",
+      "registeredEvents": [
+        "Singles"
+      ]
+    },
+    {
+      "name": "Siddharth Singh",
+      "age": 10,
+      "flat": "C0134",
+      "email": "vanitajamadar@gmail.com",
+      "ageCategories": [
+        "U18"
+      ],
+      "skillTier": null,
+      "registeredEvents": [
+        "Singles"
+      ]
+    },
+    {
+      "name": "Sricharan",
+      "age": 19,
+      "flat": "B0934",
+      "email": "rsricharanrao@gmail.com",
+      "ageCategories": [
+        "18+"
+      ],
+      "skillTier": "Amateur",
+      "registeredEvents": [
+        "Singles",
+        "Doubles",
+        "Teams"
+      ]
+    },
+    {
+      "name": "Sunil Deshpande",
+      "age": 68,
+      "flat": "B 1334",
+      "email": "civil@gk.vvki.org",
+      "ageCategories": [
+        "50+"
+      ],
+      "skillTier": null,
+      "registeredEvents": [
+        "Singles"
+      ]
+    },
+    {
+      "name": "Suraj",
+      "age": 34,
+      "flat": "C2731",
+      "email": "surajsd238@gmail.com",
+      "ageCategories": [
+        "18+"
+      ],
+      "skillTier": "Amateur",
+      "registeredEvents": [
+        "Singles"
+      ]
+    },
+    {
+      "name": "Tanmayi G R",
+      "age": 15,
+      "flat": "B 4101",
+      "email": "grtanmayi08@gmail.com",
+      "ageCategories": [
+        "U18"
+      ],
+      "skillTier": "Amateur",
+      "registeredEvents": [
+        "Singles",
+        "Doubles",
+        "Mixed Doubles",
+        "Teams"
+      ]
+    },
+    {
+      "name": "Ushas K K",
+      "age": 38,
+      "flat": "B 3812",
+      "email": "ushaskk5@gmail.com",
+      "ageCategories": [
+        "18+"
+      ],
+      "skillTier": null,
+      "registeredEvents": [
+        "Doubles",
+        "Mixed Doubles",
+        "Rally Challenge"
+      ]
+    },
+    {
+      "name": "Vihaan",
+      "age": 14,
+      "flat": "B-2122",
+      "email": "vihaankat02@gmail.com",
+      "ageCategories": [
+        "U18"
+      ],
+      "skillTier": "Amateur",
+      "registeredEvents": [
+        "Singles",
+        "Teams"
+      ]
+    },
+    {
+      "name": "Vijesh Shetty",
+      "age": 36,
+      "flat": "C3431",
+      "email": "shettyvijesh17@gmail.com",
+      "ageCategories": [
+        "18+"
+      ],
+      "skillTier": null,
+      "registeredEvents": [
+        "Singles",
+        "Doubles"
+      ]
+    },
+    {
+      "name": "Yash",
+      "age": 22,
+      "flat": "B3134",
+      "email": "bhargav.mehendale@gmail.com",
+      "ageCategories": [
+        "18+"
+      ],
+      "skillTier": "Amateur",
+      "registeredEvents": [
+        "Singles",
+        "Doubles",
+        "Teams"
+      ]
+    }
+  ],
+  "matches": [
+    {
+      "matchIndex": 1,
+      "event": "Singles 50+",
+      "format": "Singles",
+      "stage": "Group-A",
+      "date": "2025-07-25",
+      "side1": [
+        "Gowri G"
+      ],
+      "side2": [
+        "Jayaprakash"
+      ],
+      "sets": [
+        [
+          11,
+          4
+        ],
+        [
+          11,
+          3
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Gowri G"
+      ],
+      "losers": [
+        "Jayaprakash"
+      ]
+    },
+    {
+      "matchIndex": 2,
+      "event": "Singles 50+",
+      "format": "Singles",
+      "stage": "Group-B",
+      "date": "2025-07-25",
+      "side1": [
+        "Shyamanna"
+      ],
+      "side2": [
+        "Giridharan"
+      ],
+      "sets": [
+        [
+          11,
+          8
+        ],
+        [
+          11,
+          8
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Shyamanna"
+      ],
+      "losers": [
+        "Giridharan"
+      ]
+    },
+    {
+      "matchIndex": 3,
+      "event": "Singles 50+",
+      "format": "Singles",
+      "stage": "Group-B",
+      "date": "2025-07-25",
+      "side1": [
+        "Shailaja"
+      ],
+      "side2": [
+        "Gautam Gilhotra"
+      ],
+      "sets": [
+        [
+          9,
+          11
+        ],
+        [
+          2,
+          11
+        ]
+      ],
+      "side1SetsWon": 0,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "Gautam Gilhotra"
+      ],
+      "losers": [
+        "Shailaja"
+      ]
+    },
+    {
+      "matchIndex": 4,
+      "event": "Singles 50+",
+      "format": "Singles",
+      "stage": "Group-B",
+      "date": "2025-07-25",
+      "side1": [
+        "K M Chandra Shekar"
+      ],
+      "side2": [
+        "Shyamanna"
+      ],
+      "sets": [
+        [
+          13,
+          11
+        ],
+        [
+          11,
+          9
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "K M Chandra Shekar"
+      ],
+      "losers": [
+        "Shyamanna"
+      ]
+    },
+    {
+      "matchIndex": 5,
+      "event": "Singles 50+",
+      "format": "Singles",
+      "stage": "Group-B",
+      "date": "2025-07-25",
+      "side1": [
+        "Shailaja"
+      ],
+      "side2": [
+        "Giridharan"
+      ],
+      "sets": [
+        [
+          11,
+          7
+        ],
+        [
+          11,
+          6
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Shailaja"
+      ],
+      "losers": [
+        "Giridharan"
+      ]
+    },
+    {
+      "matchIndex": 6,
+      "event": "Singles 50+",
+      "format": "Singles",
+      "stage": "Group-A",
+      "date": "2025-07-25",
+      "side1": [
+        "Gowri G"
+      ],
+      "side2": [
+        "Amalendu Panda"
+      ],
+      "sets": [
+        [
+          8,
+          11
+        ],
+        [
+          9,
+          11
+        ]
+      ],
+      "side1SetsWon": 0,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "Amalendu Panda"
+      ],
+      "losers": [
+        "Gowri G"
+      ]
+    },
+    {
+      "matchIndex": 7,
+      "event": "Singles 50+",
+      "format": "Singles",
+      "stage": "Group-A",
+      "date": "2025-07-25",
+      "side1": [
+        "Jayaprakash"
+      ],
+      "side2": [
+        "Amalendu Panda"
+      ],
+      "sets": [
+        [
+          4,
+          11
+        ],
+        [
+          4,
+          11
+        ]
+      ],
+      "side1SetsWon": 0,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "Amalendu Panda"
+      ],
+      "losers": [
+        "Jayaprakash"
+      ]
+    },
+    {
+      "matchIndex": 8,
+      "event": "Singles 50+",
+      "format": "Singles",
+      "stage": "Group-B",
+      "date": "2025-07-25",
+      "side1": [
+        "K M Chandra Shekar"
+      ],
+      "side2": [
+        "Gautam Gilhotra"
+      ],
+      "sets": [
+        [
+          1,
+          11
+        ],
+        [
+          3,
+          11
+        ]
+      ],
+      "side1SetsWon": 0,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "Gautam Gilhotra"
+      ],
+      "losers": [
+        "K M Chandra Shekar"
+      ]
+    },
+    {
+      "matchIndex": 9,
+      "event": "Singles 50+",
+      "format": "Singles",
+      "stage": "Group-B",
+      "date": "2025-07-25",
+      "side1": [
+        "Shailaja"
+      ],
+      "side2": [
+        "Shyamanna"
+      ],
+      "sets": [
+        [
+          11,
+          3
+        ],
+        [
+          11,
+          9
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Shailaja"
+      ],
+      "losers": [
+        "Shyamanna"
+      ]
+    },
+    {
+      "matchIndex": 10,
+      "event": "Singles 50+",
+      "format": "Singles",
+      "stage": "Group-A",
+      "date": "2025-07-25",
+      "side1": [
+        "Sunil Deshpande"
+      ],
+      "side2": [
+        "Jayaprakash"
+      ],
+      "sets": [
+        [
+          11,
+          7
+        ],
+        [
+          11,
+          7
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Sunil Deshpande"
+      ],
+      "losers": [
+        "Jayaprakash"
+      ]
+    },
+    {
+      "matchIndex": 11,
+      "event": "Singles 50+",
+      "format": "Singles",
+      "stage": "Group-B",
+      "date": "2025-07-25",
+      "side1": [
+        "Gautam Gilhotra"
+      ],
+      "side2": [
+        "Giridharan"
+      ],
+      "sets": [
+        [
+          11,
+          6
+        ],
+        [
+          13,
+          11
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Gautam Gilhotra"
+      ],
+      "losers": [
+        "Giridharan"
+      ]
+    },
+    {
+      "matchIndex": 12,
+      "event": "Singles 50+",
+      "format": "Singles",
+      "stage": "Group-B",
+      "date": "2025-07-25",
+      "side1": [
+        "Shailaja"
+      ],
+      "side2": [
+        "K M Chandra Shekar"
+      ],
+      "sets": [
+        [
+          11,
+          5
+        ],
+        [
+          11,
+          6
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Shailaja"
+      ],
+      "losers": [
+        "K M Chandra Shekar"
+      ]
+    },
+    {
+      "matchIndex": 13,
+      "event": "Singles 50+",
+      "format": "Singles",
+      "stage": "Group-A",
+      "date": "2025-07-25",
+      "side1": [
+        "Amalendu Panda"
+      ],
+      "side2": [
+        "Sunil Deshpande"
+      ],
+      "sets": [
+        [
+          11,
+          2
+        ],
+        [
+          11,
+          3
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Amalendu Panda"
+      ],
+      "losers": [
+        "Sunil Deshpande"
+      ]
+    },
+    {
+      "matchIndex": 14,
+      "event": "Singles 50+",
+      "format": "Singles",
+      "stage": "Group-B",
+      "date": "2025-07-25",
+      "side1": [
+        "Shyamanna"
+      ],
+      "side2": [
+        "Gautam Gilhotra"
+      ],
+      "sets": [
+        [
+          9,
+          11
+        ],
+        [
+          1,
+          11
+        ]
+      ],
+      "side1SetsWon": 0,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "Gautam Gilhotra"
+      ],
+      "losers": [
+        "Shyamanna"
+      ]
+    },
+    {
+      "matchIndex": 15,
+      "event": "Singles 50+",
+      "format": "Singles",
+      "stage": "Group-B",
+      "date": "2025-07-25",
+      "side1": [
+        "Giridharan"
+      ],
+      "side2": [
+        "K M Chandra Shekar"
+      ],
+      "sets": [
+        [
+          12,
+          10
+        ],
+        [
+          7,
+          11
+        ],
+        [
+          5,
+          11
+        ]
+      ],
+      "side1SetsWon": 1,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "K M Chandra Shekar"
+      ],
+      "losers": [
+        "Giridharan"
+      ]
+    },
+    {
+      "matchIndex": 16,
+      "event": "Singles 50+",
+      "format": "Singles",
+      "stage": "Group-A",
+      "date": "2025-07-25",
+      "side1": [
+        "Gowri G"
+      ],
+      "side2": [
+        "Sunil Deshpande"
+      ],
+      "sets": [
+        [
+          9,
+          11
+        ],
+        [
+          11,
+          3
+        ],
+        [
+          11,
+          4
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 1,
+      "winnerSide": 1,
+      "winners": [
+        "Gowri G"
+      ],
+      "losers": [
+        "Sunil Deshpande"
+      ]
+    },
+    {
+      "matchIndex": 17,
+      "event": "Singles 50+",
+      "format": "Singles",
+      "stage": "SEMI FINAL 1",
+      "date": "2025-07-25",
+      "side1": [
+        "Amalendu Panda"
+      ],
+      "side2": [
+        "Shailaja"
+      ],
+      "sets": [
+        [
+          9,
+          11
+        ],
+        [
+          11,
+          3
+        ],
+        [
+          11,
+          8
+        ],
+        [
+          6,
+          11
+        ],
+        [
+          11,
+          5
+        ]
+      ],
+      "side1SetsWon": 3,
+      "side2SetsWon": 2,
+      "winnerSide": 1,
+      "winners": [
+        "Amalendu Panda"
+      ],
+      "losers": [
+        "Shailaja"
+      ]
+    },
+    {
+      "matchIndex": 18,
+      "event": "Singles 50+",
+      "format": "Singles",
+      "stage": "SEMI FINAL 2",
+      "date": "2025-07-25",
+      "side1": [
+        "Gowri G"
+      ],
+      "side2": [
+        "Gautam Gilhotra"
+      ],
+      "sets": [
+        [
+          8,
+          11
+        ],
+        [
+          5,
+          11
+        ],
+        [
+          5,
+          11
+        ]
+      ],
+      "side1SetsWon": 0,
+      "side2SetsWon": 3,
+      "winnerSide": 2,
+      "winners": [
+        "Gautam Gilhotra"
+      ],
+      "losers": [
+        "Gowri G"
+      ]
+    },
+    {
+      "matchIndex": 19,
+      "event": "Singles U18",
+      "format": "Singles",
+      "stage": "Group-B",
+      "date": "2025-07-25",
+      "side1": [
+        "Siddharth Singh"
+      ],
+      "side2": [
+        "Vihaan"
+      ],
+      "sets": [
+        [
+          11,
+          13
+        ],
+        [
+          6,
+          11
+        ]
+      ],
+      "side1SetsWon": 0,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "Vihaan"
+      ],
+      "losers": [
+        "Siddharth Singh"
+      ]
+    },
+    {
+      "matchIndex": 20,
+      "event": "Singles U18",
+      "format": "Singles",
+      "stage": "Group-B",
+      "date": "2025-07-25",
+      "side1": [
+        "Siddharth Singh"
+      ],
+      "side2": [
+        "Manas"
+      ],
+      "sets": [
+        [
+          11,
+          0
+        ],
+        [
+          11,
+          3
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Siddharth Singh"
+      ],
+      "losers": [
+        "Manas"
+      ]
+    },
+    {
+      "matchIndex": 21,
+      "event": "Singles U18",
+      "format": "Singles",
+      "stage": "Group-B",
+      "date": "2025-07-25",
+      "side1": [
+        "Vihaan"
+      ],
+      "side2": [
+        "Manas"
+      ],
+      "sets": [
+        [
+          11,
+          1
+        ],
+        [
+          11,
+          2
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Vihaan"
+      ],
+      "losers": [
+        "Manas"
+      ]
+    },
+    {
+      "matchIndex": 22,
+      "event": "Singles 18+",
+      "format": "Singles",
+      "stage": "Group-A",
+      "date": "2025-07-26",
+      "side1": [
+        "Yash"
+      ],
+      "side2": [
+        "Gaurav Rawal"
+      ],
+      "sets": [
+        [
+          5,
+          11
+        ],
+        [
+          7,
+          11
+        ]
+      ],
+      "side1SetsWon": 0,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "Gaurav Rawal"
+      ],
+      "losers": [
+        "Yash"
+      ]
+    },
+    {
+      "matchIndex": 23,
+      "event": "Singles 18+",
+      "format": "Singles",
+      "stage": "Group-A",
+      "date": "2025-07-26",
+      "side1": [
+        "Vijesh Shetty"
+      ],
+      "side2": [
+        "Yash"
+      ],
+      "sets": [
+        [
+          12,
+          10
+        ],
+        [
+          11,
+          7
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Vijesh Shetty"
+      ],
+      "losers": [
+        "Yash"
+      ]
+    },
+    {
+      "matchIndex": 24,
+      "event": "Singles 18+",
+      "format": "Singles",
+      "stage": "Group-A",
+      "date": "2025-07-26",
+      "side1": [
+        "Vijesh Shetty"
+      ],
+      "side2": [
+        "Gaurav Rawal"
+      ],
+      "sets": [
+        [
+          7,
+          11
+        ],
+        [
+          7,
+          11
+        ]
+      ],
+      "side1SetsWon": 0,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "Gaurav Rawal"
+      ],
+      "losers": [
+        "Vijesh Shetty"
+      ]
+    },
+    {
+      "matchIndex": 25,
+      "event": "Singles 18+",
+      "format": "Singles",
+      "stage": "Group-A",
+      "date": "2025-07-26",
+      "side1": [
+        "Yash"
+      ],
+      "side2": [
+        "Gopi Bhattacharya"
+      ],
+      "sets": [
+        [
+          6,
+          11
+        ],
+        [
+          4,
+          11
+        ]
+      ],
+      "side1SetsWon": 0,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "Gopi Bhattacharya"
+      ],
+      "losers": [
+        "Yash"
+      ]
+    },
+    {
+      "matchIndex": 26,
+      "event": "Singles 18+",
+      "format": "Singles",
+      "stage": "Group-A",
+      "date": "2025-07-26",
+      "side1": [
+        "Gopi Bhattacharya"
+      ],
+      "side2": [
+        "Vijesh Shetty"
+      ],
+      "sets": [
+        [
+          11,
+          2
+        ],
+        [
+          11,
+          6
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Gopi Bhattacharya"
+      ],
+      "losers": [
+        "Vijesh Shetty"
+      ]
+    },
+    {
+      "matchIndex": 27,
+      "event": "Singles 18+",
+      "format": "Singles",
+      "stage": "Group-A",
+      "date": "2025-07-26",
+      "side1": [
+        "Gaurav Rawal"
+      ],
+      "side2": [
+        "Gopi Bhattacharya"
+      ],
+      "sets": [
+        [
+          11,
+          7
+        ],
+        [
+          11,
+          6
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Gaurav Rawal"
+      ],
+      "losers": [
+        "Gopi Bhattacharya"
+      ]
+    },
+    {
+      "matchIndex": 28,
+      "event": "Singles 18+",
+      "format": "Singles",
+      "stage": "Group-B",
+      "date": "2025-07-26",
+      "side1": [
+        "Pranit Sigdel"
+      ],
+      "side2": [
+        "Dipika Modi"
+      ],
+      "sets": [
+        [
+          11,
+          6
+        ],
+        [
+          11,
+          4
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Pranit Sigdel"
+      ],
+      "losers": [
+        "Dipika Modi"
+      ]
+    },
+    {
+      "matchIndex": 29,
+      "event": "Singles 18+",
+      "format": "Singles",
+      "stage": "Group-B",
+      "date": "2025-07-26",
+      "side1": [
+        "Dipika Modi"
+      ],
+      "side2": [
+        "Gautam Gilhotra"
+      ],
+      "sets": [
+        [
+          9,
+          11
+        ],
+        [
+          7,
+          11
+        ]
+      ],
+      "side1SetsWon": 0,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "Gautam Gilhotra"
+      ],
+      "losers": [
+        "Dipika Modi"
+      ]
+    },
+    {
+      "matchIndex": 30,
+      "event": "Singles 18+",
+      "format": "Singles",
+      "stage": "Group-B",
+      "date": "2025-07-26",
+      "side1": [
+        "Gautam Gilhotra"
+      ],
+      "side2": [
+        "Shyam Prasad T"
+      ],
+      "sets": [
+        [
+          13,
+          11
+        ],
+        [
+          11,
+          8
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Gautam Gilhotra"
+      ],
+      "losers": [
+        "Shyam Prasad T"
+      ]
+    },
+    {
+      "matchIndex": 31,
+      "event": "Singles 18+",
+      "format": "Singles",
+      "stage": "Group-B",
+      "date": "2025-07-26",
+      "side1": [
+        "Gautam Gilhotra"
+      ],
+      "side2": [
+        "Pranit Sigdel"
+      ],
+      "sets": [
+        [
+          11,
+          4
+        ],
+        [
+          11,
+          5
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Gautam Gilhotra"
+      ],
+      "losers": [
+        "Pranit Sigdel"
+      ]
+    },
+    {
+      "matchIndex": 32,
+      "event": "Singles 18+",
+      "format": "Singles",
+      "stage": "Group-B",
+      "date": "2025-07-26",
+      "side1": [
+        "Dipika Modi"
+      ],
+      "side2": [
+        "Shyam Prasad T"
+      ],
+      "sets": [
+        [
+          6,
+          11
+        ],
+        [
+          2,
+          11
+        ]
+      ],
+      "side1SetsWon": 0,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "Shyam Prasad T"
+      ],
+      "losers": [
+        "Dipika Modi"
+      ]
+    },
+    {
+      "matchIndex": 33,
+      "event": "Singles 18+",
+      "format": "Singles",
+      "stage": "Group-B",
+      "date": "2025-07-26",
+      "side1": [
+        "Shyam Prasad T"
+      ],
+      "side2": [
+        "Pranit Sigdel"
+      ],
+      "sets": [
+        [
+          11,
+          2
+        ],
+        [
+          12,
+          10
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Shyam Prasad T"
+      ],
+      "losers": [
+        "Pranit Sigdel"
+      ]
+    },
+    {
+      "matchIndex": 34,
+      "event": "Singles 18+",
+      "format": "Singles",
+      "stage": "Group-C",
+      "date": "2025-07-26",
+      "side1": [
+        "Balaji G"
+      ],
+      "side2": [
+        "Sricharan"
+      ],
+      "sets": [
+        [
+          11,
+          9
+        ],
+        [
+          11,
+          6
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Balaji G"
+      ],
+      "losers": [
+        "Sricharan"
+      ]
+    },
+    {
+      "matchIndex": 35,
+      "event": "Singles 18+",
+      "format": "Singles",
+      "stage": "Group-C",
+      "date": "2025-07-26",
+      "side1": [
+        "Pranav Kamath"
+      ],
+      "side2": [
+        "Sricharan"
+      ],
+      "sets": [
+        [
+          5,
+          11
+        ],
+        [
+          11,
+          8
+        ],
+        [
+          11,
+          6
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 1,
+      "winnerSide": 1,
+      "winners": [
+        "Pranav Kamath"
+      ],
+      "losers": [
+        "Sricharan"
+      ]
+    },
+    {
+      "matchIndex": 36,
+      "event": "Singles 18+",
+      "format": "Singles",
+      "stage": "Group-C",
+      "date": "2025-07-26",
+      "side1": [
+        "Balaji G"
+      ],
+      "side2": [
+        "Nikhil Prabhu Bheeman"
+      ],
+      "sets": [
+        [
+          7,
+          11
+        ],
+        [
+          8,
+          11
+        ]
+      ],
+      "side1SetsWon": 0,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "Nikhil Prabhu Bheeman"
+      ],
+      "losers": [
+        "Balaji G"
+      ]
+    },
+    {
+      "matchIndex": 37,
+      "event": "Singles 18+",
+      "format": "Singles",
+      "stage": "Group-C",
+      "date": "2025-07-26",
+      "side1": [
+        "Pranav Kamath"
+      ],
+      "side2": [
+        "Balaji G"
+      ],
+      "sets": [
+        [
+          12,
+          10
+        ],
+        [
+          9,
+          11
+        ],
+        [
+          11,
+          9
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 1,
+      "winnerSide": 1,
+      "winners": [
+        "Pranav Kamath"
+      ],
+      "losers": [
+        "Balaji G"
+      ]
+    },
+    {
+      "matchIndex": 38,
+      "event": "Singles 18+",
+      "format": "Singles",
+      "stage": "Group-C",
+      "date": "2025-07-26",
+      "side1": [
+        "Sricharan"
+      ],
+      "side2": [
+        "Nikhil Prabhu Bheeman"
+      ],
+      "sets": [
+        [
+          12,
+          14
+        ],
+        [
+          5,
+          11
+        ]
+      ],
+      "side1SetsWon": 0,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "Nikhil Prabhu Bheeman"
+      ],
+      "losers": [
+        "Sricharan"
+      ]
+    },
+    {
+      "matchIndex": 39,
+      "event": "Singles 18+",
+      "format": "Singles",
+      "stage": "Group-C",
+      "date": "2025-07-26",
+      "side1": [
+        "Pranav Kamath"
+      ],
+      "side2": [
+        "Nikhil Prabhu Bheeman"
+      ],
+      "sets": [
+        [
+          11,
+          6
+        ],
+        [
+          11,
+          9
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Pranav Kamath"
+      ],
+      "losers": [
+        "Nikhil Prabhu Bheeman"
+      ]
+    },
+    {
+      "matchIndex": 40,
+      "event": "Singles 18+",
+      "format": "Singles",
+      "stage": "Group-D",
+      "date": "2025-07-26",
+      "side1": [
+        "Khazi Nawaz Ahamed"
+      ],
+      "side2": [
+        "Suraj"
+      ],
+      "sets": [
+        [
+          11,
+          7
+        ],
+        [
+          11,
+          5
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Khazi Nawaz Ahamed"
+      ],
+      "losers": [
+        "Suraj"
+      ]
+    },
+    {
+      "matchIndex": 41,
+      "event": "Singles 18+",
+      "format": "Singles",
+      "stage": "Group-D",
+      "date": "2025-07-26",
+      "side1": [
+        "KeKe"
+      ],
+      "side2": [
+        "Khazi Nawaz Ahamed"
+      ],
+      "sets": [
+        [
+          11,
+          4
+        ],
+        [
+          11,
+          6
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "KeKe"
+      ],
+      "losers": [
+        "Khazi Nawaz Ahamed"
+      ]
+    },
+    {
+      "matchIndex": 42,
+      "event": "Singles 18+",
+      "format": "Singles",
+      "stage": "Group-D",
+      "date": "2025-07-26",
+      "side1": [
+        "KeKe"
+      ],
+      "side2": [
+        "Suraj"
+      ],
+      "sets": [
+        [
+          6,
+          11
+        ],
+        [
+          11,
+          8
+        ],
+        [
+          7,
+          11
+        ]
+      ],
+      "side1SetsWon": 1,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "Suraj"
+      ],
+      "losers": [
+        "KeKe"
+      ]
+    },
+    {
+      "matchIndex": 43,
+      "event": "Singles 18+",
+      "format": "Singles",
+      "stage": "Group-D",
+      "date": "2025-07-26",
+      "side1": [
+        "Sathish Karanth"
+      ],
+      "side2": [
+        "KeKe"
+      ],
+      "sets": [
+        [
+          4,
+          11
+        ],
+        [
+          3,
+          11
+        ]
+      ],
+      "side1SetsWon": 0,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "KeKe"
+      ],
+      "losers": [
+        "Sathish Karanth"
+      ]
+    },
+    {
+      "matchIndex": 44,
+      "event": "Singles 18+",
+      "format": "Singles",
+      "stage": "Group-D",
+      "date": "2025-07-26",
+      "side1": [
+        "Khazi Nawaz Ahamed"
+      ],
+      "side2": [
+        "Sathish Karanth"
+      ],
+      "sets": [
+        [
+          11,
+          1
+        ],
+        [
+          11,
+          5
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Khazi Nawaz Ahamed"
+      ],
+      "losers": [
+        "Sathish Karanth"
+      ]
+    },
+    {
+      "matchIndex": 45,
+      "event": "Singles 18+",
+      "format": "Singles",
+      "stage": "Group-D",
+      "date": "2025-07-26",
+      "side1": [
+        "Suraj"
+      ],
+      "side2": [
+        "Sathish Karanth"
+      ],
+      "sets": [
+        [
+          11,
+          8
+        ],
+        [
+          11,
+          8
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Suraj"
+      ],
+      "losers": [
+        "Sathish Karanth"
+      ]
+    },
+    {
+      "matchIndex": 46,
+      "event": "Singles 18+",
+      "format": "Singles",
+      "stage": "Qualifier Q1",
+      "date": "2025-07-26",
+      "side1": [
+        "Gopi Bhattacharya"
+      ],
+      "side2": [
+        "Pranit Sigdel"
+      ],
+      "sets": [
+        [
+          11,
+          9
+        ],
+        [
+          11,
+          9
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Gopi Bhattacharya"
+      ],
+      "losers": [
+        "Pranit Sigdel"
+      ]
+    },
+    {
+      "matchIndex": 47,
+      "event": "Singles 18+",
+      "format": "Singles",
+      "stage": "Qualifier Q2",
+      "date": "2025-07-26",
+      "side1": [
+        "Shyam Prasad T"
+      ],
+      "side2": [
+        "Vijesh Shetty"
+      ],
+      "sets": [
+        [
+          5,
+          11
+        ],
+        [
+          9,
+          11
+        ]
+      ],
+      "side1SetsWon": 0,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "Vijesh Shetty"
+      ],
+      "losers": [
+        "Shyam Prasad T"
+      ]
+    },
+    {
+      "matchIndex": 48,
+      "event": "Singles 18+",
+      "format": "Singles",
+      "stage": "Qualifier Q3",
+      "date": "2025-07-26",
+      "side1": [
+        "Nikhil Prabhu Bheeman"
+      ],
+      "side2": [
+        "Suraj"
+      ],
+      "sets": [
+        [
+          11,
+          9
+        ],
+        [
+          12,
+          10
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Nikhil Prabhu Bheeman"
+      ],
+      "losers": [
+        "Suraj"
+      ]
+    },
+    {
+      "matchIndex": 49,
+      "event": "Singles 18+",
+      "format": "Singles",
+      "stage": "Qualifier Q4",
+      "date": "2025-07-26",
+      "side1": [
+        "Khazi Nawaz Ahamed"
+      ],
+      "side2": [
+        "Balaji G"
+      ],
+      "sets": [
+        [
+          16,
+          14
+        ],
+        [
+          11,
+          6
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Khazi Nawaz Ahamed"
+      ],
+      "losers": [
+        "Balaji G"
+      ]
+    },
+    {
+      "matchIndex": 50,
+      "event": "Doubles",
+      "format": "Doubles",
+      "stage": "Group-A",
+      "date": "2025-07-26",
+      "side1": [
+        "Sricharan",
+        "Pranav Kamath"
+      ],
+      "side2": [
+        "KeKe",
+        "Khazi Nawaz Ahamed"
+      ],
+      "sets": [
+        [
+          11,
+          7
+        ],
+        [
+          11,
+          5
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Sricharan",
+        "Pranav Kamath"
+      ],
+      "losers": [
+        "KeKe",
+        "Khazi Nawaz Ahamed"
+      ]
+    },
+    {
+      "matchIndex": 51,
+      "event": "Doubles",
+      "format": "Doubles",
+      "stage": "Group-B",
+      "date": "2025-07-26",
+      "side1": [
+        "K M Chandra Shekar",
+        "Janardhan"
+      ],
+      "side2": [
+        "Gopi Bhattacharya",
+        "Amalendu Panda"
+      ],
+      "sets": [
+        [
+          2,
+          11
+        ],
+        [
+          2,
+          11
+        ]
+      ],
+      "side1SetsWon": 0,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "Gopi Bhattacharya",
+        "Amalendu Panda"
+      ],
+      "losers": [
+        "K M Chandra Shekar",
+        "Janardhan"
+      ]
+    },
+    {
+      "matchIndex": 52,
+      "event": "Doubles",
+      "format": "Doubles",
+      "stage": "Group-A",
+      "date": "2025-07-26",
+      "side1": [
+        "Shyam Prasad T",
+        "Prajith"
+      ],
+      "side2": [
+        "Sricharan",
+        "Pranav Kamath"
+      ],
+      "sets": [
+        [
+          7,
+          11
+        ],
+        [
+          11,
+          13
+        ]
+      ],
+      "side1SetsWon": 0,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "Sricharan",
+        "Pranav Kamath"
+      ],
+      "losers": [
+        "Shyam Prasad T",
+        "Prajith"
+      ]
+    },
+    {
+      "matchIndex": 53,
+      "event": "Doubles",
+      "format": "Doubles",
+      "stage": "Group-A",
+      "date": "2025-07-26",
+      "side1": [
+        "Shyam Prasad T",
+        "Prajith"
+      ],
+      "side2": [
+        "KeKe",
+        "Khazi Nawaz Ahamed"
+      ],
+      "sets": [
+        [
+          8,
+          11
+        ],
+        [
+          12,
+          10
+        ],
+        [
+          8,
+          11
+        ]
+      ],
+      "side1SetsWon": 1,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "KeKe",
+        "Khazi Nawaz Ahamed"
+      ],
+      "losers": [
+        "Shyam Prasad T",
+        "Prajith"
+      ]
+    },
+    {
+      "matchIndex": 54,
+      "event": "Doubles",
+      "format": "Doubles",
+      "stage": "Group-A",
+      "date": "2025-07-26",
+      "side1": [
+        "Sricharan",
+        "Pranav Kamath"
+      ],
+      "side2": [
+        "Akilesh",
+        "Yash"
+      ],
+      "sets": [
+        [
+          16,
+          14
+        ],
+        [
+          7,
+          11
+        ],
+        [
+          11,
+          13
+        ]
+      ],
+      "side1SetsWon": 1,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "Akilesh",
+        "Yash"
+      ],
+      "losers": [
+        "Sricharan",
+        "Pranav Kamath"
+      ]
+    },
+    {
+      "matchIndex": 55,
+      "event": "Doubles",
+      "format": "Doubles",
+      "stage": "Group-A",
+      "date": "2025-07-26",
+      "side1": [
+        "Akilesh",
+        "Yash"
+      ],
+      "side2": [
+        "KeKe",
+        "Khazi Nawaz Ahamed"
+      ],
+      "sets": [
+        [
+          11,
+          9
+        ],
+        [
+          7,
+          11
+        ],
+        [
+          6,
+          11
+        ]
+      ],
+      "side1SetsWon": 1,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "KeKe",
+        "Khazi Nawaz Ahamed"
+      ],
+      "losers": [
+        "Akilesh",
+        "Yash"
+      ]
+    },
+    {
+      "matchIndex": 56,
+      "event": "Doubles",
+      "format": "Doubles",
+      "stage": "Group-A",
+      "date": "2025-07-26",
+      "side1": [
+        "Akilesh",
+        "Yash"
+      ],
+      "side2": [
+        "Shyam Prasad T",
+        "Prajith"
+      ],
+      "sets": [
+        [
+          7,
+          11
+        ],
+        [
+          11,
+          4
+        ],
+        [
+          11,
+          8
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 1,
+      "winnerSide": 1,
+      "winners": [
+        "Akilesh",
+        "Yash"
+      ],
+      "losers": [
+        "Shyam Prasad T",
+        "Prajith"
+      ]
+    },
+    {
+      "matchIndex": 57,
+      "event": "Doubles",
+      "format": "Doubles",
+      "stage": "Group-C",
+      "date": "2025-07-26",
+      "side1": [
+        "Gautam Gilhotra",
+        "Vijesh Shetty"
+      ],
+      "side2": [
+        "Ushas K K",
+        "Gowri G"
+      ],
+      "sets": [
+        [
+          11,
+          5
+        ],
+        [
+          11,
+          7
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Gautam Gilhotra",
+        "Vijesh Shetty"
+      ],
+      "losers": [
+        "Ushas K K",
+        "Gowri G"
+      ]
+    },
+    {
+      "matchIndex": 58,
+      "event": "Doubles",
+      "format": "Doubles",
+      "stage": "Group-D",
+      "date": "2025-07-26",
+      "side1": [
+        "Karthikeya Rao",
+        "Vihaan"
+      ],
+      "side2": [
+        "Jayaprakash",
+        "Giridharan"
+      ],
+      "sets": [
+        [
+          11,
+          8
+        ],
+        [
+          6,
+          11
+        ],
+        [
+          11,
+          4
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 1,
+      "winnerSide": 1,
+      "winners": [
+        "Karthikeya Rao",
+        "Vihaan"
+      ],
+      "losers": [
+        "Jayaprakash",
+        "Giridharan"
+      ]
+    },
+    {
+      "matchIndex": 59,
+      "event": "Doubles",
+      "format": "Doubles",
+      "stage": "Group-C",
+      "date": "2025-07-26",
+      "side1": [
+        "Shailaja",
+        "Tanmayi G R"
+      ],
+      "side2": [
+        "Ushas K K",
+        "Gowri G"
+      ],
+      "sets": [
+        [
+          9,
+          11
+        ],
+        [
+          8,
+          11
+        ]
+      ],
+      "side1SetsWon": 0,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "Ushas K K",
+        "Gowri G"
+      ],
+      "losers": [
+        "Shailaja",
+        "Tanmayi G R"
+      ]
+    },
+    {
+      "matchIndex": 60,
+      "event": "Doubles",
+      "format": "Doubles",
+      "stage": "Group-D",
+      "date": "2025-07-26",
+      "side1": [
+        "Nikhil Prabhu Bheeman",
+        "Gaurav Rawal"
+      ],
+      "side2": [
+        "Jayaprakash",
+        "Giridharan"
+      ],
+      "sets": [
+        [
+          11,
+          7
+        ],
+        [
+          11,
+          7
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Nikhil Prabhu Bheeman",
+        "Gaurav Rawal"
+      ],
+      "losers": [
+        "Jayaprakash",
+        "Giridharan"
+      ]
+    },
+    {
+      "matchIndex": 61,
+      "event": "Doubles",
+      "format": "Doubles",
+      "stage": "Group-C",
+      "date": "2025-07-26",
+      "side1": [
+        "Shailaja",
+        "Tanmayi G R"
+      ],
+      "side2": [
+        "Gautam Gilhotra",
+        "Vijesh Shetty"
+      ],
+      "sets": [
+        [
+          9,
+          11
+        ],
+        [
+          5,
+          11
+        ]
+      ],
+      "side1SetsWon": 0,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "Gautam Gilhotra",
+        "Vijesh Shetty"
+      ],
+      "losers": [
+        "Shailaja",
+        "Tanmayi G R"
+      ]
+    },
+    {
+      "matchIndex": 62,
+      "event": "Doubles",
+      "format": "Doubles",
+      "stage": "Group-D",
+      "date": "2025-07-26",
+      "side1": [
+        "Nikhil Prabhu Bheeman",
+        "Gaurav Rawal"
+      ],
+      "side2": [
+        "Karthikeya Rao",
+        "Vihaan"
+      ],
+      "sets": [
+        [
+          11,
+          8
+        ],
+        [
+          11,
+          8
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Nikhil Prabhu Bheeman",
+        "Gaurav Rawal"
+      ],
+      "losers": [
+        "Karthikeya Rao",
+        "Vihaan"
+      ]
+    },
+    {
+      "matchIndex": 63,
+      "event": "Doubles",
+      "format": "Doubles",
+      "stage": "QF 1",
+      "date": "2025-07-26",
+      "side1": [
+        "Sricharan",
+        "Pranav Kamath"
+      ],
+      "side2": [
+        "K M Chandra Shekar",
+        "Janardhan"
+      ],
+      "sets": [
+        [
+          11,
+          5
+        ],
+        [
+          11,
+          7
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Sricharan",
+        "Pranav Kamath"
+      ],
+      "losers": [
+        "K M Chandra Shekar",
+        "Janardhan"
+      ]
+    },
+    {
+      "matchIndex": 64,
+      "event": "Doubles",
+      "format": "Doubles",
+      "stage": "QF 2",
+      "date": "2025-07-26",
+      "side1": [
+        "Yash",
+        "Akilesh"
+      ],
+      "side2": [
+        "Gopi Bhattacharya",
+        "Amalendu Panda"
+      ],
+      "sets": [
+        [
+          7,
+          11
+        ],
+        [
+          11,
+          5
+        ],
+        [
+          5,
+          11
+        ]
+      ],
+      "side1SetsWon": 1,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "Gopi Bhattacharya",
+        "Amalendu Panda"
+      ],
+      "losers": [
+        "Yash",
+        "Akilesh"
+      ]
+    },
+    {
+      "matchIndex": 65,
+      "event": "Doubles",
+      "format": "Doubles",
+      "stage": "QF 3",
+      "date": "2025-07-26",
+      "side1": [
+        "Gautam Gilhotra",
+        "Vijesh Shetty"
+      ],
+      "side2": [
+        "Karthikeya Rao",
+        "Vihaan"
+      ],
+      "sets": [
+        [
+          11,
+          8
+        ],
+        [
+          11,
+          9
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Gautam Gilhotra",
+        "Vijesh Shetty"
+      ],
+      "losers": [
+        "Karthikeya Rao",
+        "Vihaan"
+      ]
+    },
+    {
+      "matchIndex": 66,
+      "event": "Doubles",
+      "format": "Doubles",
+      "stage": "QF 4",
+      "date": "2025-07-26",
+      "side1": [
+        "Nikhil Prabhu Bheeman",
+        "Gaurav Rawal"
+      ],
+      "side2": [
+        "Ushas K K",
+        "Gowri G"
+      ],
+      "sets": [
+        [
+          4,
+          11
+        ],
+        [
+          13,
+          11
+        ],
+        [
+          11,
+          4
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 1,
+      "winnerSide": 1,
+      "winners": [
+        "Nikhil Prabhu Bheeman",
+        "Gaurav Rawal"
+      ],
+      "losers": [
+        "Ushas K K",
+        "Gowri G"
+      ]
+    },
+    {
+      "matchIndex": 67,
+      "event": "Mixed Doubles",
+      "format": "Doubles",
+      "stage": "Round-Robin",
+      "date": "2025-07-26",
+      "side1": [
+        "Gopi Bhattacharya",
+        "Ushas K K"
+      ],
+      "side2": [
+        "Gaurav Rawal",
+        "Mrudula"
+      ],
+      "sets": [
+        [
+          11,
+          6
+        ],
+        [
+          11,
+          2
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Gopi Bhattacharya",
+        "Ushas K K"
+      ],
+      "losers": [
+        "Gaurav Rawal",
+        "Mrudula"
+      ]
+    },
+    {
+      "matchIndex": 68,
+      "event": "Mixed Doubles",
+      "format": "Doubles",
+      "stage": "Round-Robin",
+      "date": "2025-07-26",
+      "side1": [
+        "Shailaja",
+        "Gautam Gilhotra"
+      ],
+      "side2": [
+        "Nikhil Prabhu Bheeman",
+        "Tanmayi G R"
+      ],
+      "sets": [
+        [
+          7,
+          11
+        ],
+        [
+          7,
+          11
+        ]
+      ],
+      "side1SetsWon": 0,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "Nikhil Prabhu Bheeman",
+        "Tanmayi G R"
+      ],
+      "losers": [
+        "Shailaja",
+        "Gautam Gilhotra"
+      ]
+    },
+    {
+      "matchIndex": 69,
+      "event": "Mixed Doubles",
+      "format": "Doubles",
+      "stage": "Round-Robin",
+      "date": "2025-07-26",
+      "side1": [
+        "KeKe",
+        "Gowri G"
+      ],
+      "side2": [
+        "Gopi Bhattacharya",
+        "Ushas K K"
+      ],
+      "sets": [
+        [
+          4,
+          11
+        ],
+        [
+          3,
+          11
+        ]
+      ],
+      "side1SetsWon": 0,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "Gopi Bhattacharya",
+        "Ushas K K"
+      ],
+      "losers": [
+        "KeKe",
+        "Gowri G"
+      ]
+    },
+    {
+      "matchIndex": 70,
+      "event": "Mixed Doubles",
+      "format": "Doubles",
+      "stage": "Round-Robin",
+      "date": "2025-07-26",
+      "side1": [
+        "Shailaja",
+        "Gautam Gilhotra"
+      ],
+      "side2": [
+        "Gaurav Rawal",
+        "Mrudula"
+      ],
+      "sets": [
+        [
+          11,
+          4
+        ],
+        [
+          12,
+          10
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Shailaja",
+        "Gautam Gilhotra"
+      ],
+      "losers": [
+        "Gaurav Rawal",
+        "Mrudula"
+      ]
+    },
+    {
+      "matchIndex": 71,
+      "event": "Mixed Doubles",
+      "format": "Doubles",
+      "stage": "Round-Robin",
+      "date": "2025-07-26",
+      "side1": [
+        "KeKe",
+        "Gowri G"
+      ],
+      "side2": [
+        "Nikhil Prabhu Bheeman",
+        "Tanmayi G R"
+      ],
+      "sets": [
+        [
+          11,
+          8
+        ],
+        [
+          8,
+          11
+        ],
+        [
+          13,
+          15
+        ]
+      ],
+      "side1SetsWon": 1,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "Nikhil Prabhu Bheeman",
+        "Tanmayi G R"
+      ],
+      "losers": [
+        "KeKe",
+        "Gowri G"
+      ]
+    },
+    {
+      "matchIndex": 72,
+      "event": "Mixed Doubles",
+      "format": "Doubles",
+      "stage": "Round-Robin",
+      "date": "2025-07-26",
+      "side1": [
+        "Shailaja",
+        "Gautam Gilhotra"
+      ],
+      "side2": [
+        "Gopi Bhattacharya",
+        "Ushas K K"
+      ],
+      "sets": [
+        [
+          8,
+          11
+        ],
+        [
+          7,
+          11
+        ]
+      ],
+      "side1SetsWon": 0,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "Gopi Bhattacharya",
+        "Ushas K K"
+      ],
+      "losers": [
+        "Shailaja",
+        "Gautam Gilhotra"
+      ]
+    },
+    {
+      "matchIndex": 73,
+      "event": "Mixed Doubles",
+      "format": "Doubles",
+      "stage": "Round-Robin",
+      "date": "2025-07-26",
+      "side1": [
+        "Nikhil Prabhu Bheeman",
+        "Tanmayi G R"
+      ],
+      "side2": [
+        "Gaurav Rawal",
+        "Mrudula"
+      ],
+      "sets": [
+        [
+          11,
+          8
+        ],
+        [
+          11,
+          8
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Nikhil Prabhu Bheeman",
+        "Tanmayi G R"
+      ],
+      "losers": [
+        "Gaurav Rawal",
+        "Mrudula"
+      ]
+    },
+    {
+      "matchIndex": 74,
+      "event": "Mixed Doubles",
+      "format": "Doubles",
+      "stage": "Round-Robin",
+      "date": "2025-07-26",
+      "side1": [
+        "Gopi Bhattacharya",
+        "Ushas K K"
+      ],
+      "side2": [
+        "Nikhil Prabhu Bheeman",
+        "Tanmayi G R"
+      ],
+      "sets": [
+        [
+          10,
+          12
+        ],
+        [
+          14,
+          12
+        ],
+        [
+          9,
+          11
+        ]
+      ],
+      "side1SetsWon": 1,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "Nikhil Prabhu Bheeman",
+        "Tanmayi G R"
+      ],
+      "losers": [
+        "Gopi Bhattacharya",
+        "Ushas K K"
+      ]
+    },
+    {
+      "matchIndex": 75,
+      "event": "Mixed Doubles",
+      "format": "Doubles",
+      "stage": "Round-Robin",
+      "date": "2025-07-26",
+      "side1": [
+        "Shailaja",
+        "Gautam Gilhotra"
+      ],
+      "side2": [
+        "KeKe",
+        "Gowri G"
+      ],
+      "sets": [
+        [
+          8,
+          11
+        ],
+        [
+          11,
+          6
+        ],
+        [
+          11,
+          7
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 1,
+      "winnerSide": 1,
+      "winners": [
+        "Shailaja",
+        "Gautam Gilhotra"
+      ],
+      "losers": [
+        "KeKe",
+        "Gowri G"
+      ]
+    },
+    {
+      "matchIndex": 76,
+      "event": "Mixed Doubles",
+      "format": "Doubles",
+      "stage": "Round-Robin",
+      "date": "2025-07-26",
+      "side1": [
+        "KeKe",
+        "Gowri G"
+      ],
+      "side2": [
+        "Gaurav Rawal",
+        "Mrudula"
+      ],
+      "sets": [
+        [
+          11,
+          9
+        ],
+        [
+          13,
+          11
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "KeKe",
+        "Gowri G"
+      ],
+      "losers": [
+        "Gaurav Rawal",
+        "Mrudula"
+      ]
+    },
+    {
+      "matchIndex": 77,
+      "event": "Singles U18",
+      "format": "Singles",
+      "stage": "Group-A",
+      "date": "2025-07-27",
+      "side1": [
+        "Lavit Shetty"
+      ],
+      "side2": [
+        "Tanmayi G R"
+      ],
+      "sets": [
+        [
+          5,
+          11
+        ],
+        [
+          2,
+          11
+        ]
+      ],
+      "side1SetsWon": 0,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "Tanmayi G R"
+      ],
+      "losers": [
+        "Lavit Shetty"
+      ]
+    },
+    {
+      "matchIndex": 78,
+      "event": "Singles U18",
+      "format": "Singles",
+      "stage": "Group-A",
+      "date": "2025-07-27",
+      "side1": [
+        "Karthikeya Rao"
+      ],
+      "side2": [
+        "B Prarthana Bhat"
+      ],
+      "sets": [
+        [
+          8,
+          11
+        ],
+        [
+          11,
+          4
+        ],
+        [
+          11,
+          5
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 1,
+      "winnerSide": 1,
+      "winners": [
+        "Karthikeya Rao"
+      ],
+      "losers": [
+        "B Prarthana Bhat"
+      ]
+    },
+    {
+      "matchIndex": 79,
+      "event": "Singles U18",
+      "format": "Singles",
+      "stage": "Group-A",
+      "date": "2025-07-27",
+      "side1": [
+        "Lavit Shetty"
+      ],
+      "side2": [
+        "Karthikeya Rao"
+      ],
+      "sets": [
+        [
+          7,
+          11
+        ],
+        [
+          6,
+          11
+        ]
+      ],
+      "side1SetsWon": 0,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "Karthikeya Rao"
+      ],
+      "losers": [
+        "Lavit Shetty"
+      ]
+    },
+    {
+      "matchIndex": 80,
+      "event": "Singles U18",
+      "format": "Singles",
+      "stage": "Group-A",
+      "date": "2025-07-27",
+      "side1": [
+        "Karthikeya Rao"
+      ],
+      "side2": [
+        "Tanmayi G R"
+      ],
+      "sets": [
+        [
+          8,
+          11
+        ],
+        [
+          12,
+          10
+        ],
+        [
+          1,
+          11
+        ]
+      ],
+      "side1SetsWon": 1,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "Tanmayi G R"
+      ],
+      "losers": [
+        "Karthikeya Rao"
+      ]
+    },
+    {
+      "matchIndex": 81,
+      "event": "Singles U18",
+      "format": "Singles",
+      "stage": "Group-A",
+      "date": "2025-07-27",
+      "side1": [
+        "Lavit Shetty"
+      ],
+      "side2": [
+        "B Prarthana Bhat"
+      ],
+      "sets": [
+        [
+          5,
+          11
+        ],
+        [
+          5,
+          11
+        ]
+      ],
+      "side1SetsWon": 0,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "B Prarthana Bhat"
+      ],
+      "losers": [
+        "Lavit Shetty"
+      ]
+    },
+    {
+      "matchIndex": 82,
+      "event": "Singles U18",
+      "format": "Singles",
+      "stage": "Group-A",
+      "date": "2025-07-27",
+      "side1": [
+        "B Prarthana Bhat"
+      ],
+      "side2": [
+        "Tanmayi G R"
+      ],
+      "sets": [
+        [
+          2,
+          11
+        ],
+        [
+          11,
+          9
+        ],
+        [
+          6,
+          11
+        ]
+      ],
+      "side1SetsWon": 1,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "Tanmayi G R"
+      ],
+      "losers": [
+        "B Prarthana Bhat"
+      ]
+    },
+    {
+      "matchIndex": 83,
+      "event": "Teams",
+      "format": "Singles",
+      "stage": "TEAM A vs TEAM C (Singles-1)",
+      "date": "2025-07-27",
+      "side1": [
+        "Pranav Kamath"
+      ],
+      "side2": [
+        "Vihaan"
+      ],
+      "sets": [
+        [
+          11,
+          6
+        ],
+        [
+          11,
+          3
+        ],
+        [
+          12,
+          10
+        ]
+      ],
+      "side1SetsWon": 3,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Pranav Kamath"
+      ],
+      "losers": [
+        "Vihaan"
+      ],
+      "teamTie": "TEAM A vs TEAM C"
+    },
+    {
+      "matchIndex": 84,
+      "event": "Teams",
+      "format": "Singles",
+      "stage": "TEAM A vs TEAM C (Singles-2)",
+      "date": "2025-07-27",
+      "side1": [
+        "Nikhil Prabhu Bheeman"
+      ],
+      "side2": [
+        "Karthikeya Rao"
+      ],
+      "sets": [
+        [
+          6,
+          11
+        ],
+        [
+          11,
+          13
+        ],
+        [
+          7,
+          11
+        ]
+      ],
+      "side1SetsWon": 0,
+      "side2SetsWon": 3,
+      "winnerSide": 2,
+      "winners": [
+        "Karthikeya Rao"
+      ],
+      "losers": [
+        "Nikhil Prabhu Bheeman"
+      ],
+      "teamTie": "TEAM A vs TEAM C"
+    },
+    {
+      "matchIndex": 85,
+      "event": "Teams",
+      "format": "Doubles",
+      "stage": "TEAM A vs TEAM C (Doubles-1)",
+      "date": "2025-07-27",
+      "side1": [
+        "Shailaja",
+        "Tanmayi G R"
+      ],
+      "side2": [
+        "Jayaprakash",
+        "K M Chandra Shekar"
+      ],
+      "sets": [
+        [
+          11,
+          5
+        ],
+        [
+          11,
+          4
+        ],
+        [
+          11,
+          8
+        ]
+      ],
+      "side1SetsWon": 3,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Shailaja",
+        "Tanmayi G R"
+      ],
+      "losers": [
+        "Jayaprakash",
+        "K M Chandra Shekar"
+      ],
+      "teamTie": "TEAM A vs TEAM C"
+    },
+    {
+      "matchIndex": 86,
+      "event": "Teams",
+      "format": "Doubles",
+      "stage": "TEAM A vs TEAM C (Doubles-2)",
+      "date": "2025-07-27",
+      "side1": [
+        "Gautam Gilhotra",
+        "Amalendu Panda"
+      ],
+      "side2": [
+        "Gaurav Rawal",
+        "Sricharan"
+      ],
+      "sets": [
+        [
+          12,
+          14
+        ],
+        [
+          11,
+          7
+        ],
+        [
+          7,
+          11
+        ]
+      ],
+      "side1SetsWon": 1,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "Gaurav Rawal",
+        "Sricharan"
+      ],
+      "losers": [
+        "Gautam Gilhotra",
+        "Amalendu Panda"
+      ],
+      "teamTie": "TEAM A vs TEAM C"
+    },
+    {
+      "matchIndex": 87,
+      "event": "Teams",
+      "format": "Singles",
+      "stage": "TEAM B vs TEAM C (Singles-1)",
+      "date": "2025-07-27",
+      "side1": [
+        "Gopi Bhattacharya"
+      ],
+      "side2": [
+        "Sricharan"
+      ],
+      "sets": [
+        [
+          4,
+          11
+        ],
+        [
+          11,
+          6
+        ],
+        [
+          7,
+          11
+        ]
+      ],
+      "side1SetsWon": 1,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "Sricharan"
+      ],
+      "losers": [
+        "Gopi Bhattacharya"
+      ],
+      "teamTie": "TEAM B vs TEAM C"
+    },
+    {
+      "matchIndex": 88,
+      "event": "Teams",
+      "format": "Singles",
+      "stage": "TEAM B vs TEAM C (Singles-2)",
+      "date": "2025-07-27",
+      "side1": [
+        "Yash"
+      ],
+      "side2": [
+        "Gaurav Rawal"
+      ],
+      "sets": [
+        [
+          9,
+          11
+        ],
+        [
+          6,
+          11
+        ],
+        [
+          3,
+          11
+        ]
+      ],
+      "side1SetsWon": 0,
+      "side2SetsWon": 3,
+      "winnerSide": 2,
+      "winners": [
+        "Gaurav Rawal"
+      ],
+      "losers": [
+        "Yash"
+      ],
+      "teamTie": "TEAM B vs TEAM C"
+    },
+    {
+      "matchIndex": 89,
+      "event": "Teams",
+      "format": "Doubles",
+      "stage": "TEAM B vs TEAM C (Doubles-1)",
+      "date": "2025-07-27",
+      "side1": [
+        "Khazi Nawaz Ahamed",
+        "KeKe"
+      ],
+      "side2": [
+        "Karthikeya Rao",
+        "Vihaan"
+      ],
+      "sets": [
+        [
+          6,
+          11
+        ],
+        [
+          4,
+          11
+        ],
+        [
+          11,
+          4
+        ]
+      ],
+      "side1SetsWon": 1,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "Karthikeya Rao",
+        "Vihaan"
+      ],
+      "losers": [
+        "Khazi Nawaz Ahamed",
+        "KeKe"
+      ],
+      "teamTie": "TEAM B vs TEAM C"
+    },
+    {
+      "matchIndex": 90,
+      "event": "Teams",
+      "format": "Doubles",
+      "stage": "TEAM B vs TEAM C (Doubles-2)",
+      "date": "2025-07-27",
+      "side1": [
+        "Shyam Prasad T",
+        "Janardhan"
+      ],
+      "side2": [
+        "Jayaprakash",
+        "K M Chandra Shekar"
+      ],
+      "sets": [
+        [
+          11,
+          5
+        ],
+        [
+          13,
+          11
+        ],
+        [
+          6,
+          11
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 1,
+      "winnerSide": 1,
+      "winners": [
+        "Shyam Prasad T",
+        "Janardhan"
+      ],
+      "losers": [
+        "Jayaprakash",
+        "K M Chandra Shekar"
+      ],
+      "teamTie": "TEAM B vs TEAM C"
+    },
+    {
+      "matchIndex": 91,
+      "event": "Teams",
+      "format": "Singles",
+      "stage": "TEAM A vs TEAM B (Singles-1)",
+      "date": "2025-07-27",
+      "side1": [
+        "Amalendu Panda"
+      ],
+      "side2": [
+        "Khazi Nawaz Ahamed"
+      ],
+      "sets": [
+        [
+          6,
+          11
+        ],
+        [
+          11,
+          6
+        ],
+        [
+          9,
+          11
+        ]
+      ],
+      "side1SetsWon": 1,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "Khazi Nawaz Ahamed"
+      ],
+      "losers": [
+        "Amalendu Panda"
+      ],
+      "teamTie": "TEAM A vs TEAM B"
+    },
+    {
+      "matchIndex": 92,
+      "event": "Teams",
+      "format": "Singles",
+      "stage": "TEAM A vs TEAM B (Singles-2)",
+      "date": "2025-07-27",
+      "side1": [
+        "Pranav Kamath"
+      ],
+      "side2": [
+        "Yash"
+      ],
+      "sets": [
+        [
+          9,
+          11
+        ],
+        [
+          11,
+          8
+        ],
+        [
+          11,
+          8
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 1,
+      "winnerSide": 1,
+      "winners": [
+        "Pranav Kamath"
+      ],
+      "losers": [
+        "Yash"
+      ],
+      "teamTie": "TEAM A vs TEAM B"
+    },
+    {
+      "matchIndex": 93,
+      "event": "Teams",
+      "format": "Doubles",
+      "stage": "TEAM A vs TEAM B (Doubles-1)",
+      "date": "2025-07-27",
+      "side1": [
+        "Shailaja",
+        "Tanmayi G R"
+      ],
+      "side2": [
+        "Gopi Bhattacharya",
+        "KeKe"
+      ],
+      "sets": [
+        [
+          11,
+          5
+        ],
+        [
+          6,
+          11
+        ],
+        [
+          11,
+          8
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 1,
+      "winnerSide": 1,
+      "winners": [
+        "Shailaja",
+        "Tanmayi G R"
+      ],
+      "losers": [
+        "Gopi Bhattacharya",
+        "KeKe"
+      ],
+      "teamTie": "TEAM A vs TEAM B"
+    },
+    {
+      "matchIndex": 94,
+      "event": "Teams",
+      "format": "Doubles",
+      "stage": "TEAM A vs TEAM B (Doubles-2)",
+      "date": "2025-07-27",
+      "side1": [
+        "Gautam Gilhotra",
+        "Akilesh"
+      ],
+      "side2": [
+        "Shyam Prasad T",
+        "Janardhan"
+      ],
+      "sets": [
+        [
+          11,
+          9
+        ],
+        [
+          11,
+          3
+        ],
+        [
+          13,
+          11
+        ]
+      ],
+      "side1SetsWon": 3,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Gautam Gilhotra",
+        "Akilesh"
+      ],
+      "losers": [
+        "Shyam Prasad T",
+        "Janardhan"
+      ],
+      "teamTie": "TEAM A vs TEAM B"
+    },
+    {
+      "matchIndex": 95,
+      "event": "Mixed Doubles",
+      "format": "Doubles",
+      "stage": "Final",
+      "date": "2025-07-27",
+      "side1": [
+        "Nikhil Prabhu Bheeman",
+        "Tanmayi G R"
+      ],
+      "side2": [
+        "Gopi Bhattacharya",
+        "Ushas K K"
+      ],
+      "sets": [
+        [
+          8,
+          11
+        ],
+        [
+          13,
+          15
+        ]
+      ],
+      "side1SetsWon": 0,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "Gopi Bhattacharya",
+        "Ushas K K"
+      ],
+      "losers": [
+        "Nikhil Prabhu Bheeman",
+        "Tanmayi G R"
+      ]
+    },
+    {
+      "matchIndex": 96,
+      "event": "Singles 18+",
+      "format": "Singles",
+      "stage": "QF 1",
+      "date": "2025-07-27",
+      "side1": [
+        "Gaurav Rawal"
+      ],
+      "side2": [
+        "Khazi Nawaz Ahamed"
+      ],
+      "sets": [
+        [
+          12,
+          10
+        ],
+        [
+          14,
+          12
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Gaurav Rawal"
+      ],
+      "losers": [
+        "Khazi Nawaz Ahamed"
+      ]
+    },
+    {
+      "matchIndex": 97,
+      "event": "Singles 18+",
+      "format": "Singles",
+      "stage": "QF 2",
+      "date": "2025-07-27",
+      "side1": [
+        "Gautam Gilhotra"
+      ],
+      "side2": [
+        "Nikhil Prabhu Bheeman"
+      ],
+      "sets": [
+        [
+          11,
+          5
+        ],
+        [
+          11,
+          8
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Gautam Gilhotra"
+      ],
+      "losers": [
+        "Nikhil Prabhu Bheeman"
+      ]
+    },
+    {
+      "matchIndex": 98,
+      "event": "Singles 18+",
+      "format": "Singles",
+      "stage": "QF 3",
+      "date": "2025-07-27",
+      "side1": [
+        "Pranav Kamath"
+      ],
+      "side2": [
+        "Vijesh Shetty"
+      ],
+      "sets": [
+        [
+          11,
+          6
+        ],
+        [
+          9,
+          11
+        ],
+        [
+          11,
+          9
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 1,
+      "winnerSide": 1,
+      "winners": [
+        "Pranav Kamath"
+      ],
+      "losers": [
+        "Vijesh Shetty"
+      ]
+    },
+    {
+      "matchIndex": 99,
+      "event": "Singles 18+",
+      "format": "Singles",
+      "stage": "QF 4",
+      "date": "2025-07-27",
+      "side1": [
+        "KeKe"
+      ],
+      "side2": [
+        "Gopi Bhattacharya"
+      ],
+      "sets": [
+        [
+          9,
+          11
+        ],
+        [
+          2,
+          11
+        ]
+      ],
+      "side1SetsWon": 0,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "Gopi Bhattacharya"
+      ],
+      "losers": [
+        "KeKe"
+      ]
+    },
+    {
+      "matchIndex": 100,
+      "event": "Singles U18",
+      "format": "Singles",
+      "stage": "SF 1",
+      "date": "2025-07-27",
+      "side1": [
+        "Tanmayi G R"
+      ],
+      "side2": [
+        "Siddharth Singh"
+      ],
+      "sets": [
+        [
+          11,
+          1
+        ],
+        [
+          13,
+          11
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Tanmayi G R"
+      ],
+      "losers": [
+        "Siddharth Singh"
+      ]
+    },
+    {
+      "matchIndex": 101,
+      "event": "Singles U18",
+      "format": "Singles",
+      "stage": "SF 2",
+      "date": "2025-07-27",
+      "side1": [
+        "Karthikeya Rao"
+      ],
+      "side2": [
+        "Vihaan"
+      ],
+      "sets": [
+        [
+          11,
+          8
+        ],
+        [
+          11,
+          8
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Karthikeya Rao"
+      ],
+      "losers": [
+        "Vihaan"
+      ]
+    },
+    {
+      "matchIndex": 102,
+      "event": "Singles U18",
+      "format": "Singles",
+      "stage": "Final",
+      "date": "2025-07-27",
+      "side1": [
+        "Tanmayi G R"
+      ],
+      "side2": [
+        "Karthikeya Rao"
+      ],
+      "sets": [
+        [
+          11,
+          9
+        ],
+        [
+          11,
+          2
+        ],
+        [
+          3,
+          11
+        ],
+        [
+          11,
+          4
+        ]
+      ],
+      "side1SetsWon": 3,
+      "side2SetsWon": 1,
+      "winnerSide": 1,
+      "winners": [
+        "Tanmayi G R"
+      ],
+      "losers": [
+        "Karthikeya Rao"
+      ]
+    },
+    {
+      "matchIndex": 103,
+      "event": "Doubles",
+      "format": "Doubles",
+      "stage": "SF 1",
+      "date": "2025-07-27",
+      "side1": [
+        "Sricharan",
+        "Pranav Kamath"
+      ],
+      "side2": [
+        "Gaurav Rawal",
+        "Nikhil Prabhu Bheeman"
+      ],
+      "sets": [
+        [
+          5,
+          11
+        ],
+        [
+          13,
+          11
+        ],
+        [
+          11,
+          3
+        ]
+      ],
+      "side1SetsWon": 2,
+      "side2SetsWon": 1,
+      "winnerSide": 1,
+      "winners": [
+        "Sricharan",
+        "Pranav Kamath"
+      ],
+      "losers": [
+        "Gaurav Rawal",
+        "Nikhil Prabhu Bheeman"
+      ]
+    },
+    {
+      "matchIndex": 104,
+      "event": "Doubles",
+      "format": "Doubles",
+      "stage": "SF 2",
+      "date": "2025-07-27",
+      "side1": [
+        "Gopi Bhattacharya",
+        "Amalendu Panda"
+      ],
+      "side2": [
+        "Gautam Gilhotra",
+        "Vijesh Shetty"
+      ],
+      "sets": [
+        [
+          14,
+          16
+        ],
+        [
+          5,
+          11
+        ]
+      ],
+      "side1SetsWon": 0,
+      "side2SetsWon": 2,
+      "winnerSide": 2,
+      "winners": [
+        "Gautam Gilhotra",
+        "Vijesh Shetty"
+      ],
+      "losers": [
+        "Gopi Bhattacharya",
+        "Amalendu Panda"
+      ]
+    },
+    {
+      "matchIndex": 105,
+      "event": "Doubles",
+      "format": "Doubles",
+      "stage": "Final",
+      "date": "2025-07-27",
+      "side1": [
+        "Sricharan",
+        "Pranav Kamath"
+      ],
+      "side2": [
+        "Gautam Gilhotra",
+        "Vijesh Shetty"
+      ],
+      "sets": [
+        [
+          13,
+          11
+        ],
+        [
+          7,
+          11
+        ],
+        [
+          4,
+          11
+        ],
+        [
+          9,
+          11
+        ]
+      ],
+      "side1SetsWon": 1,
+      "side2SetsWon": 3,
+      "winnerSide": 2,
+      "winners": [
+        "Gautam Gilhotra",
+        "Vijesh Shetty"
+      ],
+      "losers": [
+        "Sricharan",
+        "Pranav Kamath"
+      ]
+    },
+    {
+      "matchIndex": 106,
+      "event": "Singles 50+",
+      "format": "Singles",
+      "stage": "Third Place",
+      "date": "2025-07-27",
+      "side1": [
+        "Shailaja"
+      ],
+      "side2": [
+        "Gowri G"
+      ],
+      "sets": [],
+      "side1SetsWon": 0,
+      "side2SetsWon": 0,
+      "winnerSide": 1,
+      "winners": [
+        "Shailaja"
+      ],
+      "losers": [
+        "Gowri G"
+      ]
+    },
+    {
+      "matchIndex": 107,
+      "event": "Singles 50+",
+      "format": "Singles",
+      "stage": "Final",
+      "date": "2025-07-27",
+      "side1": [
+        "Amalendu Panda"
+      ],
+      "side2": [
+        "Gautam Gilhotra"
+      ],
+      "sets": [
+        [
+          11,
+          8
+        ],
+        [
+          12,
+          10
+        ],
+        [
+          3,
+          11
+        ],
+        [
+          11,
+          8
+        ]
+      ],
+      "side1SetsWon": 3,
+      "side2SetsWon": 1,
+      "winnerSide": 1,
+      "winners": [
+        "Amalendu Panda"
+      ],
+      "losers": [
+        "Gautam Gilhotra"
+      ]
+    },
+    {
+      "matchIndex": 108,
+      "event": "Singles 18+",
+      "format": "Singles",
+      "stage": "SF 1",
+      "date": "2025-07-27",
+      "side1": [
+        "Gaurav Rawal"
+      ],
+      "side2": [
+        "Gopi Bhattacharya"
+      ],
+      "sets": [
+        [
+          10,
+          12
+        ],
+        [
+          11,
+          8
+        ],
+        [
+          11,
+          9
+        ],
+        [
+          11,
+          9
+        ]
+      ],
+      "side1SetsWon": 3,
+      "side2SetsWon": 1,
+      "winnerSide": 1,
+      "winners": [
+        "Gaurav Rawal"
+      ],
+      "losers": [
+        "Gopi Bhattacharya"
+      ]
+    },
+    {
+      "matchIndex": 109,
+      "event": "Singles 18+",
+      "format": "Singles",
+      "stage": "SF 2",
+      "date": "2025-07-27",
+      "side1": [
+        "Gautam Gilhotra"
+      ],
+      "side2": [
+        "Pranav Kamath"
+      ],
+      "sets": [
+        [
+          12,
+          10
+        ],
+        [
+          16,
+          18
+        ],
+        [
+          4,
+          11
+        ],
+        [
+          5,
+          11
+        ]
+      ],
+      "side1SetsWon": 1,
+      "side2SetsWon": 3,
+      "winnerSide": 2,
+      "winners": [
+        "Pranav Kamath"
+      ],
+      "losers": [
+        "Gautam Gilhotra"
+      ]
+    },
+    {
+      "matchIndex": 110,
+      "event": "Singles 18+",
+      "format": "Singles",
+      "stage": "Final",
+      "date": "2025-07-27",
+      "side1": [
+        "Gaurav Rawal"
+      ],
+      "side2": [
+        "Pranav Kamath"
+      ],
+      "sets": [
+        [
+          5,
+          11
+        ],
+        [
+          11,
+          9
+        ],
+        [
+          7,
+          11
+        ],
+        [
+          7,
+          11
+        ]
+      ],
+      "side1SetsWon": 1,
+      "side2SetsWon": 3,
+      "winnerSide": 2,
+      "winners": [
+        "Pranav Kamath"
+      ],
+      "losers": [
+        "Gaurav Rawal"
+      ]
+    }
+  ],
+  "rallyChallenge": [
+    {
+      "pair": [
+        "Dipika Modi",
+        "Ushas K K"
+      ],
+      "round1Status": "ROUND 1 QUALFIED ( 1 ATTEMPT )",
+      "round2ShotsIn60s": 90
+    },
+    {
+      "pair": [
+        "Gaurav Rawal",
+        "Nikhil Prabhu Bheeman"
+      ],
+      "round1Status": "ROUND 1 QUALFIED ( 2 ATTEMPTS )",
+      "round2ShotsIn60s": 98
+    },
+    {
+      "pair": [
+        "Shailaja",
+        "Gowri G"
+      ],
+      "round1Status": "ROUND 1 QUALFIED ( 1 ATTEMPT )",
+      "round2ShotsIn60s": 91
+    },
+    {
+      "pair": [
+        "Gopi Bhattacharya",
+        "Pranav Kamath"
+      ],
+      "round1Status": "ROUND 1 QUALFIED ( 2  ATTEMPTS )",
+      "round2ShotsIn60s": 110
+    }
+  ]
+}
