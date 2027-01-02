@@ -14,10 +14,21 @@ import {
   sanitizePublicTournamentSummary,
 } from '../services/publicSpectatorService.js';
 import {
+  PlayerAnalyticsFilters,
+  PlayerAnalyticsResponse,
+  getPlayerAnalyticsById,
+  sanitizePublicPlayerAnalytics,
+} from '../services/playerAnalyticsService.js';
+import {
   sanitizeSpectatorText,
   spectatorPingSchema,
   uuidSchema,
 } from '../utils/validation.js';
+import {
+  LeaderboardSortBy,
+  getLeaderboardData,
+  parseLeaderboardSortBy,
+} from '../services/leaderboardService.js';
 
 export interface PublicDataClient {
   listPublicTournaments: () => Promise<
@@ -35,6 +46,14 @@ export interface PublicDataClient {
   ) => Promise<RawPublicMatch | null>;
   isTournamentPublic: (tournamentId: string) => Promise<boolean>;
   isMatchPublic: (matchId: string) => Promise<{ tournamentId: string } | null>;
+  getPublicPlayerAnalytics?: (
+    playerId: string,
+    filters: PlayerAnalyticsFilters
+  ) => Promise<PlayerAnalyticsResponse | null>;
+  getPublicLeaderboards?: (options: {
+    tournamentId?: string;
+    sortBy: LeaderboardSortBy;
+  }) => Promise<Awaited<ReturnType<typeof getLeaderboardData>>>;
 }
 
 const defaultDataClient: PublicDataClient = {
@@ -232,6 +251,26 @@ const defaultDataClient: PublicDataClient = {
       select: { tournament_id: true },
     });
     return row ? { tournamentId: row.tournament_id } : null;
+  },
+
+  async getPublicPlayerAnalytics(playerId: string, filters: PlayerAnalyticsFilters) {
+    const analytics = await getPlayerAnalyticsById(playerId, {
+      filters,
+      isCurrentUser: false,
+      includeEmail: false,
+    });
+    return analytics ? sanitizePublicPlayerAnalytics(analytics) : null;
+  },
+
+  async getPublicLeaderboards(options: {
+    tournamentId?: string;
+    sortBy: LeaderboardSortBy;
+  }) {
+    return getLeaderboardData({
+      tournamentId: options.tournamentId,
+      sortBy: options.sortBy,
+      isPublic: true,
+    });
   },
 };
 
@@ -442,6 +481,68 @@ export function createPublicRouter(deps: PublicRouterDependencies = {}) {
       });
 
       res.json(snapshot);
+    })
+  );
+
+  // GET /api/public/players/:id/analytics - Rate-limited, zero-PII public player analytics
+  router.get(
+    '/players/:id/analytics',
+    asyncHandler(async (req: Request, res: Response) => {
+      const playerId = uuidSchema.parse(req.params.id);
+      const ipKey = `analytics:${req.ip || 'unknown'}`;
+      if (!presence.allowPing(ipKey)) {
+        throw new AppError('Too many requests', 429, 'RATE_LIMITED');
+      }
+
+      const tournamentId =
+        typeof req.query.tournamentId === 'string' &&
+        req.query.tournamentId &&
+        req.query.tournamentId !== 'all'
+          ? uuidSchema.parse(req.query.tournamentId)
+          : undefined;
+      const event =
+        typeof req.query.event === 'string' &&
+        req.query.event &&
+        req.query.event !== 'all'
+          ? req.query.event.trim().slice(0, 100)
+          : undefined;
+
+      const fetcher =
+        dataClient.getPublicPlayerAnalytics ?? defaultDataClient.getPublicPlayerAnalytics!;
+      const analytics = await fetcher(playerId, { tournamentId, event });
+      if (!analytics) {
+        throw new AppError('Player not found', 404, 'NOT_FOUND');
+      }
+
+      res.json(sanitizePublicPlayerAnalytics(analytics));
+    })
+  );
+
+  // GET /api/public/leaderboards - Rate-limited, zero-PII public multi-tournament leaderboards
+  router.get(
+    '/leaderboards',
+    asyncHandler(async (req: Request, res: Response) => {
+      const ipKey = `leaderboards:${req.ip || 'unknown'}`;
+      if (!presence.allowPing(ipKey)) {
+        throw new AppError('Too many requests', 429, 'RATE_LIMITED');
+      }
+
+      const tournamentId =
+        typeof req.query.tournamentId === 'string' &&
+        req.query.tournamentId &&
+        req.query.tournamentId !== 'all'
+          ? uuidSchema.parse(req.query.tournamentId)
+          : undefined;
+      const sortBy = parseLeaderboardSortBy(req.query.sortBy);
+
+      const fetcher =
+        dataClient.getPublicLeaderboards ?? defaultDataClient.getPublicLeaderboards!;
+      const data = await fetcher({ tournamentId, sortBy });
+
+      res.json({
+        ...data,
+        currentParticipantId: null,
+      });
     })
   );
 

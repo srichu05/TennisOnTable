@@ -30,7 +30,14 @@ router.use(requireAuth, attachUserContext);
 
 const matchInclude = {
   tournament: {
-    select: { id: true, name: true, points_per_set: true, number_of_sets: true },
+    select: {
+      id: true,
+      name: true,
+      shortName: true,
+      tournamentNumber: true,
+      points_per_set: true,
+      number_of_sets: true,
+    },
   },
   player1: { select: { id: true, name: true, avatar_url: true } },
   player2: { select: { id: true, name: true, avatar_url: true } },

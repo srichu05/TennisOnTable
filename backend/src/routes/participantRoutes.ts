@@ -14,19 +14,137 @@ import {
   uuidSchema,
 } from '../utils/validation.js';
 import { serializeTournament } from '../services/tournamentService.js';
+import { getPlayerAnalyticsById } from '../services/playerAnalyticsService.js';
 
 const router = Router();
 
 router.use(requireAuth, attachUserContext);
 
+const analyticsQuerySchema = z.object({
+  tournamentId: z.string().uuid('Invalid tournament ID').optional(),
+  event: z.string().trim().min(1).max(100).optional(),
+});
+
+function parseAnalyticsFilters(query: Record<string, unknown>) {
+  const rawTournamentId =
+    typeof query.tournamentId === 'string' && query.tournamentId && query.tournamentId !== 'all'
+      ? query.tournamentId
+      : undefined;
+  const rawEvent =
+    typeof query.event === 'string' && query.event && query.event !== 'all'
+      ? query.event
+      : undefined;
+  return analyticsQuerySchema.parse({
+    tournamentId: rawTournamentId,
+    event: rawEvent,
+  });
+}
+
+// GET /api/participants/me/analytics - Resolve signed-in Clerk user's linked player analytics
+router.get(
+  '/me/analytics',
+  asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+    const userId = req.userId!;
+    const verifiedEmail = req.user?.verifiedEmail ?? null;
+    const filters = parseAnalyticsFilters(req.query as Record<string, unknown>);
+
+    let participant = await prisma.participant.findFirst({
+      where: {
+        OR: [{ clerkUserId: userId }, { user_id: userId }],
+      },
+      orderBy: { created_at: 'asc' },
+      select: { id: true, clerkUserId: true },
+    });
+
+    if (!participant && verifiedEmail) {
+      const emailMatches = await prisma.participant.findMany({
+        where: { email: { equals: verifiedEmail, mode: 'insensitive' } },
+        orderBy: { created_at: 'asc' },
+        select: { id: true, clerkUserId: true },
+      });
+      if (emailMatches.length > 0) {
+        participant = emailMatches[0];
+        // Lazily link clerkUserId only when unambiguous and not already linked
+        if (emailMatches.length === 1 && !participant.clerkUserId) {
+          await prisma.participant
+            .updateMany({
+              where: { id: participant.id, clerkUserId: null },
+              data: { clerkUserId: userId },
+            })
+            .catch(() => {});
+        }
+      }
+    }
+
+    if (!participant) {
+      throw new AppError(
+        'No linked player profile yet. Ask your organizer to link your tournament profile with your email address.',
+        404,
+        'PROFILE_NOT_LINKED'
+      );
+    }
+
+    const analytics = await getPlayerAnalyticsById(participant.id, {
+      filters,
+      isCurrentUser: true,
+      includeEmail: true,
+    });
+    if (!analytics) {
+      throw new AppError('No linked player profile yet', 404, 'PROFILE_NOT_LINKED');
+    }
+
+    res.json(analytics);
+  })
+);
+
+// GET /api/participants/:id/analytics - Individual player analytics (authenticated)
+router.get(
+  '/:id/analytics',
+  asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+    const id = uuidSchema.parse(req.params.id);
+    const filters = parseAnalyticsFilters(req.query as Record<string, unknown>);
+    const userId = req.userId!;
+    const isOrganizer = req.userRole === 'organizer';
+
+    const participant = await prisma.participant.findUnique({
+      where: { id },
+      select: { id: true, user_id: true, clerkUserId: true },
+    });
+    if (!participant) {
+      throw new AppError('Participant not found', 404, 'NOT_FOUND');
+    }
+
+    const isSelf = participant.clerkUserId === userId || participant.user_id === userId;
+    const analytics = await getPlayerAnalyticsById(id, {
+      filters,
+      isCurrentUser: isSelf,
+      includeEmail: isOrganizer || isSelf,
+    });
+    if (!analytics) {
+      throw new AppError('Participant not found', 404, 'NOT_FOUND');
+    }
+
+    res.json(analytics);
+  })
+);
+
 // GET /api/participants/me - Get only the authenticated participant's linked record
 router.get(
   '/me',
   asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
-    const participant = await prisma.participant.findFirst({
-      where: { user_id: req.userId! },
+    const verifiedEmail = req.user?.verifiedEmail ?? null;
+    let participant = await prisma.participant.findFirst({
+      where: {
+        OR: [{ user_id: req.userId! }, { clerkUserId: req.userId! }],
+      },
       orderBy: { created_at: 'asc' },
     });
+    if (!participant && verifiedEmail) {
+      participant = await prisma.participant.findFirst({
+        where: { email: { equals: verifiedEmail, mode: 'insensitive' } },
+        orderBy: { created_at: 'asc' },
+      });
+    }
     res.json(participant);
   })
 );
@@ -39,14 +157,47 @@ router.get(
     const isOrganizer = req.userRole === 'organizer';
 
     const participants = await prisma.participant.findMany({
-      orderBy: { name: 'asc' },
+      include: {
+        tournament_registrations: {
+          include: {
+            tournament: {
+              select: {
+                id: true,
+                name: true,
+                shortName: true,
+                tournamentNumber: true,
+                start_date: true,
+              },
+            },
+          },
+        },
+      },
+      orderBy: [{ eloRating: 'desc' }, { name: 'asc' }],
     });
 
-    const sanitized = participants.map((p) => ({
-      ...p,
-      email: isOrganizer || p.user_id === userId ? p.email : '',
-      phone: isOrganizer || p.user_id === userId ? p.phone : null,
-    }));
+    const sanitized = participants.map(({ tournament_registrations, ...p }) => {
+      const canViewPii =
+        isOrganizer || p.user_id === userId || p.clerkUserId === userId;
+      const tournamentsPlayed = tournament_registrations
+        .map((r) => r.tournament)
+        .sort(
+          (a, b) =>
+            a.start_date.getTime() - b.start_date.getTime() ||
+            (a.tournamentNumber ?? 999) - (b.tournamentNumber ?? 999)
+        )
+        .map((t) => ({
+          tournamentId: t.id,
+          tournamentNumber: t.tournamentNumber ?? null,
+          shortName: t.shortName ?? t.name,
+        }));
+
+      return {
+        ...p,
+        email: canViewPii ? p.email : '',
+        phone: canViewPii ? p.phone : null,
+        tournamentsPlayed,
+      };
+    });
 
     res.json(sanitized);
   })
@@ -85,7 +236,8 @@ router.get(
       }),
     ]);
 
-    const canViewPii = isOrganizer || participant.user_id === userId;
+    const canViewPii =
+      isOrganizer || participant.user_id === userId || participant.clerkUserId === userId;
 
     res.json({
       ...participant,
