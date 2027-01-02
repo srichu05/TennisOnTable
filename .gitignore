@@ -28,6 +28,11 @@ backend/dist
 *.sln
 *.sw?
 
+# Raw spreadsheets / documents (keep curated backend/prisma/seeds/bmtt_*.json tracked)
+*.xlsx
+*.xls
+*.pdf
+
 # CV training artifacts & model weights
 cv-training/work/
 cv-training/runs/
