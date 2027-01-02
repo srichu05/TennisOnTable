@@ -138,10 +138,21 @@ model UserSettings {
 model Participant {
   id                   String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   user_id              String?
+  clerkUserId          String?          @unique @map("clerk_user_id")
   name                 String
+  aliases              String[]         @default([])
   email                String
   phone                String?
   avatar_url           String?
+  flat                 String?
+  age                  Int?
+  ageCategories        String[]         @default([]) @map("age_categories")
+  skillTier            String?          @map("skill_tier")
+  registeredEvents     String[]         @default([]) @map("registered_events")
+  eloRating            Int              @default(1200) @map("elo_rating")
+  peakElo              Int              @default(1200) @map("peak_elo")
+  rallyBestShots       Int?             @map("rally_best_shots")
+  titlesJson           Json?            @map("titles_json")
   skill_level          SkillLevel       @default(beginner)
   preferred_categories TournamentType[] @default([singles])
   matches_played       Int              @default(0)
@@ -149,43 +160,51 @@ model Participant {
   created_at           DateTime         @default(now()) @db.Timestamptz(6)
   updated_at           DateTime         @updatedAt @db.Timestamptz(6)
 
-  profile                 Profile?                @relation(fields: [user_id], references: [user_id], onDelete: SetNull)
+  profile                  Profile?                @relation(fields: [user_id], references: [user_id], onDelete: SetNull)
   tournament_registrations TournamentParticipant[]
-  captained_teams         Team[]                  @relation("TeamCaptain")
-  team_memberships        TeamMember[]
-  matches_as_player1      Match[]                 @relation("MatchPlayer1")
-  matches_as_player2      Match[]                 @relation("MatchPlayer2")
+  captained_teams          Team[]                  @relation("TeamCaptain")
+  team_memberships         TeamMember[]
+  matches_as_player1       Match[]                 @relation("MatchPlayer1")
+  matches_as_player2       Match[]                 @relation("MatchPlayer2")
+  matchParticipants        MatchParticipant[]
+  ratingHistory            PlayerRatingHistory[]
 
   @@index([user_id], map: "idx_participants_user")
   @@index([skill_level], map: "idx_participants_skill")
+  @@index([eloRating], map: "idx_participants_elo")
   @@map("participants")
 }
 
 model Tournament {
-  id                   String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  name                 String
-  tournament_number    String           @unique
-  type                 TournamentType   @default(singles)
-  status               TournamentStatus @default(draft)
-  points_per_set       Int              @default(11)
-  number_of_sets       Int              @default(3)
-  max_participants     Int              @default(16)
-  current_participants Int              @default(0)
-  start_date           DateTime         @db.Date
-  end_date             DateTime         @db.Date
+  id                          String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name                        String
+  tournament_number           String           @unique
+  tournamentNumber            Int?             @map("tournament_edition")
+  slug                        String?          @unique
+  shortName                   String?          @map("short_name")
+  teamsJson                   Json?            @map("teams_json")
+  type                        TournamentType   @default(singles)
+  status                      TournamentStatus @default(draft)
+  points_per_set              Int              @default(11)
+  number_of_sets              Int              @default(3)
+  max_participants            Int              @default(16)
+  current_participants        Int              @default(0)
+  start_date                  DateTime         @db.Date
+  end_date                    DateTime         @db.Date
   organizer_id                String
   creation_key                String?          @db.Uuid
   stream_url                  String?
   stream_title                String?
   is_public_spectator_enabled Boolean          @default(true)
   created_at                  DateTime         @default(now()) @db.Timestamptz(6)
-  updated_at           DateTime         @updatedAt @db.Timestamptz(6)
+  updated_at                  DateTime         @updatedAt @db.Timestamptz(6)
 
-  organizer    Profile                 @relation(fields: [organizer_id], references: [user_id], onDelete: Cascade)
-  participants TournamentParticipant[]
-  teams        Team[]
-  matches      Match[]
-  activities   Activity[]
+  organizer     Profile                 @relation(fields: [organizer_id], references: [user_id], onDelete: Cascade)
+  participants  TournamentParticipant[]
+  teams         Team[]
+  matches       Match[]
+  activities    Activity[]
+  ratingHistory PlayerRatingHistory[]
 
   @@index([organizer_id], map: "idx_tournaments_organizer")
   @@index([status], map: "idx_tournaments_status")
@@ -262,6 +281,13 @@ model Match {
   tournament_id     String      @db.Uuid
   round             String
   match_order       Int         @default(1)
+  matchIndex        Int?        @map("match_index")
+  eventName         String?     @map("event_name")
+  format            String?
+  stage             String?
+  playedAt          DateTime?   @map("played_at") @db.Timestamptz(6)
+  setsJson          Json?       @map("sets_json")
+  isWalkover        Boolean     @default(false) @map("is_walkover")
   player1_id        String?     @db.Uuid
   player2_id        String?     @db.Uuid
   team1_id          String?     @db.Uuid
@@ -275,21 +301,62 @@ model Match {
   created_at        DateTime    @default(now()) @db.Timestamptz(6)
   updated_at        DateTime    @updatedAt @db.Timestamptz(6)
 
-  tournament Tournament   @relation(fields: [tournament_id], references: [id], onDelete: Cascade)
-  player1    Participant? @relation("MatchPlayer1", fields: [player1_id], references: [id], onDelete: SetNull)
-  player2    Participant? @relation("MatchPlayer2", fields: [player2_id], references: [id], onDelete: SetNull)
-  team1      Team?        @relation("MatchTeam1", fields: [team1_id], references: [id], onDelete: SetNull)
-  team2      Team?        @relation("MatchTeam2", fields: [team2_id], references: [id], onDelete: SetNull)
-  sets       MatchSet[]
-  points     MatchPoint[]
+  tournament        Tournament            @relation(fields: [tournament_id], references: [id], onDelete: Cascade)
+  player1           Participant?          @relation("MatchPlayer1", fields: [player1_id], references: [id], onDelete: SetNull)
+  player2           Participant?          @relation("MatchPlayer2", fields: [player2_id], references: [id], onDelete: SetNull)
+  team1             Team?                 @relation("MatchTeam1", fields: [team1_id], references: [id], onDelete: SetNull)
+  team2             Team?                 @relation("MatchTeam2", fields: [team2_id], references: [id], onDelete: SetNull)
+  sets              MatchSet[]
+  points            MatchPoint[]
   commands          MatchCommand[]
-  activities Activity[]
+  activities        Activity[]
+  participants      MatchParticipant[]
+  ratingHistory     PlayerRatingHistory[]
 
+  @@unique([tournament_id, matchIndex], map: "idx_matches_tournament_match_index")
   @@index([tournament_id], map: "idx_matches_tournament")
   @@index([status], map: "idx_matches_status")
   @@index([scheduled_time], map: "idx_matches_scheduled")
   @@index([status, tournament_id], map: "idx_matches_status_tournament")
   @@map("matches")
+}
+
+model MatchParticipant {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  matchId       String   @map("match_id") @db.Uuid
+  participantId String   @map("participant_id") @db.Uuid
+  side          Int
+  position      Int      @default(1)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  match       Match       @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  participant Participant @relation(fields: [participantId], references: [id], onDelete: Cascade)
+
+  @@unique([matchId, participantId], map: "idx_match_participants_unique")
+  @@index([participantId], map: "idx_match_participants_participant")
+  @@index([matchId, side], map: "idx_match_participants_match_side")
+  @@map("match_participants")
+}
+
+model PlayerRatingHistory {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  participantId String   @map("participant_id") @db.Uuid
+  tournamentId  String?  @map("tournament_id") @db.Uuid
+  matchId       String   @map("match_id") @db.Uuid
+  eventName     String?  @map("event_name")
+  ratingBefore  Int      @map("rating_before")
+  ratingAfter   Int      @map("rating_after")
+  delta         Int
+  playedAt      DateTime @map("played_at") @db.Timestamptz(6)
+
+  participant Participant @relation(fields: [participantId], references: [id], onDelete: Cascade)
+  tournament  Tournament? @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+  match       Match       @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@unique([participantId, matchId], map: "idx_player_rating_history_unique")
+  @@index([participantId, playedAt], map: "idx_player_rating_history_participant_played")
+  @@index([participantId, tournamentId, playedAt], map: "idx_player_rating_history_participant_tournament_played")
+  @@map("player_rating_history")
 }
 
 model MatchCommand {
