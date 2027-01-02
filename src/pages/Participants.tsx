@@ -62,6 +62,20 @@ export default function Participants() {
   const deleteParticipant = useDeleteParticipant();
   const importParticipants = useImportParticipants();
 
+  const distinctTournamentNumbers = Array.from(
+    new Set(
+      participants.flatMap((p) =>
+        (p.tournamentsPlayed ?? [])
+          .map((t) => t.tournamentNumber)
+          .filter((n): n is number => n !== null && n !== undefined)
+      )
+    )
+  ).sort((a, b) => a - b);
+  const latestTournamentNumber =
+    distinctTournamentNumbers.length > 1
+      ? distinctTournamentNumbers[distinctTournamentNumbers.length - 1]
+      : null;
+
   const filteredParticipants = participants.filter((participant) => {
     const matchesSearch =
       participant.name.toLowerCase().includes(search.toLowerCase()) ||
@@ -210,21 +224,32 @@ export default function Participants() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>Player</TableHead>
-                    <TableHead>Email</TableHead>
+                    <TableHead className="hidden md:table-cell">Tournaments</TableHead>
+                    <TableHead className="hidden lg:table-cell">Email</TableHead>
                     <TableHead>Skill Level</TableHead>
-                    <TableHead>Matches</TableHead>
-                    <TableHead>Win Rate</TableHead>
+                    <TableHead className="text-center">Elo</TableHead>
+                    <TableHead className="text-center">Career W–L</TableHead>
+                    <TableHead className="text-center">Win Rate</TableHead>
                     <TableHead className="w-[50px]"></TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {filteredParticipants.map((participant) => {
+                    const losses = Math.max(
+                      0,
+                      participant.matches_played - participant.matches_won
+                    );
                     const winRate =
                       participant.matches_played > 0
                         ? Math.round(
                             (participant.matches_won / participant.matches_played) * 100
                           )
                         : 0;
+                    const playedList = participant.tournamentsPlayed ?? [];
+                    const isDebutInLatest =
+                      latestTournamentNumber !== null &&
+                      playedList.length === 1 &&
+                      playedList[0].tournamentNumber === latestTournamentNumber;
 
                     return (
                       <TableRow key={participant.id}>
@@ -240,10 +265,55 @@ export default function Participants() {
                               />
                               <AvatarFallback>{participant.name.charAt(0)}</AvatarFallback>
                             </Avatar>
-                            <span className="font-medium">{participant.name}</span>
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="font-medium truncate">
+                                  {participant.name}
+                                </span>
+                                {isDebutInLatest && (
+                                  <Badge
+                                    variant="secondary"
+                                    className="text-[10px] py-0 px-1.5 bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30"
+                                  >
+                                    New in T{latestTournamentNumber}
+                                  </Badge>
+                                )}
+                              </div>
+                              {playedList.length > 0 && (
+                                <div className="flex flex-wrap gap-1 mt-0.5 md:hidden">
+                                  {playedList.map((t) => (
+                                    <Badge
+                                      key={t.tournamentId}
+                                      variant="outline"
+                                      className="text-[10px] py-0 px-1.5 border-primary/30 text-primary"
+                                    >
+                                      {t.tournamentNumber ? `T${t.tournamentNumber}` : t.shortName}
+                                    </Badge>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
                           </Link>
                         </TableCell>
-                        <TableCell className="text-muted-foreground">
+                        <TableCell className="hidden md:table-cell">
+                          {playedList.length > 0 ? (
+                            <div className="flex flex-wrap gap-1">
+                              {playedList.map((t) => (
+                                <Badge
+                                  key={t.tournamentId}
+                                  variant="outline"
+                                  title={t.shortName}
+                                  className="text-[11px] font-semibold border-primary/30 text-primary"
+                                >
+                                  {t.tournamentNumber ? `T${t.tournamentNumber}` : t.shortName}
+                                </Badge>
+                              ))}
+                            </div>
+                          ) : (
+                            <span className="text-muted-foreground text-xs">-</span>
+                          )}
+                        </TableCell>
+                        <TableCell className="text-muted-foreground hidden lg:table-cell">
                           {participant.email || "-"}
                         </TableCell>
                         <TableCell>
@@ -257,10 +327,15 @@ export default function Participants() {
                               participant.skill_level.slice(1)}
                           </Badge>
                         </TableCell>
-                        <TableCell className="font-mono">
-                          {participant.matches_played}
+                        <TableCell className="text-center font-mono font-semibold">
+                          {participant.eloRating ?? 1200}
                         </TableCell>
-                        <TableCell>
+                        <TableCell className="text-center font-mono">
+                          <span className="text-accent">{participant.matches_won}W</span>
+                          <span className="text-muted-foreground mx-0.5">–</span>
+                          <span>{losses}L</span>
+                        </TableCell>
+                        <TableCell className="text-center">
                           <span
                             className={`font-mono font-bold ${
                               winRate >= 50 ? "text-winner" : "text-muted-foreground"

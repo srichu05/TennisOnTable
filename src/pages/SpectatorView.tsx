@@ -78,7 +78,16 @@ function LiveScoreboardCard({ match }: { match: PublicMatch }) {
                   aria-label="Serving"
                 />
               )}
-              <p className="truncate text-base font-semibold sm:text-xl">{side1}</p>
+              {match.player1?.id ? (
+                <Link
+                  to={`/watch/players/${match.player1.id}`}
+                  className="truncate text-base font-semibold sm:text-xl hover:text-primary hover:underline"
+                >
+                  {side1}
+                </Link>
+              ) : (
+                <p className="truncate text-base font-semibold sm:text-xl">{side1}</p>
+              )}
             </div>
             <p className="mt-2 font-score text-5xl font-bold tracking-tight text-foreground sm:text-6xl">
               {match.score.player1_points}
@@ -102,7 +111,16 @@ function LiveScoreboardCard({ match }: { match: PublicMatch }) {
                   aria-label="Serving"
                 />
               )}
-              <p className="truncate text-base font-semibold sm:text-xl">{side2}</p>
+              {match.player2?.id ? (
+                <Link
+                  to={`/watch/players/${match.player2.id}`}
+                  className="truncate text-base font-semibold sm:text-xl hover:text-primary hover:underline"
+                >
+                  {side2}
+                </Link>
+              ) : (
+                <p className="truncate text-base font-semibold sm:text-xl">{side2}</p>
+              )}
             </div>
             <p className="mt-2 font-score text-5xl font-bold tracking-tight text-foreground sm:text-6xl">
               {match.score.player2_points}
@@ -373,8 +391,27 @@ export default function SpectatorView() {
                               {match.round}
                             </p>
                             <p className="text-sm font-semibold">
-                              {side1} <span className="font-normal text-muted-foreground">vs</span>{' '}
-                              {side2}
+                              {match.player1?.id ? (
+                                <Link
+                                  to={`/watch/players/${match.player1.id}`}
+                                  className="hover:text-primary hover:underline"
+                                >
+                                  {side1}
+                                </Link>
+                              ) : (
+                                side1
+                              )}{' '}
+                              <span className="font-normal text-muted-foreground">vs</span>{' '}
+                              {match.player2?.id ? (
+                                <Link
+                                  to={`/watch/players/${match.player2.id}`}
+                                  className="hover:text-primary hover:underline"
+                                >
+                                  {side2}
+                                </Link>
+                              ) : (
+                                side2
+                              )}
                             </p>
                           </div>
                           <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
@@ -436,13 +473,31 @@ export default function SpectatorView() {
                               {match.round}
                             </p>
                             <p className="text-sm">
-                              <span className={p1Won ? 'font-bold text-accent' : 'font-medium'}>
-                                {side1}
-                              </span>{' '}
+                              {match.player1?.id ? (
+                                <Link
+                                  to={`/watch/players/${match.player1.id}`}
+                                  className={`${p1Won ? 'font-bold text-accent' : 'font-medium'} hover:underline`}
+                                >
+                                  {side1}
+                                </Link>
+                              ) : (
+                                <span className={p1Won ? 'font-bold text-accent' : 'font-medium'}>
+                                  {side1}
+                                </span>
+                              )}{' '}
                               <span className="text-muted-foreground">vs</span>{' '}
-                              <span className={p2Won ? 'font-bold text-accent' : 'font-medium'}>
-                                {side2}
-                              </span>
+                              {match.player2?.id ? (
+                                <Link
+                                  to={`/watch/players/${match.player2.id}`}
+                                  className={`${p2Won ? 'font-bold text-accent' : 'font-medium'} hover:underline`}
+                                >
+                                  {side2}
+                                </Link>
+                              ) : (
+                                <span className={p2Won ? 'font-bold text-accent' : 'font-medium'}>
+                                  {side2}
+                                </span>
+                              )}
                             </p>
                           </div>
                           <div className="flex flex-wrap items-center gap-2">
@@ -504,7 +559,14 @@ export default function SpectatorView() {
                             <td className="py-2.5 pr-3 font-score font-semibold text-muted-foreground">
                               {row.rank}
                             </td>
-                            <td className="py-2.5 pr-3 font-medium">{row.name}</td>
+                            <td className="py-2.5 pr-3 font-medium">
+                              <Link
+                                to={`/watch/players/${row.id}`}
+                                className="hover:text-primary hover:underline"
+                              >
+                                {row.name}
+                              </Link>
+                            </td>
                             <td className="py-2.5 px-2 text-center font-score">{row.wins}</td>
                             <td className="py-2.5 px-2 text-center font-score text-muted-foreground">
                               {row.losses}

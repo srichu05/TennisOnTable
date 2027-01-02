@@ -408,6 +408,11 @@ export default function ParticipantDashboard() {
                     </p>
                   )}
                   <div className="flex flex-wrap gap-2">
+                    <Button asChild size="sm" variant="default">
+                      <Link to="/my-analytics">
+                        My Analytics <ArrowRight className="ml-2 h-4 w-4" />
+                      </Link>
+                    </Button>
                     <Button asChild size="sm" variant="outline">
                       <Link to="/leaderboards">
                         View standings <ArrowRight className="ml-2 h-4 w-4" />

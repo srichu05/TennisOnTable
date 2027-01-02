@@ -15,13 +15,14 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { useLeaderboards } from "@/hooks/useLeaderboards";
+import { LeaderboardSortBy, useLeaderboards } from "@/hooks/useLeaderboards";
 
 export default function Leaderboards() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTournament, setSelectedTournament] = useState("all");
+  const [sortBy, setSortBy] = useState<LeaderboardSortBy>("elo");
 
-  const { data, isLoading } = useLeaderboards(selectedTournament);
+  const { data, isLoading } = useLeaderboards(selectedTournament, sortBy);
 
   const leaderboard = data?.leaderboard ?? [];
   const liveMatches = data?.liveMatches ?? [];
@@ -45,12 +46,37 @@ export default function Leaderboards() {
   return (
     <MainLayout>
       <div className="space-y-6 animate-fade-in">
-        {/* Page Header */}
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Leaderboards</h1>
-          <p className="text-muted-foreground">
-            View standings, your matches, and tournament progress
-          </p>
+        {/* Page Header & Dynamic Tournament Switcher */}
+        <div className="space-y-4">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight">Leaderboards</h1>
+            <p className="text-muted-foreground">
+              View standings, your matches, and tournament progress
+            </p>
+          </div>
+          {tournaments.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                size="sm"
+                variant={selectedTournament === "all" ? "default" : "outline"}
+                onClick={() => setSelectedTournament("all")}
+              >
+                All-Time Career
+              </Button>
+              {tournaments.map((t) => (
+                <Button
+                  key={t.id}
+                  type="button"
+                  size="sm"
+                  variant={selectedTournament === t.id ? "default" : "outline"}
+                  onClick={() => setSelectedTournament(t.id)}
+                >
+                  {t.shortName || t.name}
+                </Button>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Live Matches Banner */}
@@ -110,17 +136,20 @@ export default function Leaderboards() {
                       className="pl-9 w-[180px]"
                     />
                   </div>
-                  <Select value={selectedTournament} onValueChange={setSelectedTournament}>
-                    <SelectTrigger className="w-[160px]">
-                      <SelectValue placeholder="Tournament" />
+                  <Select
+                    value={sortBy}
+                    onValueChange={(v) => setSortBy(v as LeaderboardSortBy)}
+                  >
+                    <SelectTrigger className="w-[155px]">
+                      <SelectValue placeholder="Sort by" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">All Tournaments</SelectItem>
-                      {tournaments.map((t) => (
-                        <SelectItem key={t.id} value={t.id}>
-                          {t.name}
-                        </SelectItem>
-                      ))}
+                      <SelectItem value="elo">Sort: Elo Rating</SelectItem>
+                      <SelectItem value="wins">Sort: Wins</SelectItem>
+                      <SelectItem value="winRate">Sort: Win %</SelectItem>
+                      <SelectItem value="pointDiff">Sort: Point Diff</SelectItem>
+                      <SelectItem value="deuceWinRate">Sort: Deuce %</SelectItem>
+                      <SelectItem value="titles">Sort: Titles</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -166,26 +195,73 @@ export default function Leaderboards() {
                           <AvatarFallback className="text-xs">{player.avatar}</AvatarFallback>
                         </Avatar>
                         <div>
-                          <span className="font-medium">{player.name}</span>
-                          <span
-                            className={`ml-2 text-xs ${
-                              player.streak.startsWith("W")
-                                ? "text-accent"
-                                : "text-destructive"
-                            }`}
-                          >
-                            {player.streak}
-                          </span>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <Link
+                              to={`/participants/${player.id}`}
+                              className="font-medium hover:text-primary hover:underline"
+                            >
+                              {player.name}
+                            </Link>
+                            <span
+                              className={`text-xs ${
+                                player.streak.startsWith("W")
+                                  ? "text-accent"
+                                  : "text-destructive"
+                              }`}
+                            >
+                              {player.streak}
+                            </span>
+                            {(player.tournamentsPlayed ?? []).map((t) => (
+                              <Badge
+                                key={t.tournamentId}
+                                variant="outline"
+                                title={t.shortName}
+                                className="text-[10px] py-0 px-1.5 border-primary/30 text-primary"
+                              >
+                                {t.tournamentNumber ? `T${t.tournamentNumber}` : t.shortName}
+                              </Badge>
+                            ))}
+                            {player.isDebutInLatest && player.debutTournamentNumber && (
+                              <Badge
+                                variant="secondary"
+                                className="text-[10px] py-0 px-1.5 bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30"
+                              >
+                                New in T{player.debutTournamentNumber}
+                              </Badge>
+                            )}
+                            {player.titlesCount > 0 && (
+                              <Badge
+                                variant="outline"
+                                className="text-[10px] py-0 px-1.5 border-amber-500/40 text-amber-700 dark:text-amber-300 gap-0.5"
+                              >
+                                <Trophy className="h-2.5 w-2.5" />
+                                {player.titlesCount}
+                              </Badge>
+                            )}
+                          </div>
                         </div>
                       </div>
-                      <div className="flex items-center gap-6">
-                        <div className="text-sm text-muted-foreground">
+                      <div className="flex items-center gap-3 sm:gap-5">
+                        <span className="hidden sm:inline font-mono text-xs text-muted-foreground whitespace-nowrap">
+                          Elo {player.eloRating}
+                        </span>
+                        <div className="text-sm text-muted-foreground whitespace-nowrap">
                           <span className="text-accent">{player.wins}W</span>
-                          {" - "}
+                          {"–"}
                           <span>{player.losses}L</span>
+                          <span className="hidden md:inline text-xs ml-1">
+                            ({player.winRate}%)
+                          </span>
                         </div>
-                        <span className="font-mono font-bold w-16 text-right">
-                          {player.points} pts
+                        <span
+                          className={`hidden lg:inline font-mono text-xs whitespace-nowrap ${
+                            player.pointDiff >= 0 ? "text-accent" : "text-destructive"
+                          }`}
+                        >
+                          {player.pointDiff >= 0 ? `+${player.pointDiff}` : player.pointDiff} pts
+                        </span>
+                        <span className="hidden xl:inline font-mono text-xs text-muted-foreground whitespace-nowrap">
+                          Deuce {player.deuceSetsPlayed > 0 ? `${player.deuceWinRate}%` : "—"}
                         </span>
                         <Button variant="ghost" size="icon" asChild>
                           <Link to={`/participants/${player.id}`}>
@@ -262,12 +338,31 @@ export default function Leaderboards() {
                         to={`/matches/${match.id}/history`}
                         className="flex items-center justify-between p-2 rounded bg-muted/50 hover:bg-muted transition-colors"
                       >
-                        <div className="flex items-center gap-2">
-                          <span className="text-sm">vs {match.opponent}</span>
-                          <span className="text-xs text-muted-foreground">{match.date}</span>
+                        <div className="flex items-center gap-2 min-w-0">
+                          {match.tournamentNumber && (
+                            <Badge
+                              variant="outline"
+                              className="text-[10px] py-0 px-1.5 border-primary/30 text-primary shrink-0"
+                            >
+                              T{match.tournamentNumber}
+                            </Badge>
+                          )}
+                          <span className="text-sm truncate">vs {match.opponent}</span>
+                          <span className="text-xs text-muted-foreground shrink-0">
+                            {match.date}
+                          </span>
                         </div>
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono text-sm">{match.score}</span>
+                        <div className="flex items-center gap-2 shrink-0">
+                          {match.isWalkover ? (
+                            <Badge
+                              variant="outline"
+                              className="text-[10px] py-0 px-1.5 border-amber-500/40 text-amber-700 dark:text-amber-300"
+                            >
+                              W/O
+                            </Badge>
+                          ) : (
+                            <span className="font-mono text-sm">{match.score}</span>
+                          )}
                           <Badge
                             variant={match.result === "Win" ? "default" : "secondary"}
                             className={match.result === "Win" ? "bg-accent" : ""}

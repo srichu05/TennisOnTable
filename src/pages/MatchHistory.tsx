@@ -94,13 +94,15 @@ export default function MatchHistory() {
     const setCount = Math.max(1, match.sets.length);
 
     return {
-      tournamentName: match.tournament?.name || "Tournament",
+      tournamentName: match.tournament?.shortName || match.tournament?.name || "Tournament",
+      tournamentNumber: match.tournament?.tournamentNumber ?? null,
+      isWalkover: Boolean(match.isWalkover),
       round: match.round,
       status: match.status,
       p1Name,
       p2Name,
       winnerName,
-      finalScore: `${p1SetsWon}-${p2SetsWon}`,
+      finalScore: match.isWalkover ? "W/O" : `${p1SetsWon}-${p2SetsWon}`,
       duration: `${durationMinutes} min`,
       sets,
       stats: {
@@ -184,7 +186,25 @@ export default function MatchHistory() {
               </Link>
             </Button>
             <div>
-              <h1 className="text-3xl font-bold tracking-tight">Match History</h1>
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-3xl font-bold tracking-tight">Match History</h1>
+                {computed.tournamentNumber && (
+                  <Badge
+                    variant="outline"
+                    className="border-primary/30 text-primary font-semibold"
+                  >
+                    T{computed.tournamentNumber}
+                  </Badge>
+                )}
+                {computed.isWalkover && (
+                  <Badge
+                    variant="outline"
+                    className="border-amber-500/40 text-amber-700 dark:text-amber-300"
+                  >
+                    W/O
+                  </Badge>
+                )}
+              </div>
               <p className="text-muted-foreground">
                 {computed.tournamentName} • {computed.round}
               </p>
@@ -215,13 +235,24 @@ export default function MatchHistory() {
           <CardContent>
             <div className="grid grid-cols-3 gap-4 text-center py-4">
               <div>
-                <p
-                  className={`text-2xl font-bold ${
-                    computed.winnerName === computed.p1Name ? "text-accent" : ""
-                  }`}
-                >
-                  {computed.p1Name}
-                </p>
+                {match.player1_id ? (
+                  <Link
+                    to={`/participants/${match.player1_id}`}
+                    className={`text-2xl font-bold hover:underline ${
+                      computed.winnerName === computed.p1Name ? "text-accent" : ""
+                    }`}
+                  >
+                    {computed.p1Name}
+                  </Link>
+                ) : (
+                  <p
+                    className={`text-2xl font-bold ${
+                      computed.winnerName === computed.p1Name ? "text-accent" : ""
+                    }`}
+                  >
+                    {computed.p1Name}
+                  </p>
+                )}
                 {computed.winnerName === computed.p1Name && (
                   <Badge className="mt-2 bg-accent text-accent-foreground">
                     <Trophy className="mr-1 h-3 w-3" />
@@ -237,13 +268,24 @@ export default function MatchHistory() {
                 </p>
               </div>
               <div>
-                <p
-                  className={`text-2xl font-bold ${
-                    computed.winnerName === computed.p2Name ? "text-accent" : ""
-                  }`}
-                >
-                  {computed.p2Name}
-                </p>
+                {match.player2_id ? (
+                  <Link
+                    to={`/participants/${match.player2_id}`}
+                    className={`text-2xl font-bold hover:underline ${
+                      computed.winnerName === computed.p2Name ? "text-accent" : ""
+                    }`}
+                  >
+                    {computed.p2Name}
+                  </Link>
+                ) : (
+                  <p
+                    className={`text-2xl font-bold ${
+                      computed.winnerName === computed.p2Name ? "text-accent" : ""
+                    }`}
+                  >
+                    {computed.p2Name}
+                  </p>
+                )}
                 {computed.winnerName === computed.p2Name && (
                   <Badge className="mt-2 bg-accent text-accent-foreground">
                     <Trophy className="mr-1 h-3 w-3" />
